@@ -478,3 +478,18 @@ body[data-screen="history"] .weight-entry-form .weight-input{display:flex;align-
 body[data-screen="history"] .weight-entry-form input{box-sizing:border-box;flex:1;width:100%;min-width:0;height:34px;padding:4px 7px;border:0;background:transparent;color:#21140c!important;-webkit-text-fill-color:#21140c!important;font-size:16px;font-weight:800;}
 body[data-screen="history"] .weight-entry-form button{flex:none;min-height:34px;border:1px solid #26170f;border-radius:5px;background:#a63022;color:#ffe9ba;font-size:12px;font-weight:850;padding:5px 9px;}
 body[data-screen="history"] .weight-entry-form .weight-cancel{background:transparent;color:#704d32;border-color:#b48b61;}
+
+/* V5.47.25: override the old global dark number-input background. */
+body[data-screen="history"] .history-weight-entry .weight-entry-form .weight-input,
+body[data-screen="calendar"] .weight-edit-scope .weight-entry-form .weight-input{
+ background:#ffecbf!important;color:#21140c!important;color-scheme:light!important;overflow:hidden;
+}
+body[data-screen="history"] .history-weight-entry .weight-entry-form input[type="number"],
+body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[type="number"]{
+ background:#ffecbf!important;color:#21140c!important;-webkit-text-fill-color:#21140c!important;
+ border:0!important;box-shadow:none!important;outline-offset:-2px;caret-color:#21140c!important;color-scheme:light!important;
+}
+body[data-screen="history"] .history-weight-entry .weight-entry-form input[type="number"]::placeholder,
+body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[type="number"]::placeholder{
+ color:#80613d!important;-webkit-text-fill-color:#80613d!important;opacity:1;
+}
