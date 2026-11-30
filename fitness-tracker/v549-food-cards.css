@@ -135,3 +135,9 @@ body[data-screen="food"] .food-page{
  body[data-screen="food"] .food-page{--food-hero-height:100px;--food-presets-height:285px}
  body[data-screen="food"] .main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow-y:auto!important}
 }
+
+/* V5.54.2 — no permanent meal record panel; optional day details. */
+body[data-screen="food"] .food-page{--food-presets-height:max(250px,calc(var(--food-usable-height) - 48px - var(--food-hero-height) - 68px - 18px));grid-template-rows:48px var(--food-hero-height) var(--food-presets-height) 68px!important}
+.food-page .food-day-history .food-record-list{max-height:55dvh!important;overflow-y:auto!important}
+.food-page .food-day-history .food-actions{margin-top:9px}
+@media(max-height:570px){body[data-screen="food"] .food-page{--food-presets-height:285px}}
