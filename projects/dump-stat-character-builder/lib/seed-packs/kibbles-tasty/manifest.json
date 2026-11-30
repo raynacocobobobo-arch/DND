@@ -1,0 +1,20 @@
+{
+  "id": "kibbles-tasty",
+  "label": "Kibbles Tasty",
+  "source": "Kibbles Tasty",
+  "version": "2026-10-13",
+  "files": [
+    "kibbles-backgrounds.json",
+    "kibbles-crafting-feats.json",
+    "kibbles-inventor-class.json",
+    "kibbles-occultist-class.json",
+    "kibbles-psion-class.json",
+    "kibbles-psionics-custom.json",
+    "kibbles-species.json",
+    "kibbles-spells.json",
+    "kibbles-warden-class.json"
+  ],
+  "notes": [
+    "Spell revisions reviewed against Legends & Legacies v1.0.2 and Craft & Creation v1.2; includes 54 October 2026 playtest spell entries."
+  ]
+}
