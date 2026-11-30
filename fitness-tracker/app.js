@@ -1979,7 +1979,7 @@ function renderFoodWeek(today){
 }
 const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭",1000,"餐","成人一餐咖喱饭","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"]];
 function foodPresetArt(p){
- if(p[0]==='soda')return '<img class="food-preset-art" src="./art/food-soda-v551.svg" alt="" width="512" height="384" decoding="async">';
+ if(p[0]==='soda')return '<img class="food-preset-art" src="./art/food-soda-v552.svg" alt="" width="512" height="384" decoding="async">';
  if(p[0]==='usbbq')return '<div class="food-combined-art"><img src="./art/food-usbbq-v549.webp" alt=""><img src="./art/food-buffet-v549.webp" alt=""></div>';
  return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async">';
 }
