@@ -326,8 +326,8 @@ if(d.presetKey)r.presetKey=d.presetKey;return r}
 function totalRecs(list){return list.reduce((n,r)=>n+(Number(r.calories)||0),0)}
 function recordsOfDate(date){return state.records.filter(r=>r.date===date)}
 function viewTitle(){return {overview:['外勤日志',''],followalong:['仪式训练',''],calendar:['行动日历','运动自动打卡，休息日可手动标记。'],training:[draft.id?'编辑训练记录':'记录运动','输入实际完成量，即时估算热量消耗。'],history:['调查档案','按日期查看和修改每一条记录。'],settings:['装备整备','体重、目标和备份，都由你控制。']}[view]}
-function navHTML(){return [['overview','打卡'],['followalong','仪式'],['calendar','日历'],['history','档案'],['settings','整备']].map(([k,t])=>`<button type="button" aria-label="${t}" class="nav-btn ${view===k?'active':''}" data-view="${k}" ${view===k?'aria-current="page"':''}>${icon(k==='overview'?'training':k==='history'?'journal':k)}<span>${t}</span></button>`).join('')}
-function render(){/* V2历史记录不自动重算。 */document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong')?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,settings:renderSettings}[view]());if(view==='followalong')hydrateFollowVideo();}
+function navHTML(){return [['overview','打卡'],['followalong','仪式'],['calendar','日历'],['history','档案'],['settings','整备']].map(([k,t])=>`<button type="button" aria-label="${t}" class="nav-btn ${(view===k||(view==='training'&&draft.id&&k==='history'))?'active':''}" data-view="${k}" ${(view===k||(view==='training'&&draft.id&&k==='history'))?'aria-current="page"':''}>${icon(k==='overview'?'training':k==='history'?'journal':k)}<span>${t}</span></button>`).join('')}
+function render(){/* V2历史记录不自动重算。 */document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,settings:renderSettings}[view]());if(view==='followalong')hydrateFollowVideo();}
 function renderOverview(){const today=localDate(),wk=getWeekDates(),byDay=wk.map(day=>totalRecs(recordsOfDate(day))),wTotal=byDay.reduce((a,b)=>a+b,0),dTotal=totalRecs(recordsOfDate(today)),goal=Number(state.settings.weeklyGoal)||1500,pct=Math.round(wTotal/goal*100),highest=Math.max(...byDay,goal/7,1),plan=PLANS[new Date().getDay()],tomorrow=PLANS[(new Date().getDay()+1)%7];return `
  <div class="overview-grid"><section class="card hero"><div><div class="hero-label">今日已记录消耗</div><div class="big-number">${dTotal}<small>千卡 kcal</small></div></div><div class="hero-bottom"><div class="hero-hint">${recordsOfDate(today).length?`今天已记 ${recordsOfDate(today).length} 项运动，继续完成下一组。`:'今天还没有记录，开始添加第一项训练。'}</div><button type="button" class="hero-btn" data-view="training">＋ 记录运动</button></div></section><div class="hero-stats"><section class="card stat"><span class="label">本周累计</span><div class="num">${wTotal}<small>kcal</small></div><span class="note">周目标 ${goal.toLocaleString('zh-CN')} kcal</span></section><section class="card stat"><span class="label">本周已记录</span><div class="num">${state.records.filter(r=>wk.includes(r.date)).length}<small>条</small></div><span class="note">实际训练记录</span></section></div></div>
  <div class="overview-grid section-block"><section class="card"><div class="section-title"><div><h2>本周运动消耗</h2><p>${formatDate(wk[0])} — ${formatDate(wk[6])}</p></div><span class="date-chip">${pct}% 目标</span></div><div class="week-chart">${byDay.map((v,i)=>`<div class="bar-col ${wk[i]===today?'today':''}" title="${safe(wk[i])}：${v} 千卡"><div class="bar-rail"><div class="bar-fill" style="height:${v?Math.max(v/highest*100,4):0}%"></div></div><span class="bar-label">周${WEEK_SHORT[i]}</span></div>`).join('')}</div><div class="week-total"><span>已完成 <strong>${wTotal}</strong> / ${goal} kcal</span><strong>${pct}%</strong></div><div class="progress-track" role="progressbar" aria-label="每周目标进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct,100)}"><div class="progress-bar" style="width:${Math.min(pct,100)}%"></div></div></section>
@@ -359,7 +359,7 @@ function renderTypeFields(){
   field({key:'secondsPerSet',label:'每组保持时间',value:draft.secondsPerSet,unit:'秒',min:1});
  return s;
 }
-function renderTraining(){const plan=PLANS[new Date().getDay()];return `<div class="form-grid"><section class="card"><div class="section-title"><div><h2>${draft.id?'修改已保存记录':'添加训练'}</h2><p>所有计算均在当前设备中完成</p></div>${draft.id?'<button type="button" class="link-btn" data-action="reset-draft">取消编辑</button>':''}</div><div class="segmented" role="group" aria-label="选择运动类型">${CATEGORIES.map(([key,label])=>`<button type="button" class="segment ${draft.type===key?'active':''}" data-category="${key}" aria-pressed="${draft.type===key}">${label}</button>`).join('')}</div><form id="recordForm"><div class="fields">${renderTypeFields()}${field({key:'date',label:'训练日期',value:draft.date,type:'date',full:true})}</div><div class="form-actions"><button type="submit" class="primary-btn">${draft.id?'保存修改':'保存这条训练'}</button><button type="button" class="secondary-btn" data-action="reset-draft">清空</button></div></form></section>
+function renderTraining(){if(draft.id)return renderSimpleEdit();const plan=PLANS[new Date().getDay()];return `<div class="form-grid"><section class="card"><div class="section-title"><div><h2>${draft.id?'修改已保存记录':'添加训练'}</h2><p>所有计算均在当前设备中完成</p></div>${draft.id?'<button type="button" class="link-btn" data-action="reset-draft">取消编辑</button>':''}</div><div class="segmented" role="group" aria-label="选择运动类型">${CATEGORIES.map(([key,label])=>`<button type="button" class="segment ${draft.type===key?'active':''}" data-category="${key}" aria-pressed="${draft.type===key}">${label}</button>`).join('')}</div><form id="recordForm"><div class="fields">${renderTypeFields()}${field({key:'date',label:'训练日期',value:draft.date,type:'date',full:true})}</div><div class="form-actions"><button type="submit" class="primary-btn">${draft.id?'保存修改':'保存这条训练'}</button><button type="button" class="secondary-btn" data-action="reset-draft">清空</button></div></form></section>
  <div><section class="card preview-card"><span class="hero-label" style="color:#5d8b72">本次预计额外消耗</span><div class="preview-kcal" id="previewKcal">${calc(draft)??'—'}<small>kcal</small></div><p class="preview-line" id="previewLine">${safe(previewDescription(draft))}</p><div class="rule-list" id="previewRule">${safe(previewRule(draft))}</div></section><section class="card assist-card section-block"><div class="section-title"><div><h3>今天的计划</h3><p>${plan.label}</p></div></div>${plan.items.length?plan.items.map((item,i)=>`<div class="compact-plan"><div><div class="compact-plan-name">${safe(item.exercise)}</div><div class="compact-plan-sub">${safe(describePlanItem(item))}</div></div><button type="button" class="mini-btn" data-plan="${new Date().getDay()}-${i}">填入</button></div>`).join(''):'<p class="micro-note">今天是休息日，可以记录实际完成的其他活动。</p>'}</section></div></div>`}
 function previewDescription(d){if(d.type==='strength')return (d.repsCount!==undefined?d.repsCount:(Number(d.sets)||0)*(Number(d.repsPerSet)||0))+'次 · 按3秒/次推算';if(d.type==='swimming')return d.legacySwimming?d.durationMin+'分钟（旧记录）':(Number(d.laps)||0)+'圈 · '+((Number(d.laps)||0)*50)+'米 · '+(Number(d.durationMin)>0?'按实际时长':'按50m/2.5min推算');if(d.type==='cardio')return (d.exercise||'有氧')+' · '+(d.durationMin||0)+'分钟';if(d.type==='running')return d.legacyRunning?(d.distanceKm||0)+'km（旧）':(d.durationMin||0)+'分钟 · '+(d.speedKmh||6.25)+'km/h';if(d.type==='walking')return (d.steps||0)+'步';if(d.type==='hold')return (d.sets||0)+'组 × '+(d.secondsPerSet||0)+'秒';return '';}
 function previewRule(d){const m=calcMeta(d);if(!m)return '基于2024年成人MET标准估算额外活动热量';return '额外活动热量（净消耗） · '+(m.met===null?'步幅估算':m.met+' MET')+' · '+(m.confidence==='low'?'粗略估算':'标准估算')+(m.assumption?'；'+m.assumption:'')+'。非个体实测结果';}
@@ -925,7 +925,77 @@ function toast(message){let el=document.getElementById('toast');el.textContent=m
 function pullForm(){const f=document.getElementById('recordForm');if(!f)return;for(const input of f.querySelectorAll('[name]'))draft[input.name]=input.value}
 function updatePreview(){const k=document.getElementById('previewKcal'),desc=document.getElementById('previewLine'),rule=document.getElementById('previewRule');if(k)k.innerHTML=`${calc(draft)??'—'}<small>kcal</small>`;if(desc)desc.textContent=previewDescription(draft);if(rule)rule.textContent=previewRule(draft)}
 function startPlan(day,index){const p=PLANS[day]?.items[index];if(!p)return;draft={...emptyDraft(p.type),...clone(p),id:null,date:localDate()};switchView('training');toast('已填入计划，核对实际完成量后保存')}
-function startEdit(id){const r=state.records.find(x=>x.id===id);if(!r)return;const legacySwimming=r.type==='swimming'&&!(Number(r.laps)>0);draft={...emptyDraft(r.type),id:r.id,date:r.date,type:r.type,exercise:r.exercise||r.stroke||'拉背',sets:r.sets||1,repsPerSet:r.repsPerSet||(r.reps||20),durationMin:r.duration_min??'',restMin:r.rest_min||0,speedKmh:r.speedKmh||6.25,gait:r.gait||'walk',distanceKm:r.distance_km||0,legacyRunning:r.type==='running'&&Number(r.distance_km)>0&&!Number(r.duration_min),legacyRunningRate:r.type==='running'&&Number(r.distance_km)>0?(Number(r.calories)||0)/Number(r.distance_km):0,weightAtRecord:r.weightAtRecord||state.settings.weight,laps:legacySwimming?'':r.laps||20,legacySwimming,distanceM:r.distance_m??'',steps:r.steps||0,loadKg:r.loadKg??'',secondsPerSet:r.secondsPerSet||45};switchView('training')}
+function startEdit(id){
+ const r=state.records.find(x=>x.id===id);if(!r)return;
+ draft={...emptyDraft(r.type),id:r.id,date:r.date};switchView('training');
+}
+function editOriginalChoice(r){
+ const n=Number;
+ const oldRun=r.type==='running'&&!(n(r.duration_min)>0)&&n(r.distance_km)>0;
+ const oldSwim=r.type==='swimming'&&!(n(r.laps)>0);
+ const matched=QUICK_ITEMS.find(q=>r.presetKey===q.key&&r.type===q.type)||QUICK_ITEMS.find(q=>wbMatches(q,r));
+ if(matched&&!oldRun&&!oldSwim)return matched;
+ const unit=oldRun?'km':oldSwim?'分钟':({strength:'次',hold:'组',walking:'步',running:'分钟',cardio:'分钟',swimming:'圈'}[r.type]||'次');
+ return {key:'original',name:recordName(r)+(oldRun||oldSwim?'（旧记录）':''),type:r.type,exercise:r.exercise||r.stroke||recordName(r),unit,value:0,max:oldRun?200:unit==='次'?6000:unit==='步'?1000000:unit==='组'?100:unit==='圈'?300:480,oldRun,oldSwim};
+}
+function editQuantity(r,q){
+ if(q.oldRun)return Number(r.distance_km)||0;
+ if(q.oldSwim)return Number(r.duration_min)||0;
+ return Number(q.type==='strength'?(Number(r.reps)||Number(r.sets)*Number(r.repsPerSet)):q.type==='hold'?r.sets:q.type==='walking'?r.steps:q.type==='swimming'?r.laps:r.duration_min)||0;
+}
+function editChoices(r){
+ const original=editOriginalChoice(r);
+ return {original,choices:original.key==='original'?[original,...QUICK_ITEMS]:QUICK_ITEMS};
+}
+function editAmountHTML(q,value){
+ const options=[...new Set([...quickOptions(q),...(value>0?[value]:[])])].sort((a,b)=>a-b);
+ return '<select id="editAmount" name="amount" aria-label="完成数量"><option value=""'+(value>0?'':' selected')+'>选择数量</option>'+
+ options.map(n=>'<option value="'+n+'"'+(n===value?' selected':'')+'>'+n+q.unit+'</option>').join('')+'<option value="custom">其他</option></select>'+
+ '<input id="editCustomAmount" name="customAmount" type="number" inputmode="'+(q.oldRun||q.oldSwim?'decimal':'numeric')+'" step="any" min="0" max="'+Math.max(q.max,value)+'" value="'+(value>0?value:'')+'" aria-label="自定义数量" hidden disabled>';
+}
+function renderSimpleEdit(){
+ const r=state.records.find(x=>x.id===draft.id);if(!r)return '<p>记录不存在</p>';
+ const {original,choices}=editChoices(r),value=editQuantity(r,original);
+ return '<section class="simple-edit-card"><div class="simple-edit-head"><h2>编辑训练记录</h2><button type="button" class="simple-edit-cancel" data-simple-edit-cancel>取消</button></div>'+
+ '<form id="simpleEditForm" novalidate><label for="editExercise">动作名称</label><select id="editExercise" name="exercise">'+choices.map(q=>'<option value="'+q.key+'"'+(q.key===original.key?' selected':'')+'>'+safe(q.name)+'</option>').join('')+'</select>'+
+ '<label for="editAmount">完成数量</label><div id="editAmountWrap">'+editAmountHTML(original,value)+'</div>'+
+ '<label for="editDate">训练日期</label><input id="editDate" name="date" type="date" value="'+safe(r.date)+'" max="'+localDate()+'">'+
+ '<button class="simple-edit-save" type="submit">保存修改</button></form></section>';
+}
+function saveSimpleEdit(form){
+ const r=state.records.find(x=>x.id===draft.id);if(!r){toast('记录不存在');return false}
+ const {original,choices}=editChoices(r),q=choices.find(q=>q.key===form.querySelector('#editExercise')?.value);
+ const date=form.querySelector('#editDate')?.value,selection=form.querySelector('#editAmount')?.value;
+ const n=Number(selection==='custom'?form.querySelector('#editCustomAmount')?.value:selection);
+ const same=q?.key===original.key,old=editQuantity(r,original);
+ if(!q||!validRestDate(date)){toast('请选择有效训练日期和动作');return false}
+ if(!(n>0)||!Number.isFinite(n)||n>Math.max(q.max,same?old:0)||(!q.oldRun&&!q.oldSwim&&!Number.isInteger(n)&&!(same&&n===old))){toast('请选择有效的完成数量');return false}
+ if(q.type==='walking'&&state.records.some(x=>x.id!==r.id&&x.date===date&&x.type==='walking')){toast('该日已有步数记录，请先编辑该日步数');return false}
+ const prior=state;
+ try{
+  let rec;
+  if(same&&n===old)rec={...r,date};
+  else{
+   const d={...quickDraft(q,n),id:r.id,date,weightAtRecord:r.weightAtRecord||state.settings.weight};
+   if(q.oldRun){d.legacyRunning=true;d.distanceKm=n;d.legacyRunningRate=(Number(r.calories)||0)/old}
+   if(q.oldSwim){d.legacySwimming=true;d.durationMin=n;d.distanceM=r.distance_m??'';d.restMin=0}
+   if(same&&r.type==='hold'&&Number(r.secondsPerSet)>0){d.secondsPerSet=r.secondsPerSet;d.exercise=r.exercise||q.exercise}
+   if(same&&r.type==='running'&&!q.oldRun){d.speedKmh=r.speedKmh||6.25;d.gait=r.gait||'walk'}
+   if(q.key==='original')delete d.presetKey;
+   rec=newRecord(d);
+  }
+  const records=state.records.map(x=>x.id===r.id?rec:x),diary={...(state.stepDiary||{})};
+  if(r.type==='walking'&&(rec.type!=='walking'||r.date!==rec.date)){
+   const remaining=records.filter(x=>x.date===r.date&&x.type==='walking').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))[0];
+   if(remaining)diary[r.date]={total:Number(remaining.steps)||0};else delete diary[r.date];
+  }
+  if(rec.type==='walking')diary[rec.date]={total:rec.steps};
+  state={...state,records,stepDiary:diary};
+  if(!persist()){state=prior;return false}
+  if(historySelectedDate)historySelectedDate=date;
+  draft=emptyDraft('strength');switchView('history');toast('记录修改已保存');return true;
+ }catch(e){state=prior;toast(e.message||'保存失败');return false}
+}
 function saveSettings(){const w=Number(document.getElementById('f-weight')?.value),g=Number(document.getElementById('f-weeklyGoal')?.value),age=Number(document.getElementById('f-age')?.value);if(!Number.isFinite(w)||w<=0||w>500||!Number.isFinite(g)||g<1||g>1e7||!Number.isInteger(age)||age<19||age>59){toast('请填写有效体重、年龄和目标');return}const prior=state.settings;state.settings={...prior,weight:w,age,weeklyGoal:Math.round(g)};if(!persist()){state.settings=prior;return}render();toast('已保存；历史记录不重算')}
 function exportFile(textContent,fileName,mime){const a=document.createElement('a'),blob=new Blob([textContent],{type:mime});const url=URL.createObjectURL(blob);a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportRawFitnessData(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){toast('没有原始内容可导出');return}exportFile(raw,`健身记录-原始保护-${localDate()}.txt`,'text/plain;charset=utf-8');toast('原始内容已导出')}catch(e){toast('原始内容读取失败')}}
@@ -1725,6 +1795,24 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const viewBtn=e.target.closest('[data-view]');if(viewBtn){if(viewBtn.dataset.view==='history')historySelectedDate=null;switchView(viewBtn.dataset.view);return}const categoryBtn=e.target.closest('[data-category]');if(categoryBtn){const next=categoryBtn.dataset.category;if(next===draft.type)return;draft={...emptyDraft(next),id:draft.id,date:draft.date};render();return}const planBtn=e.target.closest('[data-plan]');if(planBtn){const [day,index]=planBtn.dataset.plan.split('-').map(Number);startPlan(day,index);return}const filterBtn=e.target.closest('[data-filter]');if(filterBtn){historyFilter=filterBtn.dataset.filter;render();return}const editBtn=e.target.closest('[data-edit]');if(editBtn){startEdit(editBtn.dataset.edit);return}const delBtn=e.target.closest('[data-delete]');if(delBtn){const item=state.records.find(r=>r.id===delBtn.dataset.delete);if(!item)return;if(confirm(`删除 ${item.date} 的「${recordName(item)}」记录？`)){const previous=state.records;state.records=state.records.filter(r=>r.id!==item.id);if(!persist()){state.records=previous;return}render();toast('记录已删除')}return}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;switch(action){case 'reset-draft':draft=emptyDraft();render();break;case 'save-settings':saveSettings();break;case 'save-exercise-config':saveExerciseProfiles();break;case 'export-json':exportJSON();break;case 'export-csv':exportCSV();break;case 'import-json':document.getElementById('importFile').click();break;case 'restore-snapshot':restoreFitnessSnapshot();break;case 'export-raw':exportRawFitnessData();break}});
 document.addEventListener('input',e=>{const card=e.target.closest('[data-exercise-config]');if(card)updateExercisePreview(card,e.target);});
+document.addEventListener('change',e=>{
+ if(e.target.id==='editExercise'){
+  const r=state.records.find(x=>x.id===draft.id);if(!r)return;
+  const {original,choices}=editChoices(r),q=choices.find(x=>x.key===e.target.value);
+  if(q)document.getElementById('editAmountWrap').innerHTML=editAmountHTML(q,q.key===original.key?editQuantity(r,original):q.value);
+  return;
+ }
+ if(e.target.id==='editAmount'){
+  const input=document.getElementById('editCustomAmount'),custom=e.target.value==='custom';
+  if(input){input.hidden=!custom;input.disabled=!custom;if(custom)input.focus()}
+ }
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='simpleEditForm'){e.preventDefault();saveSimpleEdit(e.target)}
+});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-simple-edit-cancel]')){draft=emptyDraft('strength');switchView('history')}
+});
 document.addEventListener('input',e=>{if(e.target.closest('#recordForm')){pullForm();updatePreview()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='recordForm')return;e.preventDefault();pullForm();try{const rec=newRecord(draft);const index=state.records.findIndex(r=>r.id===rec.id);const previous=state.records.slice();if(index>=0)state.records[index]=rec;else state.records.push(rec);if(!persist()){state.records=previous;return}draft=emptyDraft('strength');switchView('overview');toast(index>=0?'记录修改已保存':'训练已记录，统计已更新')}catch(err){toast(err.message)}});
 document.getElementById('importFile').addEventListener('change',e=>{importJSONFile(e.target.files[0]);e.target.value=''});
