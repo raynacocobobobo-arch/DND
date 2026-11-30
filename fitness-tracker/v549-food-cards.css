@@ -59,3 +59,36 @@ body[data-screen="food"] .food-page{grid-template-rows:auto clamp(55px,10dvh,86p
 .food-combined-art{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;overflow:hidden;gap:0}
 .food-combined-art img{width:52%;height:100%;min-height:0;object-fit:contain}
 @media(max-height:570px){body[data-screen="food"] .food-page{grid-template-rows:auto 55px auto 260px auto auto!important}}
+
+/* V5.53.0 — align the nine cards, isolate iOS date control and refine status strip. */
+body[data-screen="food"] .food-page{gap:6px!important;grid-template-rows:auto clamp(60px,11dvh,95px) auto minmax(0,1fr) minmax(44px,auto) auto!important}
+.food-page .food-panel{border-radius:8px;padding:7px 8px}
+.food-plan{min-height:0;border:1px solid #98764b;border-radius:8px;padding:7px 10px;gap:8px;background:#211a11;color:#ebd3a1;box-shadow:inset 0 0 0 1px #362719}
+.food-plan-ready{border-left:4px solid #7e9b67}
+.food-plan-warn{border-left:4px solid #bc5740}
+.food-plan-ready strong,.food-plan-ready>span{color:#c0d5a0}
+.food-plan-warn strong,.food-plan-warn>span{color:#efae88}
+.food-plan small{color:#cfbc97;font-size:11px}
+.food-plan strong{font-size:14px}
+.food-plan .food-plan-mark{font-size:21px;line-height:1;padding-right:3px}
+.food-summary{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;min-width:0}
+.food-summary .food-date{display:grid;grid-template-columns:27px minmax(0,1fr) 27px;gap:4px;min-width:0}
+.food-summary .food-date button{width:100%!important;min-width:0!important;min-height:32px!important;height:32px;box-sizing:border-box;padding:0!important;font-size:20px!important}
+.food-date-field{position:relative;display:grid;place-items:center;width:100%;min-width:0;min-height:32px;height:32px;overflow:hidden;box-sizing:border-box;border:1px solid #6b4c2d;border-radius:5px;background:#ffecbf;color:#21140c;font:800 clamp(11px,3.1vw,14px)/1.1 Georgia,serif;white-space:nowrap}
+.food-summary .food-date .food-date-field input{position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;opacity:0!important;z-index:2;cursor:pointer;-webkit-appearance:none!important;appearance:none!important}
+.food-date-field input::-webkit-date-and-time-value{text-align:center}
+.food-summary .food-total{padding-left:8px;gap:3px}
+.food-summary .food-total strong{font-size:clamp(22px,6vw,30px)}
+.food-preset-grid{gap:5px!important}
+.food-preset-grid button{grid-template-rows:minmax(0,1fr) 34px!important;gap:2px!important;padding:3px 3px 4px!important;box-sizing:border-box;min-width:0;min-height:0;align-items:stretch}
+.food-art-slot{position:relative;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden}
+.food-preset-grid button .food-art-slot .food-preset-art{position:absolute;inset:4% 5% 5%;width:90%;height:91%;min-width:0;min-height:0;max-width:90%;max-height:91%;object-fit:contain;object-position:center;aspect-ratio:auto}
+.food-preset-grid button[data-food-preset="soda"] .food-art-slot .food-preset-art{inset:7% 9%;width:82%;height:86%;max-width:82%;max-height:86%}
+.food-preset-grid .food-preset-copy{height:34px;width:100%;display:grid;grid-template-rows:15px 17px;align-items:center;justify-items:center;gap:2px;min-width:0}
+.food-preset-grid button .food-preset-copy span{font-size:clamp(10px,2.8vw,13px);line-height:15px;white-space:nowrap;max-width:100%;letter-spacing:0}
+.food-preset-grid button[data-food-preset="usbbq"] .food-preset-copy span{font-size:clamp(9px,2.6vw,12px)}
+.food-preset-grid button .food-preset-copy strong{font-size:clamp(12px,3.7vw,17px);line-height:17px;display:flex;gap:3px;align-items:baseline;justify-content:center;white-space:nowrap}
+.food-preset-grid button .food-volume{font:700 9px/1 sans-serif;color:#704d32;letter-spacing:-.3px}
+.food-preset-grid button em{font-size:9px}
+.food-records{max-height:clamp(44px,11dvh,100px)}
+@media(max-height:570px){body[data-screen="food"] .food-page{grid-template-rows:auto 60px auto 285px auto auto!important}}
