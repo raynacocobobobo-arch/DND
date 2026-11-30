@@ -711,7 +711,7 @@ function formatFilmTime(seconds){
 function renderFollowalong(){
  function section(num,name,length){
   return '<div class="fa-video-block" data-follow-block="'+num+'">'+
-   '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+ (num===1?'<div class="ritual-back-status" data-ritual-back-status role="status">'+(state.ritualBackDays?.[localDate()]?'今日背部已记录 +60次':'完整播放后自动记录背部 60 次')+'</div>':'')+
+   '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+ (num===1?'<div class="ritual-back-status" data-ritual-back-status role="status">'+(state.ritualBackDays?.[localDate()]?'今日背部已记录 +60次':'实际播放满 80% 自动记录背部 60 次')+'</div>':'')+
    '<div class="fa-player"><video id="fa-video-'+num+'" playsinline webkit-playsinline preload="metadata"'+
    ' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+
    '" aria-label="'+name+'"></video>'+
@@ -964,21 +964,21 @@ document.addEventListener('pause',e=>{
  followUpdateMedia(Number(e.target.id.slice(-1)));
  if(!followWakeNeeded())followReleaseWake();
 },true);
-/* A completed first film awards one actual journal entry per local calendar day.
-   Played ranges prevent dragging straight to the end from marking a completed session. */
+/* Watching 80% of the first film awards one journal entry per local calendar day.
+   Played ranges exclude skipped portions. */
 function ritualFirstWatched(video){
  const duration=video.duration;
- if(!video.ended||!Number.isFinite(duration)||duration<=0)return false;
+ if(!Number.isFinite(duration)||duration<=0)return false;
  let seconds=0;
  for(let i=0;i<video.played.length;i++){
   seconds+=Math.max(0,Math.min(duration,video.played.end(i))-Math.max(0,video.played.start(i)));
  }
- return seconds>=duration-2;
+ return seconds>=duration*0.8;
 }
 function ritualBackComplete(video){
  const day=localDate();
  if(state.ritualBackDays?.[day])return;
- if(!ritualFirstWatched(video)){toast('请完整播放第一段视频后自动记录');return}
+ if(!ritualFirstWatched(video))return;
  const q=QUICK_ITEMS.find(x=>x.key==='back');
  if(!q)return;
  const prior=state;
@@ -989,7 +989,7 @@ function ritualBackComplete(video){
   if(!persist()){state=prior;return}
   const node=document.querySelector('[data-ritual-back-status]');
   if(node)node.textContent='今日背部已记录 +60次';
-  toast('第一段完成，臀桥及背部已新增 60 次');
+  toast('第一段已播放 80%，臀桥及背部已新增 60 次');
  }catch(e){state=prior;toast(e.message||'自动记录失败')}
 }
 document.addEventListener('ended',e=>{
@@ -1002,7 +1002,9 @@ document.addEventListener('loadedmetadata',e=>{
  if(e.target.matches?.('.fa-player video'))followUpdateMedia(Number(e.target.id.slice(-1)));
 },true);
 document.addEventListener('timeupdate',e=>{
- if(e.target.matches?.('.fa-player video'))followUpdateMedia(Number(e.target.id.slice(-1)));
+ if(!e.target.matches?.('.fa-player video'))return;
+ followUpdateMedia(Number(e.target.id.slice(-1)));
+ if(e.target.id==='fa-video-1')ritualBackComplete(e.target);
 },true);
 document.addEventListener('click',e=>{
  if(e.target.matches?.('.fa-player video'))followTogglePlayback(Number(e.target.id.slice(-1)));
