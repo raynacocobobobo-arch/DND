@@ -407,16 +407,18 @@ function renderHistorySection(title,items){
 }
 
 function renderHistoryQuickAmount(q){
- const unit=q.unit==='分钟'?'分':q.unit==='组'?'组':q.unit==='来回'?'来回':q.unit==='km'?'km':'步';
+ const unit=q.unit;
+ const options=quickOptions(q);
+ const defaultValue=q.value>0&&options.includes(q.value)?q.value:0;
  return '<select id="historyQuickAmount" name="historyQuickAmount" aria-label="训练数量">'+
- '<option value="0" selected>选择数量</option>'+quickOptions(q).map(n=>'<option value="'+n+'">'+n+unit+'</option>').join('')+
+ '<option value="0"'+(defaultValue?'':' selected')+'>选择数量</option>'+options.map(n=>'<option value="'+n+'"'+(n===defaultValue?' selected':'')+'>'+n+unit+'</option>').join('')+
  '<option value="custom">其他</option></select>'+
  '<input id="historyQuickCustom" name="historyQuickCustom" type="number" inputmode="numeric" min="1" max="'+q.max+
- '" step="'+q.step+'" value="'+q.value+'" aria-label="自定义训练数量">';
+ '" step="1" value="'+(q.value>0?q.value:'')+'" aria-label="自定义训练数量" disabled>';
 }
 function renderHistoryQuickForm(date){
  const q=QUICK_ITEMS[0];
- return '<form id="historyQuickForm" class="history-quick-form" data-history-date="'+date+'">'+
+ return '<form id="historyQuickForm" class="history-quick-form" data-history-date="'+date+'" novalidate>'+
  '<select id="historyQuickExercise" name="historyQuickExercise" aria-label="选择运动">'+
  QUICK_ITEMS.map(x=>'<option value="'+x.key+'">'+safe(x.name)+'</option>').join('')+'</select>'+
  '<span class="history-qty-wrap" id="historyQuickAmountWrap">'+renderHistoryQuickAmount(q)+'</span>'+
@@ -1663,8 +1665,10 @@ document.addEventListener('change',e=>{
  }
  if(e.target.id==='historyQuickAmount'){
   const wrap=document.getElementById('historyQuickAmountWrap');
-  wrap.classList.toggle('is-custom',e.target.value==='custom');
-  if(e.target.value==='custom')document.getElementById('historyQuickCustom')?.focus();
+  const custom=e.target.value==='custom';
+  wrap.classList.toggle('is-custom',custom);
+  const input=document.getElementById('historyQuickCustom');
+  if(input){input.disabled=!custom;if(custom)input.focus();}
   return;
  }
  const picker=e.target.closest('[data-q-select]');if(!picker)return;
