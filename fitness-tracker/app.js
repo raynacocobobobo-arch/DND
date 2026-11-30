@@ -1996,15 +1996,13 @@ function renderFood(){
  const list=foodEntries(foodDay),total=foodTotal(list),today=localDate(),d=foodDraft;
  return '<div class="food-page">'+foodPlanStatus(today)+
  '<header class="food-hero"><img class="food-hero-art" src="./art/food-action-v5485.webp?v=5.48.5" alt=""><div class="food-hero-copy"><h1>饮食记录</h1></div></header>'+
- '<section class="food-panel food-summary"><div class="food-date"><button type="button" data-food-day="-1" aria-label="前一天">‹</button><label class="food-date-field"><span aria-hidden="true">'+safe(foodDay.replaceAll('-','.'))+'</span><input id="foodDate" type="date" value="'+safe(foodDay)+'" max="'+today+'" aria-label="饮食日期"></label><button type="button" data-food-day="1" '+(foodDay===today?'disabled':'')+' aria-label="后一天">›</button></div>'+
- '<div class="food-total"><span>'+(foodDay===today?'今日已记录摄入':'当日已记录摄入')+'</span><strong>'+total.toLocaleString('zh-CN')+' <em>kcal</em></strong></div>'+
- '</section>'+foodPresetList()+
+ foodPresetList()+
  (d?'<div class="food-editor-overlay"><section class="food-panel food-editor" role="dialog" aria-modal="true" aria-label="饮食记录编辑"><form id="foodEntryForm"><h2>'+(d.id?'编辑饮食':'添加饮食')+'</h2>'+
  '<label>食物<input name="name" type="text" maxlength="500" required placeholder="例如：米饭、鸡肉" value="'+safe(d.name||'')+'"></label>'+
  foodPresetFields(d)+
  '<div class="food-fields"><label>热量（kcal）<input name="kcal" type="number" inputmode="numeric" min="0" max="100000" step="1" required value="'+safe(d.kcal??'')+'"></label><label>时间<input name="time" type="time" required value="'+safe(d.time)+'"></label></div>'+
  '<div class="food-actions"><button type="button" class="food-secondary" data-food-cancel>取消</button><button type="submit" class="food-primary">保存</button></div></form></section></div>':'')+
- '<section class="food-panel food-records"><h2>饮食记录 <small>'+list.length+' 条</small></h2><div class="food-record-list">'+
+ '<section class="food-panel food-records"><h2><span>'+(foodDay===today?'今日饮食记录':safe(formatDate(foodDay))+' 饮食记录')+' <small>'+list.length+' 条</small></span><span class="food-record-total">'+total.toLocaleString('zh-CN')+' <em>kcal</em></span></h2><div class="food-record-list">'+
  (list.length?list.map(r=>'<div class="food-row"><time>'+safe(r.time)+'</time><div class="food-row-name">'+safe(r.name)+'</div><strong>'+r.kcal.toLocaleString('zh-CN')+' <em>kcal</em></strong><button type="button" data-food-edit="'+safe(r.id)+'">编辑</button><button type="button" data-food-delete="'+safe(r.id)+'">删除</button></div>').join(''):'<p class="food-empty">当天暂无记录</p>')+'</div></section>'+renderFoodWeek(today)+'</div>';
 }
 function foodSetDay(day){if(!validRestDate(day))return;foodDay=day;foodDraft=null;foodRequest++;foodStatus='';render()}
