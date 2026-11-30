@@ -950,7 +950,7 @@ function editOriginalChoice(r){
  const oldRun=r.type==='running'&&!(n(r.duration_min)>0)&&n(r.distance_km)>0;
  const oldSwim=r.type==='swimming'&&!(n(r.laps)>0);
  const matched=QUICK_ITEMS.find(q=>r.presetKey===q.key&&r.type===q.type)||QUICK_ITEMS.find(q=>wbMatches(q,r));
- if(matched&&!oldRun&&!oldSwim)return matched;
+ if(matched&&!oldRun&&!oldSwim&&!(matched.key==='upper'&&r.presetKey!=='upper'&&r.exercise!==matched.exercise))return matched;
  const unit=oldRun?'km':oldSwim?'分钟':({strength:'次',hold:'组',walking:'步',running:'分钟',cardio:'分钟',swimming:'圈'}[r.type]||'次');
  return {key:'original',name:recordName(r)+(oldRun||oldSwim?'（旧记录）':''),type:r.type,exercise:r.exercise||r.stroke||recordName(r),unit,value:0,max:oldRun?200:unit==='次'?6000:unit==='步'?1000000:unit==='组'?100:unit==='圈'?300:480,oldRun,oldSwim};
 }
@@ -1021,9 +1021,7 @@ function importJSONFile(file){if(!file)return;const reader=new FileReader();read
 
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
- {key:'lat',name:'拉背',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'拉背',note:'默认4组×15次',iconName:'training'},
- {key:'row',name:'划船',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'划船',note:'默认4组×15次',iconName:'training'},
- {key:'fly',name:'飞鸟及引体',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'飞鸟及引体',note:'默认4组×15次',iconName:'training'},
+ {key:'upper',name:'拉背与划船 / 飞鸟与引体',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'拉背与划船 / 飞鸟与引体',note:'合计次数',iconName:'training'},
  {key:'wall-sit',name:'靠墙及平板',unit:'组',value:4,step:1,max:100,type:'hold',exercise:'靠墙及平板',note:'30秒/组 · 4组8kcal',iconName:'hold'},
  {key:'situps',name:'仰卧起坐',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'仰卧起坐',note:'默认4组×15次',iconName:'training'},
  {key:'dumbbell',name:'哑铃',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'哑铃',note:'默认4组×15次',iconName:'training'},
@@ -1210,8 +1208,8 @@ function isGymTrainingRecord(r){
  if(type==='running'||type==='swimming')return true;
  if(type==='cardio')return !/^(自行车|骑行|户外骑行)$/.test(exercise);
  if(type==='strength'){
-  if(['lat','row','fly'].includes(preset))return true;
-  return /推胸|拉背|高位下拉|坐姿划船|器械划船|飞鸟及引体|引体向上|腿举|腿屈伸|蝴蝶机|夹胸/.test(exercise);
+  if(['upper','lat','row','fly'].includes(preset))return true;
+  return isUpperMergedRecord(r)||/推胸|腿举|腿屈伸|蝴蝶机|夹胸/.test(exercise);
  }
  return false;
 }
@@ -1327,13 +1325,17 @@ function quickOptions(q){
 const WB_GROUPS=[
  {key:'daily',title:'日常',keys:['steps','situps','wall-sit']},
  {key:'cardio',title:'有氧',keys:['elliptical','bike','running']},
- {key:'strength',title:'力量',keys:['lat','row','fly','dumbbell','back']},
+ {key:'strength',title:'力量',keys:['upper','dumbbell','back']},
  {key:'swimming',title:'游泳',keys:['swim']}
 ];
 let wbOpenKey=null;
 let wbCalorieDetailOpen=false;
 let wbBusy=false;
+function isUpperMergedRecord(r){
+ return r.type==='strength'&&(['upper','lat','row','fly'].includes(r.presetKey)||/拉背|高位下拉|划船|飞鸟|引体/.test(String(r.exercise||'')))&&!/哑铃|杠铃/.test(String(r.exercise||''));
+}
 function wbMatches(q,r){
+ if(q.key==='upper')return isUpperMergedRecord(r);
  if(q.key==='wall-sit')return r.type==='hold'&&(r.presetKey==='wall-sit'||['靠墙静蹲','平板支撑','靠墙及平板'].includes(r.exercise));
  if(q.key==='situps')return r.type==='strength'&&r.exercise==='仰卧起坐';
  if(q.key==='steps')return r.type==='walking';
@@ -1438,13 +1440,13 @@ function wbToggleCalorieDetail(open){
 
 
 /* V5.5: the approved no-soldiers, black-and-gold gothic one-screen composition. */
-const IF6_ORDER=['steps','situps','wall-sit','elliptical','bike','running','lat','row','fly','dumbbell','back','swim'];
+const IF6_ORDER=['steps','situps','wall-sit','elliptical','bike','running','upper','dumbbell','back','swim'];
 
 /* V5.10 — Astra Militarum trained personnel icons from approved banner artwork.
    Single optimized 4x3 WebP sprite; keys correspond to existing exercises.
    Data and actions remain DOM-driven, image is purely decorative. */
 /* V5.18: explicit image loading allows broken-image detection and avoids CSS pseudo-content conflicts. */
-const IF18_IMAGES={"steps":"exercise-steps.webp","situps":"exercise-situps-fixed.webp","wall-sit":"exercise-wall-sit.webp","elliptical":"exercise-elliptical.webp","bike":"exercise-bike.webp","running":"exercise-running.webp","lat":"exercise-lat.webp","row":"exercise-row-fixed.webp","fly":"exercise-fly.webp","dumbbell":"exercise-dumbbell.webp","back":"exercise-back.webp","swim":"exercise-swim.webp"};
+const IF18_IMAGES={"steps":"exercise-steps.webp","situps":"exercise-situps-fixed.webp","wall-sit":"exercise-wall-sit.webp","elliptical":"exercise-elliptical.webp","bike":"exercise-bike.webp","running":"exercise-running.webp","upper":"exercise-lat.webp","dumbbell":"exercise-dumbbell.webp","back":"exercise-back.webp","swim":"exercise-swim.webp"};
 function if6ExerciseIcon(q){
  const key=IF6_ORDER.includes(q.key)?q.key:'steps';
  return '<img class="if18-figure" src="./art/'+IF18_IMAGES[key]+'?v=5.18.0" alt="" loading="eager" decoding="async" />';
@@ -1462,7 +1464,7 @@ function if6Tile(q,info,calories){
  return '<button type="button" class="if6-card'+(info.count?' is-done':'')+'" data-wb-open="'+q.key+
  '" aria-label="'+safe(q.name)+'，今日 '+label+' '+safe(displayUnit)+'，消耗'+calories.toLocaleString('zh-CN')+'千卡">'+
  '<span class="if6-icon">'+if6ExerciseIcon(q)+'</span>'+
- '<span class="if6-card-name">'+safe(q.name)+'</span>'+
+ '<span class="if6-card-name">'+(q.key==='upper'?'拉背与划船<br>飞鸟与引体':safe(q.name))+'</span>'+
  '<span class="if6-quantity'+(wide?' long':'')+'"><strong>'+label+'</strong><small>'+safe(displayUnit)+'</small></span>'+
  '<span class="if6-energy'+kcalDensity+'"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+kcalText+'</strong><em>kcal</em></span></span></button>';
 }
@@ -1610,7 +1612,7 @@ function renderQuickHome(){
  '<span class="if6-week-cal">'+weekly.toLocaleString('zh-CN')+' / '+target.toLocaleString('zh-CN')+' kcal</span>'+
  '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div></section>'+
  renderEatStrip()+
- '<section class="if6-grid" aria-label="今日十二项运动">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+'</section></div>'+
+ '<section class="if6-grid" aria-label="今日十项运动">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+'</section></div>'+
  renderEatDialog()+
  (wbCalorieDetailOpen?wbTodayDetailPanel(records):wbOpenKey?
  '<div class="wb-modal"><button type="button" class="wb-modal-backdrop" data-wb-close aria-label="关闭操作面板"></button>'+
