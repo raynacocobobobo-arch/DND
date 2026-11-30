@@ -58,41 +58,49 @@ function cleanWeightHistory(value){
  }
  return result;
 }
-// Optional food-pattern log; no estimated energy expenditure.
+// User-entered dietary kcal annotation; independent of exercise expenditure.
+let dietEditDate=null;
 function cleanDietDiary(v){
  const out={};if(!v||typeof v!=='object'||Array.isArray(v))return out;
  for(const [d,entry] of Object.entries(v)){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||localDate(dateFromISO(d))!==d||d>localDate())continue;
-  if(entry===true||entry?.logged===true)out[d]={logged:true,bookkeeping:50};
+  if(entry===true||entry?.logged===true){
+   const n=Number(entry?.kcal??entry?.bookkeeping??50);
+   if(Number.isFinite(n)&&n>=0)out[d]={logged:true,kcal:n};
+  }
  }
  return out;
 }
 function dietLogged(date){return state.dietDiary?.[date]?.logged===true}
-function setDietLog(date,logged){
- if(!validRestDate(date))return false;
+function dietKcal(date){return dietLogged(date)?Number(state.dietDiary[date].kcal??state.dietDiary[date].bookkeeping??50):null}
+function setDietLog(date,kcal){
+ if(!validRestDate(date)||!(kcal===null||(Number.isFinite(kcal)&&kcal>=0)))return false;
  const prior=state,diary={...(state.dietDiary||{})};
- if(logged)diary[date]={logged:true,bookkeeping:50};else delete diary[date];
+ if(kcal===null)delete diary[date];else diary[date]={logged:true,kcal};
  state={...state,dietDiary:diary};
  if(!persist()){state=prior;return false}
  return true;
 }
-function dietToggle(date){
- if(!validRestDate(date))return;
- const logged=dietLogged(date);
- if(!confirm(logged?'撤销该日饮食记录？':'记录该日饮食安排？（50为自定义记账值，不是消耗热量）'))return;
- if(setDietLog(date,!logged)){render();toast(logged?'已撤销饮食记录':'已保存饮食记录')}
-}
+function dietToggle(date){if(validRestDate(date)){dietEditDate=date;render()}}
 function renderDietCard(date){
- const logged=dietLogged(date);
- return '<button type="button" class="if6-card if6-diet-card'+(logged?' is-done':'')+'" data-diet-toggle="'+safe(date)+'" aria-pressed="'+logged+'">'+
+ const n=dietKcal(date);
+ return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食段碳水">'+
  '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet.webp?v=5.47.31" alt="" loading="eager" decoding="async"></span>'+
- '<span class="if6-card-name">断食段碳水</span><span class="if6-diet-status">'+(logged?'已记录':'未记录')+'</span>'+
- '<span class="if6-diet-value">'+(logged?'50 记账值':'')+'</span></button>';
+ '<span class="if6-card-name">断食段碳水</span>'+
+ '<span class="if6-quantity"><strong>'+(n===null?'0':safe(n.toLocaleString('zh-CN')))+'</strong><small>kcal</small></span></button>';
 }
 function renderHistoryDiet(date,allowMissing=false){
- const logged=dietLogged(date);if(!logged&&!allowMissing)return '';
- return '<div class="history-weight-entry history-diet-entry"><div class="history-weight-line"><strong>断食段碳水</strong><span class="history-weight-value">'+(logged?'已记录 · 50记账值':'未记录')+'</span>'+
- '<button type="button" class="weight-edit-button" data-diet-toggle="'+safe(date)+'">'+(logged?'撤销':'记录')+'</button></div></div>';
+ const n=dietKcal(date);if(n===null&&!allowMissing)return '';
+ return '<div class="history-weight-entry history-diet-entry"><div class="history-weight-line"><strong>断食段碳水</strong><span class="history-weight-value">'+(n===null?'—':safe(n.toLocaleString('zh-CN'))+' kcal')+'</span>'+
+ '<button type="button" class="weight-edit-button" data-diet-toggle="'+safe(date)+'">'+(n===null?'记录':'编辑')+'</button></div></div>';
+}
+function renderDietDialog(){
+ if(!dietEditDate)return '';
+ const n=dietKcal(dietEditDate);
+ return '<div class="diet-edit-overlay"><button type="button" class="diet-edit-backdrop" data-diet-close aria-label="关闭"></button>'+
+ '<form id="dietEditForm" class="diet-edit-sheet" role="dialog" aria-modal="true" aria-label="断食段碳水" data-date="'+safe(dietEditDate)+'">'+
+ '<h2>断食段碳水</h2><div class="diet-edit-number"><input name="kcal" type="number" min="0" step="any" inputmode="decimal" value="'+safe(n??50)+'" required aria-label="kcal"><span>kcal</span></div>'+
+ '<div class="diet-edit-actions">'+(n===null?'':'<button type="button" data-diet-remove>删除</button>')+'<button type="button" data-diet-close>取消</button><button type="submit">保存</button></div></form></div>';
 }
 function cleanEatingWindows(v){
  const out={};
@@ -363,7 +371,7 @@ function totalRecs(list){return list.reduce((n,r)=>n+(Number(r.calories)||0),0)}
 function recordsOfDate(date){return state.records.filter(r=>r.date===date)}
 function viewTitle(){return {overview:['外勤日志',''],followalong:['仪式训练',''],calendar:['行动日历','运动自动打卡，休息日可手动标记。'],training:[draft.id?'编辑训练记录':'记录运动','输入实际完成量，即时估算热量消耗。'],history:['调查档案','按日期查看和修改每一条记录。'],settings:['装备整备','体重、目标和备份，都由你控制。']}[view]}
 function navHTML(){return [['overview','打卡'],['followalong','仪式'],['calendar','日历'],['history','档案'],['settings','整备']].map(([k,t])=>`<button type="button" aria-label="${t}" class="nav-btn ${(view===k||(view==='training'&&draft.id&&k==='history'))?'active':''}" data-view="${k}" ${(view===k||(view==='training'&&draft.id&&k==='history'))?'aria-current="page"':''}>${icon(k==='overview'?'training':k==='history'?'journal':k)}<span>${t}</span></button>`).join('')}
-function render(){/* V2历史记录不自动重算。 */document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,settings:renderSettings}[view]());if(view==='followalong')hydrateFollowVideo();}
+function render(){/* V2历史记录不自动重算。 */document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,settings:renderSettings}[view]())+renderDietDialog();if(view==='followalong')hydrateFollowVideo();}
 function renderOverview(){const today=localDate(),wk=getWeekDates(),byDay=wk.map(day=>totalRecs(recordsOfDate(day))),wTotal=byDay.reduce((a,b)=>a+b,0),dTotal=totalRecs(recordsOfDate(today)),goal=Number(state.settings.weeklyGoal)||1500,pct=Math.round(wTotal/goal*100),highest=Math.max(...byDay,goal/7,1),plan=PLANS[new Date().getDay()],tomorrow=PLANS[(new Date().getDay()+1)%7];return `
  <div class="overview-grid"><section class="card hero"><div><div class="hero-label">今日已记录消耗</div><div class="big-number">${dTotal}<small>千卡 kcal</small></div></div><div class="hero-bottom"><div class="hero-hint">${recordsOfDate(today).length?`今天已记 ${recordsOfDate(today).length} 项运动，继续完成下一组。`:'今天还没有记录，开始添加第一项训练。'}</div><button type="button" class="hero-btn" data-view="training">＋ 记录运动</button></div></section><div class="hero-stats"><section class="card stat"><span class="label">本周累计</span><div class="num">${wTotal}<small>kcal</small></div><span class="note">周目标 ${goal.toLocaleString('zh-CN')} kcal</span></section><section class="card stat"><span class="label">本周已记录</span><div class="num">${state.records.filter(r=>wk.includes(r.date)).length}<small>条</small></div><span class="note">实际训练记录</span></section></div></div>
  <div class="overview-grid section-block"><section class="card"><div class="section-title"><div><h2>本周运动消耗</h2><p>${formatDate(wk[0])} — ${formatDate(wk[6])}</p></div><span class="date-chip">${pct}% 目标</span></div><div class="week-chart">${byDay.map((v,i)=>`<div class="bar-col ${wk[i]===today?'today':''}" title="${safe(wk[i])}：${v} 千卡"><div class="bar-rail"><div class="bar-fill" style="height:${v?Math.max(v/highest*100,4):0}%"></div></div><span class="bar-label">周${WEEK_SHORT[i]}</span></div>`).join('')}</div><div class="week-total"><span>已完成 <strong>${wTotal}</strong> / ${goal} kcal</span><strong>${pct}%</strong></div><div class="progress-track" role="progressbar" aria-label="每周目标进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct,100)}"><div class="progress-bar" style="width:${Math.min(pct,100)}%"></div></div></section>
@@ -974,7 +982,7 @@ document.addEventListener('visibilitychange',()=>{
   if(followWakeNeeded())followAcquireWake();
  }
 });
-function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();ritualTimerStop(true);followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','settings'].includes(v))return;wbOpenKey=null;wbCalorieDetailOpen=false;view=v;render();window.scrollTo({top:0,behavior:'instant'})}
+function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();ritualTimerStop(true);followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','settings'].includes(v))return;wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;view=v;render();window.scrollTo({top:0,behavior:'instant'})}
 function toast(message){let el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2400)}
 function pullForm(){const f=document.getElementById('recordForm');if(!f)return;for(const input of f.querySelectorAll('[name]'))draft[input.name]=input.value}
 function updatePreview(){const k=document.getElementById('previewKcal'),desc=document.getElementById('previewLine'),rule=document.getElementById('previewRule');if(k)k.innerHTML=`${calc(draft)??'—'}<small>kcal</small>`;if(desc)desc.textContent=previewDescription(draft);if(rule)rule.textContent=previewRule(draft)}
@@ -1720,6 +1728,8 @@ function wbSetModalKey(key){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(wbCalorieDetailOpen)wbToggleCalorieDetail(false);else if(wbOpenKey)wbSetModalKey(null)}});
 document.addEventListener('click',e=>{
  const diet=e.target.closest('[data-diet-toggle]');if(diet){dietToggle(diet.dataset.dietToggle);return}
+ if(e.target.closest('[data-diet-close]')){dietEditDate=null;render();return}
+ if(e.target.closest('[data-diet-remove]')){if(dietEditDate&&setDietLog(dietEditDate,null)){dietEditDate=null;render()}return}
  if(e.target.closest('[data-wb-cal-open]')){wbToggleCalorieDetail(true);return}
  if(e.target.closest('[data-wb-cal-close]')){wbToggleCalorieDetail(false);return}
  const open=e.target.closest('[data-wb-open]');
@@ -1892,7 +1902,7 @@ function refreshLocalCalendarDay(){
  const wasAtLatest=calendarWindowEnd===displayedLocalDay;
  displayedLocalDay=today;
  if(wasAtLatest||calendarWindowEnd>today)calendarWindowEnd=today;
- wbOpenKey=null;wbCalorieDetailOpen=false;
+ wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;
  if(!draft.id)draft={...emptyDraft(draft.type),date:today};
  
  render();
@@ -1942,3 +1952,11 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 render();
 scheduleLocalMidnightRefresh();
+
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='dietEditForm')return;
+ e.preventDefault();
+ const input=e.target.elements.kcal,raw=input.value.trim(),n=Number(raw);
+ if(!raw||!Number.isFinite(n)||n<0){input.reportValidity();return}
+ if(setDietLog(e.target.dataset.date,n)){dietEditDate=null;render()}
+});
