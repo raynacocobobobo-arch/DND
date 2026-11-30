@@ -606,7 +606,7 @@ function renderSettings(){
  field({key:'weight',label:'当前体重',value:state.settings.weight,unit:'kg',step:.1,min:1})+field({key:'age',label:'年龄',value:state.settings.age||36,unit:'岁',min:19})+
  field({key:'weeklyGoal',label:'每周消耗目标',value:state.settings.weeklyGoal,unit:'kcal',min:1})+
  '</div><button type="button" class="primary-btn" data-action="save-settings" style="margin-top:16px">保存个人参数</button></section>'+
- renderExerciseSettings()+renderFoodAISettings()+
+ renderExerciseSettings()+
  '<section class="card settings-card ft-settings-backup"><h2>数据备份</h2>'+
  '<div class="data-safety-status">'+
  (storageReadIssue?'<strong class="data-safety-alert">'+safe(storageReadIssue)+'</strong>':
@@ -1966,22 +1966,10 @@ function cleanFoodRecords(input){
  return out;
 }
 function foodNavIcon(){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v19M18 3c-3 2-4 5-4 9h4M18 3v19"/></svg>'}
-let foodDay=localDate(),foodDraft=null,foodStatus='',foodRequest=0,foodAPIKey='';
+let foodDay=localDate(),foodDraft=null,foodStatus='',foodRequest=0;
 function foodNow(){const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}
 function foodEntries(day){return (state.foodRecords||[]).filter(r=>r.date===day).sort((a,b)=>b.time.localeCompare(a.time))}
 function foodTotal(entries){return entries.reduce((n,r)=>n+r.kcal,0)}
-function foodConfig(){const c=state.settings.foodAI;return {url:typeof c?.url==='string'?c.url:'',model:typeof c?.model==='string'?c.model:''}}
-function foodEndpoint(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash?u.href:null}catch(e){return null}}
-function renderFoodAISettings(){
- const c=foodConfig();
- return '<section class="card settings-card food-ai-settings"><h2>饮食 AI 识别</h2><form id="foodAIForm">'+
- '<label>API 地址<input class="input" name="endpoint" type="url" placeholder="https://…/chat/completions" value="'+safe(c.url)+'" autocomplete="off"></label>'+
- '<label>视觉模型<input class="input" name="model" type="text" placeholder="模型 ID" value="'+safe(c.model)+'" autocomplete="off"></label>'+
- '<label>API Key<input class="input" name="key" type="password" placeholder="'+(foodAPIKey?'本次会话已配置':'输入 API Key')+'" autocomplete="new-password"></label>'+
- '<div class="food-actions"><button type="submit" class="primary-btn">保存配置</button><button type="button" class="secondary-btn" data-food-forget-key>清除密钥</button></div>'+
- '<p class="food-note">密钥仅在本次页面会话使用，不写入备份。接口需支持浏览器跨域访问及图像输入；也可使用自己的 HTTPS 后端。</p></form></section>';
-}
-function foodCameraIcon(){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>'}
 function renderFoodWeek(today){
  const dates=Array.from({length:7},(_,i)=>localDate(addDays(dateFromISO(today),i-6)));
  return '<section class="food-panel food-week"><h2>最近七天</h2><div class="food-week-grid">'+dates.map(day=>{
@@ -1989,69 +1977,31 @@ function renderFoodWeek(today){
   return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'"><span>'+day.slice(5).replace('-','.')+'</span><strong>'+(list.length?foodTotal(list).toLocaleString('zh-CN'):'—')+'</strong></button>';
  }).join('')+'</div></section>';
 }
-const FOOD_PRESETS=[["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["usbbq","美式烤肉",1500,"餐","成人一餐烟熏牛胸肉、排骨等及配菜","1000–2000"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["curry","咖喱饭",800,"餐","成人一餐咖喱饭","600–1100"],["burger","汉堡",800,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["buffet","自助餐",1500,"餐","成人一餐自助，实际差异较大","800–2500+"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"]];
-function foodPresetList(){return '<section class="food-panel food-presets"><h2>高热量饮食预设</h2><p class="food-note">按成人一餐估算，可修改热量</p><div class="food-preset-grid">'+FOOD_PRESETS.map(p=>'<button type="button" data-food-preset="'+p[0]+'"><img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async"><span>'+safe(p[1])+'</span><strong>'+p[2]+' <em>kcal/'+safe(p[3])+'</em></strong></button>').join('')+'</div></section>'}
-function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1],kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();document.getElementById('foodEntryForm')?.scrollIntoView({block:'nearest',behavior:'smooth'});}
-function foodPresetFields(d){if(!d?.preset)return '';const p=FOOD_PRESETS.find(x=>x[0]===d.preset);if(!p)return '';return '<p class="food-note">'+safe(p[4])+' · 参考 '+safe(p[5])+' kcal/餐</p>'}
+const FOOD_PRESETS=[["usbbq","美式烤肉",1500,"餐","成人一餐烟熏牛胸肉、排骨等及配菜","1000–2000"],["buffet","自助餐",1500,"餐","成人一餐自助，实际差异较大","800–2500+"],["curry","咖喱饭",1000,"餐","成人一餐咖喱饭","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"]];
+function foodPresetArt(p){
+ if(p[0]==='soda')return '<svg class="food-preset-art food-soda-art" viewBox="0 0 160 110" role="img" aria-label="红色可乐与绿色雪碧饮料罐" xmlns="http://www.w3.org/2000/svg"><g stroke="#38261a" stroke-width="2.5" stroke-linejoin="round"><g transform="translate(17 8) rotate(-8 30 45)"><rect x="5" y="7" width="52" height="85" rx="10" fill="#b83025"/><ellipse cx="31" cy="9" rx="25" ry="6" fill="#d4c4a7"/><ellipse cx="31" cy="9" rx="9" ry="2.5" fill="#726b60"/><path d="M6 61 Q30 31 56 45L56 57Q32 45 6 78Z" fill="#fff1d0" stroke="none"/><text x="31" y="37" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff1d0" stroke="none" font-family="Georgia,serif" font-style="italic">COLA</text></g><g transform="translate(79 8) rotate(8 30 45)"><rect x="5" y="7" width="52" height="85" rx="10" fill="#36794c"/><ellipse cx="31" cy="9" rx="25" ry="6" fill="#d4c4a7"/><ellipse cx="31" cy="9" rx="9" ry="2.5" fill="#726b60"/><path d="M9 62L51 36 41 60 54 59 17 82 28 61Z" fill="#f3e9a0" stroke="none"/><text x="31" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff1d0" stroke="none" font-family="Georgia,serif">SPRITE</text></g></g></svg>';
+ return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async">';
+}
+function foodPresetList(){return '<section class="food-panel food-presets"><h2>饮食预设 <small>点击记录</small></h2><div class="food-preset-grid">'+FOOD_PRESETS.map(p=>'<button type="button" data-food-preset="'+p[0]+'">'+foodPresetArt(p)+'<div class="food-preset-copy"><span>'+safe(p[1])+(p[0]==='soda'?' 500ml':'')+'</span><strong>'+p[2]+' <em>kcal</em></strong></div></button>').join('')+'</div></section>'}
+function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1]+(p[0]==='soda'?' 500ml':''),kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();document.getElementById('foodEntryForm')?.elements.name.focus({preventScroll:true});}
+function foodPresetFields(d){if(!d?.preset)return '';const p=FOOD_PRESETS.find(x=>x[0]===d.preset);if(!p)return '';return '<p class="food-note">'+safe(p[4])+' · 参考 '+safe(p[5])+' kcal/'+safe(p[3])+'</p>'}
 function renderFood(){
  const list=foodEntries(foodDay),total=foodTotal(list),today=localDate(),d=foodDraft;
  return '<div class="food-page">'+
  '<header class="food-hero"><img class="food-hero-art" src="./art/food-action-v5485.webp?v=5.48.5" alt=""><div class="food-hero-copy"><h1>饮食记录</h1></div></header>'+
- '<section class="food-panel"><div class="food-date"><button type="button" data-food-day="-1" aria-label="前一天">‹</button><input id="foodDate" type="date" value="'+safe(foodDay)+'" max="'+today+'" aria-label="饮食日期"><button type="button" data-food-day="1" '+(foodDay===today?'disabled':'')+' aria-label="后一天">›</button></div>'+
+ '<section class="food-panel food-summary"><div class="food-date"><button type="button" data-food-day="-1" aria-label="前一天">‹</button><input id="foodDate" type="date" value="'+safe(foodDay)+'" max="'+today+'" aria-label="饮食日期"><button type="button" data-food-day="1" '+(foodDay===today?'disabled':'')+' aria-label="后一天">›</button></div>'+
  '<div class="food-total"><span>'+(foodDay===today?'今日已记录摄入':'当日已记录摄入')+'</span><strong>'+total.toLocaleString('zh-CN')+' <em>kcal</em></strong></div>'+
- '<div class="food-actions food-capture-actions"><button type="button" class="food-primary" data-food-picker="foodCamera">'+foodCameraIcon()+'拍照</button><button type="button" class="food-secondary" data-food-picker="foodGallery">相册</button><button type="button" class="food-secondary" data-food-manual>手动录入</button></div><input id="foodCamera" type="file" accept="image/*" capture="environment" hidden><input id="foodGallery" type="file" accept="image/*" hidden></section>'+
- (d?'<section class="food-panel food-editor"><form id="foodEntryForm"><h2>'+(d.id?'编辑饮食':'添加饮食')+'</h2>'+
- (d.photo?'<img class="food-preview" src="'+safe(d.photo)+'" alt="本次食物照片"><button type="button" class="food-primary" data-food-analyze '+(d.busy?'disabled':'')+'>'+(d.busy?'识别中…':'AI 识别')+'</button>':'')+
- (foodStatus?'<p class="food-note" role="status">'+safe(foodStatus)+'</p>':'')+
+ '</section>'+foodPresetList()+
+ (d?'<div class="food-editor-overlay"><section class="food-panel food-editor" role="dialog" aria-modal="true" aria-label="饮食记录编辑"><form id="foodEntryForm"><h2>'+(d.id?'编辑饮食':'添加饮食')+'</h2>'+
  '<label>食物<input name="name" type="text" maxlength="500" required placeholder="例如：米饭、鸡肉" value="'+safe(d.name||'')+'"></label>'+
  foodPresetFields(d)+
  '<div class="food-fields"><label>热量（kcal）<input name="kcal" type="number" inputmode="numeric" min="0" max="100000" step="1" required value="'+safe(d.kcal??'')+'"></label><label>时间<input name="time" type="time" required value="'+safe(d.time)+'"></label></div>'+
- '<div class="food-actions"><button type="button" class="food-secondary" data-food-cancel>取消</button><button type="submit" class="food-primary">保存</button></div></form></section>':'')+
- '<section class="food-panel"><h2>饮食记录 <small>'+list.length+' 餐</small></h2>'+
- (list.length?list.map(r=>'<div class="food-row"><time>'+safe(r.time)+'</time><div class="food-row-name">'+safe(r.name)+'</div><strong>'+r.kcal.toLocaleString('zh-CN')+' <em>kcal</em></strong><button type="button" data-food-edit="'+safe(r.id)+'">编辑</button><button type="button" data-food-delete="'+safe(r.id)+'">删除</button></div>').join(''):'<p class="food-empty">当天暂无记录</p>')+'</section>'+foodPresetList()+renderFoodWeek(today)+'</div>';
+ '<div class="food-actions"><button type="button" class="food-secondary" data-food-cancel>取消</button><button type="submit" class="food-primary">保存</button></div></form></section></div>':'')+
+ '<section class="food-panel food-records"><h2>饮食记录 <small>'+list.length+' 条</small></h2><div class="food-record-list">'+
+ (list.length?list.map(r=>'<div class="food-row"><time>'+safe(r.time)+'</time><div class="food-row-name">'+safe(r.name)+'</div><strong>'+r.kcal.toLocaleString('zh-CN')+' <em>kcal</em></strong><button type="button" data-food-edit="'+safe(r.id)+'">编辑</button><button type="button" data-food-delete="'+safe(r.id)+'">删除</button></div>').join(''):'<p class="food-empty">当天暂无记录</p>')+'</div></section>'+renderFoodWeek(today)+'</div>';
 }
 function foodSetDay(day){if(!validRestDate(day))return;foodDay=day;foodDraft=null;foodRequest++;foodStatus='';render()}
 function foodOpen(r=null){foodRequest++;foodStatus='';foodDraft={id:r?.id||null,date:r?.date||foodDay,name:r?.name||'',kcal:r?.kcal??'',time:r?.time||foodNow(),photo:null,busy:false};render()}
-function foodPull(){const f=document.getElementById('foodEntryForm');if(!foodDraft||!f)return;foodDraft.name=f.elements.name.value;foodDraft.kcal=f.elements.kcal.value;foodDraft.time=f.elements.time.value}
-async function foodPhoto(file){
- if(!file||!file.type.startsWith('image/')){toast('请选择图片');return}
- const token=++foodRequest,day=foodDay;
- foodDraft={id:null,date:day,name:'',kcal:'',time:foodNow(),photo:null,busy:true};foodStatus='正在读取照片…';render();
- let objectURL='';
- try{
-  objectURL=URL.createObjectURL(file);
-  const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('照片格式无法读取'));img.src=objectURL});
-  const scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  if(token!==foodRequest||view!=='food')return;
-  foodPull();foodDraft.photo=canvas.toDataURL('image/jpeg',.82);foodDraft.busy=false;foodStatus='';render();
- }catch(e){if(token===foodRequest&&view==='food'){foodPull();foodDraft.busy=false;foodStatus='无法读取照片，可手动录入';render()}}
- finally{if(objectURL)URL.revokeObjectURL(objectURL)}
-}
-function parseFoodAI(value){
- if(typeof value!=='string')throw Error('识别返回格式不正确');
- const clean=value.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
- const obj=JSON.parse(clean),name=typeof obj.name==='string'?obj.name.trim().slice(0,500):'',kcal=Number(obj.kcal);
- if(!name||obj.kcal===null||obj.kcal===''||!Number.isFinite(kcal)||kcal<0||kcal>100000)throw Error('识别结果缺少有效食物或热量');
- return {name,kcal:Math.round(kcal)};
-}
-async function foodAnalyze(){
- if(!foodDraft?.photo||foodDraft.busy)return;foodPull();
- const c=foodConfig(),endpoint=foodEndpoint(c.url);
- if(!endpoint||!c.model||!foodAPIKey){foodStatus='请先在整备中配置视觉 API 和密钥';render();return}
- const token=++foodRequest;foodDraft.busy=true;foodStatus='';render();
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),45000);
- try{
-  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+foodAPIKey},signal:ctrl.signal,cache:'no-store',credentials:'omit',redirect:'error',body:JSON.stringify({model:c.model,messages:[{role:'user',content:[{type:'text',text:'识别照片中的食物并估算可见整份食物的总热量（kcal），不要评价饮食或提出减重建议，不确定时给合理粗略估算。只返回 JSON 对象，字段 name 为中文食物和分量简述，kcal 为非负整数。'},{type:'image_url',image_url:{url:foodDraft.photo}}]}]})});
-  if(!res.ok)throw Error('接口返回 '+res.status);
-  const data=await res.json(),raw=data?.choices?.[0]?.message?.content;
-  const result=parseFoodAI(typeof raw==='string'?raw:Array.isArray(raw)?raw.filter(p=>p?.type==='text').map(p=>p.text).join(''):'');
-  if(token!==foodRequest||view!=='food')return;
-  foodDraft.name=result.name;foodDraft.kcal=result.kcal;foodStatus='请核对食物和分量估算后保存';
- }catch(e){if(token===foodRequest&&view==='food')foodStatus=e.name==='AbortError'?'识别超时，可手动录入':'识别失败，请检查接口、模型及跨域设置，或手动录入';}
- finally{clearTimeout(timeout);if(token===foodRequest&&view==='food'&&foodDraft){foodDraft.busy=false;render()}}
-}
 function foodSave(form){
  const raw=form.elements.kcal.value.trim(),name=form.elements.name.value.trim(),kcal=Number(raw),time=form.elements.time.value;
  if(!foodDraft||!name||!raw||!Number.isFinite(kcal)||kcal<0||kcal>100000||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!validRestDate(foodDraft.date)){toast('请检查饮食记录');return}
@@ -2063,27 +2013,18 @@ function foodSave(form){
 
 document.addEventListener('change',e=>{
  if(e.target.id==='foodDate')foodSetDay(e.target.value);
- if(e.target.id==='foodCamera'||e.target.id==='foodGallery')foodPhoto(e.target.files?.[0]);
 });
 document.addEventListener('click',e=>{
- const picker=e.target.closest('[data-food-picker]');if(picker){document.getElementById(picker.dataset.foodPicker)?.click();return}
  const date=e.target.closest('[data-food-date]');if(date){foodSetDay(date.dataset.foodDate);return}
  const day=e.target.closest('[data-food-day]');if(day){foodSetDay(localDate(addDays(dateFromISO(foodDay),Number(day.dataset.foodDay))));return}
  const preset=e.target.closest('[data-food-preset]');if(preset){foodPresetOpen(preset.dataset.foodPreset);return}
- if(e.target.closest('[data-food-manual]')){foodOpen();return}
  if(e.target.closest('[data-food-cancel]')){foodDraft=null;foodRequest++;foodStatus='';render();return}
- if(e.target.closest('[data-food-analyze]')){foodAnalyze();return}
  const edit=e.target.closest('[data-food-edit]');if(edit){const r=state.foodRecords?.find(x=>x.id===edit.dataset.foodEdit);if(r)foodOpen(r);return}
  const del=e.target.closest('[data-food-delete]');if(del){if(!confirm('删除这条饮食记录？'))return;const prior=state;state={...state,foodRecords:state.foodRecords.filter(x=>x.id!==del.dataset.foodDelete)};if(!persist()){state=prior;return}render();return}
- if(e.target.closest('[data-food-forget-key]')){foodAPIKey='';render();toast('已清除密钥')}
 });
 document.addEventListener('submit',e=>{
  if(e.target.id==='foodEntryForm'){e.preventDefault();foodSave(e.target);return}
- if(e.target.id!=='foodAIForm')return;e.preventDefault();
- const f=e.target,url=f.elements.endpoint.value.trim(),model=f.elements.model.value.trim(),key=f.elements.key.value.trim();
- if(url&&!foodEndpoint(url)){toast('请输入有效 HTTPS 接口地址');return}
- const prior=state;state={...state,settings:{...state.settings,foodAI:{url,model}}};if(!persist()){state=prior;return}
- if(key)foodAPIKey=key;else if(url!==prior.settings.foodAI?.url)foodAPIKey='';render();toast('AI 配置已保存');
+
 });
 
 render();
