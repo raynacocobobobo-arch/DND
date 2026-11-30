@@ -97,3 +97,13 @@ body[data-screen="food"] .food-page{gap:6px!important;grid-template-rows:auto cl
 .food-page .food-plan-ready{background:#264b32!important;border:1px solid #73966b!important;color:#eff5db!important;box-shadow:inset 0 0 0 1px #365a3e!important}
 .food-page .food-plan-warn{background:#842b24!important;border:1px solid #c06b51!important;color:#fff0d6!important;box-shadow:inset 0 0 0 1px #993d30!important}
 .food-page .food-plan strong,.food-page .food-plan small,.food-page .food-plan>span{color:inherit!important}
+
+/* V5.54.0 — remove separate date row; restore the food header's original image proportions */
+body[data-screen="food"] .food-page{grid-template-rows:auto clamp(104px,17dvh,158px) minmax(0,1fr) minmax(44px,auto) auto!important}
+body[data-screen="food"] .food-hero .food-hero-art{object-position:center center!important}
+.food-page .food-records h2{align-items:center;gap:6px;min-width:0}
+.food-records h2>span:first-child{min-width:0;font-size:15px;white-space:nowrap}
+.food-records h2>span:first-child small{margin-left:4px;font-size:10px;font-weight:600}
+.food-record-total{flex:none;color:#a12c20;font:900 clamp(19px,5.4vw,28px)/1 Georgia,serif;white-space:nowrap}
+.food-record-total em{font-size:11px;font-weight:800}
+@media(max-height:570px){body[data-screen="food"] .food-page{grid-template-rows:auto 100px 285px auto auto!important}}
