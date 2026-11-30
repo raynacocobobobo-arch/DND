@@ -1970,11 +1970,17 @@ let foodDay=localDate(),foodDraft=null,foodHistoryOpen=false,foodStatus='',foodR
 function foodNow(){const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}
 function foodEntries(day){return (state.foodRecords||[]).filter(r=>r.date===day).sort((a,b)=>b.time.localeCompare(a.time))}
 function foodTotal(entries){return entries.reduce((n,r)=>n+r.kcal,0)}
+function foodWeekShortName(name){
+ return String(name).replace(/美式烤肉\s*[／/]\s*自助餐/g,'烤肉/自助').replace(/可乐\s*[／/]\s*雪碧\s*500\s*ml/gi,'可乐/雪碧');
+}
 function renderFoodWeek(today){
  const dates=Array.from({length:7},(_,i)=>localDate(addDays(dateFromISO(today),i-6)));
  return '<section class="food-panel food-week"><h2>最近七天</h2><div class="food-week-grid">'+dates.map(day=>{
-  const list=foodEntries(day),selected=day===foodDay;
-  return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'"><span>'+day.slice(5).replace('-','.')+'</span><strong>'+(list.length?foodTotal(list).toLocaleString('zh-CN'):'—')+'</strong></button>';
+  const list=foodEntries(day),selected=day===foodDay,total=foodTotal(list);
+  const names=list.map(r=>foodWeekShortName(r.name));
+  const shown=names.length>2?names.slice(0,1).join('')+' 等'+names.length+'项':names.join('、');
+  const detail=list.length?list.map(r=>r.name+' '+r.kcal.toLocaleString('zh-CN')+' kcal').join('；')+'；合计 '+total.toLocaleString('zh-CN')+' kcal':'未记录';
+  return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'" aria-label="'+safe(day+' '+detail)+'" title="'+safe(detail)+'"><span class="food-week-date">'+day.slice(5).replace('-','.')+'</span><span class="food-week-name">'+(list.length?safe(shown):'—')+'</span><strong class="food-week-kcal">'+(list.length?total.toLocaleString('zh-CN')+'<small>kcal</small>':'—')+'</strong></button>';
  }).join('')+'</div></section>';
 }
 const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭",1000,"餐","成人一餐咖喱饭","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"]];

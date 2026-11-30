@@ -158,3 +158,14 @@ body[data-screen="food"] .food-page .food-hero .food-hero-art{
 @media(max-height:570px){
  body[data-screen="food"] .food-page{--food-hero-height:100px;--food-presets-height:285px}
 }
+
+/* V5.55.0 — show meal names and daily energy in the seven-day strip, without resizing the hero or presets. */
+body[data-screen="food"] .food-page{grid-template-rows:48px auto var(--food-presets-height) 94px!important}
+.food-page .food-week{height:94px!important;padding:6px 8px!important;display:flex;flex-direction:column;overflow:hidden}
+.food-page .food-week h2{flex:none;margin:0 0 5px!important}
+.food-page .food-week-grid{flex:1;min-height:0;gap:3px!important;grid-template-columns:repeat(7,minmax(0,1fr))}
+.food-page .food-week-grid button{display:grid!important;grid-template-rows:12px minmax(0,1fr) 23px;align-items:center;justify-items:center;gap:2px!important;padding:3px 1px!important;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+.food-page .food-week-grid .food-week-date{font:800 11px/12px Georgia,serif!important;white-space:nowrap}
+.food-page .food-week-grid .food-week-name{font:800 10px/11px "Songti SC","STSong",sans-serif!important;display:-webkit-box;max-width:100%;max-height:22px;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.food-page .food-week-grid .food-week-kcal{display:flex;flex-direction:column;justify-content:center;align-items:center;font:900 clamp(9px,2.7vw,13px)/12px Georgia,serif!important;white-space:nowrap}
+.food-page .food-week-grid .food-week-kcal small{font:italic 800 8px/10px Georgia,serif;color:inherit}
