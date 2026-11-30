@@ -461,3 +461,20 @@ body[data-screen="training"] .simple-edit-card{box-sizing:border-box;width:100%;
 #editAmountWrap{display:grid;gap:5px;min-width:0;}
 #simpleEditForm input[hidden]{display:none!important;}
 .simple-edit-save{margin-top:9px;min-height:44px;border:1.5px solid #26170f;border-radius:6px;background:#a63022!important;color:#ffe9ba!important;font-size:16px;font-weight:900;padding:9px;}
+
+/* V5.47.24: edit daily weight in calendar or archive, one shared daily value. */
+.weight-entry-form[hidden]{display:none!important;}
+body[data-screen="calendar"] .weight-today-edit{border:0;background:transparent;padding:0;color:#704d32!important;font-size:11px;font-weight:850;line-height:1.2;white-space:nowrap;text-align:right;}
+body[data-screen="calendar"] .weight-today-edit:active{color:#a42e21!important;}
+body[data-screen="calendar"] .weight-entry-form .weight-cancel{background:transparent!important;color:#704d32!important;border:1px solid #b48b61!important;padding:3px 7px!important;}
+body[data-screen="history"] .history-weight-entry{box-sizing:border-box;background:#f8d79b;border:1.5px solid #392315;border-radius:6px;padding:6px 9px;margin:3px 0 6px;color:#21140c;}
+body[data-screen="history"] .history-weight-line{display:flex;align-items:center;gap:8px;min-height:27px;font-size:13px;}
+body[data-screen="history"] .history-weight-line>strong{font-weight:900;}
+body[data-screen="history"] .history-weight-value{margin-left:auto;color:#a42e21;font-size:15px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;}
+body[data-screen="history"] .weight-edit-button{flex:none;background:#a63022;color:#ffe9ba;border:1px solid #26170f;border-radius:4px;padding:4px 9px;font-size:11px;font-weight:850;}
+body[data-screen="history"] .weight-entry-form{display:flex;align-items:center;gap:5px;margin-top:6px;}
+body[data-screen="history"] .weight-entry-form label{display:none;}
+body[data-screen="history"] .weight-entry-form .weight-input{display:flex;align-items:center;flex:1;min-width:0;border:1px solid #392315;border-radius:5px;background:#ffecbf;padding-right:6px;color:#704d32;font-size:11px;}
+body[data-screen="history"] .weight-entry-form input{box-sizing:border-box;flex:1;width:100%;min-width:0;height:34px;padding:4px 7px;border:0;background:transparent;color:#21140c!important;-webkit-text-fill-color:#21140c!important;font-size:16px;font-weight:800;}
+body[data-screen="history"] .weight-entry-form button{flex:none;min-height:34px;border:1px solid #26170f;border-radius:5px;background:#a63022;color:#ffe9ba;font-size:12px;font-weight:850;padding:5px 9px;}
+body[data-screen="history"] .weight-entry-form .weight-cancel{background:transparent;color:#704d32;border-color:#b48b61;}
