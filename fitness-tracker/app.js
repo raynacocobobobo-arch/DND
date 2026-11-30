@@ -27,7 +27,7 @@ function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function monday(d=new Date()){return addDays(d,-((d.getDay()+6)%7))}
 function formatDate(s){const d=dateFromISO(s);return `${d.getMonth()+1}月${d.getDate()}日`}
 function getWeekDates(){let m=monday(new Date());return Array.from({length:7},(_,i)=>localDate(addDays(m,i)))}
-function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{},dietDiary:{},foodRecords:[]}}
+function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{},dietDiary:{},foodRecords:[],ritualBackDays:{}}}
 
 const RECOVERY_KEY='hermes_fitness_journal_recovery_v1';
 let storageReadIssue='';
@@ -112,6 +112,12 @@ function cleanEatingWindows(v){
  }
  return out;
 }
+function cleanRitualBackDays(raw){
+ const out={};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ for(const [day,done] of Object.entries(raw))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&done===true)out[day]=true;
+ return out;
+}
 function readState(){
  let raw;
  try{raw=localStorage.getItem(STORAGE_KEY)}
@@ -119,7 +125,7 @@ function readState(){
  if(raw===null)return initialState();
  const v=parsedFitnessState(raw);
  if(!v){storageReadIssue='检测到无法解析的原有记录，已禁止自动覆盖';return initialState()}
- return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary),foodRecords:cleanFoodRecords(v.foodRecords)};
+ return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary),foodRecords:cleanFoodRecords(v.foodRecords),ritualBackDays:cleanRitualBackDays(v.ritualBackDays)};
 }
 let state=readState(),view='overview',historyFilter='week',historySelectedDate=null,draft=emptyDraft('strength');
 /* Preserve old raw step inputs while retiring interval subtraction.
@@ -705,7 +711,7 @@ function formatFilmTime(seconds){
 function renderFollowalong(){
  function section(num,name,length){
   return '<div class="fa-video-block" data-follow-block="'+num+'">'+
-   '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+
+   '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+ (num===1?'<div class="ritual-back-status" data-ritual-back-status role="status">'+(state.ritualBackDays?.[localDate()]?'今日背部已记录 +60次':'完整播放后自动记录背部 60 次')+'</div>':'')+
    '<div class="fa-player"><video id="fa-video-'+num+'" playsinline webkit-playsinline preload="metadata"'+
    ' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+
    '" aria-label="'+name+'"></video>'+
@@ -958,9 +964,38 @@ document.addEventListener('pause',e=>{
  followUpdateMedia(Number(e.target.id.slice(-1)));
  if(!followWakeNeeded())followReleaseWake();
 },true);
+/* A completed first film awards one actual journal entry per local calendar day.
+   Played ranges prevent dragging straight to the end from marking a completed session. */
+function ritualFirstWatched(video){
+ const duration=video.duration;
+ if(!video.ended||!Number.isFinite(duration)||duration<=0)return false;
+ let seconds=0;
+ for(let i=0;i<video.played.length;i++){
+  seconds+=Math.max(0,Math.min(duration,video.played.end(i))-Math.max(0,video.played.start(i)));
+ }
+ return seconds>=duration-2;
+}
+function ritualBackComplete(video){
+ const day=localDate();
+ if(state.ritualBackDays?.[day])return;
+ if(!ritualFirstWatched(video)){toast('请完整播放第一段视频后自动记录');return}
+ const q=QUICK_ITEMS.find(x=>x.key==='back');
+ if(!q)return;
+ const prior=state;
+ try{
+  const record=newRecord({...quickDraft(q,60),date:day});
+  record.source='ritual-first-video';record.note='背部运动 60次（仪式第一段自动记录）';
+  state={...state,records:[...state.records,record],ritualBackDays:{...(state.ritualBackDays||{}),[day]:true}};
+  if(!persist()){state=prior;return}
+  const node=document.querySelector('[data-ritual-back-status]');
+  if(node)node.textContent='今日背部已记录 +60次';
+  toast('第一段完成，臀桥及背部已新增 60 次');
+ }catch(e){state=prior;toast(e.message||'自动记录失败')}
+}
 document.addEventListener('ended',e=>{
  if(!e.target.matches?.('.fa-player video'))return;
  followUpdateMedia(Number(e.target.id.slice(-1)));
+ if(e.target.id==='fa-video-1')ritualBackComplete(e.target);
  if(!followWakeNeeded())followReleaseWake();
 },true);
 document.addEventListener('loadedmetadata',e=>{
@@ -1063,7 +1098,7 @@ function exportFile(textContent,fileName,mime){const a=document.createElement('a
 function exportRawFitnessData(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){toast('没有原始内容可导出');return}exportFile(raw,`健身记录-原始保护-${localDate()}.txt`,'text/plain;charset=utf-8');toast('原始内容已导出')}catch(e){toast('原始内容读取失败')}}
 function exportJSON(){exportFile(JSON.stringify({...state,restDays:[...restDays].sort(),exportedAt:new Date().toISOString()},null,2),`运动手账-备份-${localDate()}.json`,'application/json;charset=utf-8');toast('JSON 备份已导出')}
 function exportCSV(){const headers=['日期','类型','项目','组数','每组次数','总次数','时长(分钟)','每组秒数','步数','距离(米)','重量(kg)','估算千卡','游泳来回数','跑步距离(km)'];const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const lines=state.records.map(r=>[r.date,prettyType(r.type),recordName(r),r.sets,r.repsPerSet,r.reps,r.duration_min,r.secondsPerSet,r.steps,r.distance_m,r.loadKg,r.calories,r.laps,r.distance_km].map(cell).join(','));exportFile('\ufeff'+headers.map(cell).join(',')+'\r\n'+lines.join('\r\n'),`运动手账-记录-${localDate()}.csv`,'text/csv;charset=utf-8');toast('CSV 已导出')}
-function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows,dietDiary:Object.prototype.hasOwnProperty.call(v,'dietDiary')?cleanDietDiary(v.dietDiary):state.dietDiary,foodRecords:Object.prototype.hasOwnProperty.call(v,'foodRecords')?cleanFoodRecords(v.foodRecords):state.foodRecords};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
+function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows,dietDiary:Object.prototype.hasOwnProperty.call(v,'dietDiary')?cleanDietDiary(v.dietDiary):state.dietDiary,foodRecords:Object.prototype.hasOwnProperty.call(v,'foodRecords')?cleanFoodRecords(v.foodRecords):state.foodRecords,ritualBackDays:cleanRitualBackDays(v.ritualBackDays)};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
 
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
@@ -1074,7 +1109,7 @@ const QUICK_ITEMS=[
  {key:'back',name:'臀桥及背部',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'背部运动',note:'默认4组×15次',iconName:'training'},
  {key:'bike',name:'自行车',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'自行车',note:'休闲骑行',iconName:'activity'},
  {key:'running',name:'跑步',unit:'分钟',value:20,step:20,max:480,type:'running',exercise:'跑步',note:'默认6.25km/h，按快走',iconName:'running'},
- {key:'steps',name:'走路',unit:'步',value:0,step:1000,max:100000,type:'walking',exercise:'走路',note:'记录当天总步数',iconName:'walking'},
+ {key:'steps',name:'走路',unit:'步',value:2000,step:1000,max:100000,type:'walking',exercise:'走路',note:'记录当天总步数',iconName:'walking'},
  {key:'swim',name:'蛙泳',unit:'圈',value:20,step:1,max:300,type:'swimming',exercise:'蛙泳',note:'每圈50m，20圈约50分钟',iconName:'swimming'}
 ];
 function defaultExerciseProfile(q){
@@ -1422,7 +1457,7 @@ function wbEditor(q){
  // Defaults are proposed values, saved only after user confirmation.
  const unit=q.unit;
  const info=wbToday(q,recordsOfDate(localDate()));
- const v=q.key==='steps'?(info.count?info.value:''):q.value;
+ const v=q.key==='steps'?(info.count?info.value:q.value):q.value;
  const completedCalories=info.list.reduce((n,r)=>n+(Number(r.calories)||0),0);
  const header=q.key==='steps'?'今日已有 '+info.label+' · '+completedCalories+' kcal · 输入当天总步数':
   '今日已累计 '+info.label+' · '+completedCalories+' kcal · 以下只记录本次新增';
@@ -1510,7 +1545,7 @@ function if6Tile(q,info,calories){
  return '<button type="button" class="if6-card'+(info.count?' is-done':'')+'" data-wb-open="'+q.key+
  '" aria-label="'+safe(q.name)+'，今日 '+label+' '+safe(displayUnit)+'，消耗'+calories.toLocaleString('zh-CN')+'千卡">'+
  '<span class="if6-icon">'+if6ExerciseIcon(q)+'</span>'+
- '<span class="if6-card-name">'+(q.key==='upper'?'拉背与划船<br>飞鸟与引体':safe(q.name))+'</span>'+
+ '<span class="if6-card-name">'+(q.key==='upper'?'拉背与划船<br>飞鸟与引体':q.key==='back'?'臀桥及<span class="ritual-back-label '+(state.ritualBackDays?.[localDate()]?'is-complete':'is-pending')+'">背部</span>':safe(q.name))+'</span>'+
  '<span class="if6-quantity'+(wide?' long':'')+'"><strong>'+label+'</strong><small>'+safe(displayUnit)+'</small></span>'+
  '<span class="if6-energy'+kcalDensity+'"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+kcalText+'</strong><em>kcal</em></span></span></button>';
 }
