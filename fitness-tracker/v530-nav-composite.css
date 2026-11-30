@@ -441,3 +441,7 @@ body[data-screen="calendar"] .week-training-note{margin:1px 0 0;font-size:9px;li
  body[data-screen="calendar"] .week-cardio-table th:last-child{width:37px;}
  body[data-screen="calendar"] .week-cardio-table th,body[data-screen="calendar"] .week-cardio-table td{padding:1px 0;}
 }
+
+/* V5.47.22: keep the quantity selector accessible when entering a custom amount. */
+body[data-screen="history"] .history-quick-form .history-qty-wrap.is-custom{display:grid;gap:4px;}
+body[data-screen="history"] .history-quick-form .history-qty-wrap.is-custom #historyQuickAmount{display:block!important;}
