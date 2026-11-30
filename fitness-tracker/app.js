@@ -1992,7 +1992,7 @@ function renderFoodWeek(today){
 function renderFood(){
  const list=foodEntries(foodDay),total=foodTotal(list),today=localDate(),d=foodDraft;
  return '<div class="food-page">'+
- '<header class="food-hero"><div class="food-hero-copy"><h1>饮食</h1><span>FOOD JOURNAL</span></div><img src="./art/exercise-diet.webp?v=5.47.31" alt=""></header>'+
+ '<header class="food-hero"><img class="food-hero-art" src="./art/food-action-v5485.webp?v=5.48.5" alt=""><div class="food-hero-copy"><h1>饮食</h1></div></header>'+
  '<section class="food-panel"><div class="food-date"><button type="button" data-food-day="-1" aria-label="前一天">‹</button><input id="foodDate" type="date" value="'+safe(foodDay)+'" max="'+today+'" aria-label="饮食日期"><button type="button" data-food-day="1" '+(foodDay===today?'disabled':'')+' aria-label="后一天">›</button></div>'+
  '<div class="food-total"><span>'+(foodDay===today?'今日摄入':'当日摄入')+'</span><strong>'+total.toLocaleString('zh-CN')+' <em>kcal</em></strong></div>'+
  '<div class="food-actions food-capture-actions"><button type="button" class="food-primary" data-food-picker="foodCamera">'+foodCameraIcon()+'拍照</button><button type="button" class="food-secondary" data-food-picker="foodGallery">相册</button><button type="button" class="food-secondary" data-food-manual>手动录入</button></div><input id="foodCamera" type="file" accept="image/*" capture="environment" hidden><input id="foodGallery" type="file" accept="image/*" hidden></section>'+
