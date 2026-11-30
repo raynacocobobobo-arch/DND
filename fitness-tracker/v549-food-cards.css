@@ -1,0 +1,5 @@
+/* Keep the existing meal preset buttons and their interaction. */
+.food-preset-grid button{align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:5px 4px 7px;min-height:0;overflow:hidden;}
+.food-preset-grid button .food-preset-art{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;pointer-events:none;}
+.food-preset-grid button span,.food-preset-grid button strong{max-width:100%;}
+.food-preset-grid button strong{font-size:clamp(12px,3.6vw,16px);}
