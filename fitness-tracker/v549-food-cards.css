@@ -169,3 +169,15 @@ body[data-screen="food"] .food-page{grid-template-rows:48px auto var(--food-pres
 .food-page .food-week-grid .food-week-name{font:800 10px/11px "Songti SC","STSong",sans-serif!important;display:-webkit-box;max-width:100%;max-height:22px;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
 .food-page .food-week-grid .food-week-kcal{display:flex;flex-direction:column;justify-content:center;align-items:center;font:900 clamp(9px,2.7vw,13px)/12px Georgia,serif!important;white-space:nowrap}
 .food-page .food-week-grid .food-week-kcal small{font:italic 800 8px/10px Georgia,serif;color:inherit}
+
+/* V5.55.3 — fixed, non-overlapping date/name/energy tracks. */
+body[data-screen="food"] .food-page{grid-template-rows:48px auto var(--food-presets-height) 104px!important}
+.food-page .food-week{height:104px!important;min-height:104px!important;padding:6px 8px!important;box-sizing:border-box!important;overflow:hidden!important}
+.food-page .food-week h2{flex:0 0 18px!important;line-height:18px!important;margin:0 0 4px!important}
+.food-page .food-week h2 small{font:italic 800 11px/18px Georgia,serif!important;color:#704d32!important}
+.food-page .food-week-grid{flex:1 1 0!important;min-height:0!important;align-items:stretch!important;gap:3px!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.food-page .food-week-grid button{position:relative!important;display:grid!important;grid-template-rows:14px 22px 14px!important;align-content:center!important;align-items:center!important;justify-items:center!important;gap:2px!important;min-width:0!important;min-height:0!important;height:100%!important;padding:2px 1px!important;overflow:hidden!important;box-sizing:border-box!important}
+.food-page .food-week-grid button .food-week-date{position:static!important;display:block!important;transform:none!important;margin:0!important;width:100%;height:14px;line-height:14px!important;text-align:center;white-space:nowrap}
+.food-page .food-week-grid button .food-week-name{position:static!important;transform:none!important;margin:0!important;width:100%;height:22px;max-height:22px!important;line-height:11px!important;text-align:center;display:flex!important;align-items:center;justify-content:center;overflow:hidden!important;word-break:break-all;overflow-wrap:anywhere}
+.food-page .food-week-grid button .food-week-kcal{position:static!important;transform:none!important;display:block!important;margin:0!important;width:100%;height:14px;line-height:14px!important;text-align:center;white-space:nowrap;overflow:hidden!important;font-size:clamp(9px,2.7vw,13px)!important}
+.food-page .food-week-grid button.selected .food-week-date,.food-page .food-week-grid button.selected .food-week-name,.food-page .food-week-grid button.selected .food-week-kcal{color:#ffedbb!important}
