@@ -92,3 +92,8 @@ body[data-screen="food"] .food-page{gap:6px!important;grid-template-rows:auto cl
 .food-preset-grid button em{font-size:9px}
 .food-records{max-height:clamp(44px,11dvh,100px)}
 @media(max-height:570px){body[data-screen="food"] .food-page{grid-template-rows:auto 60px auto 285px auto auto!important}}
+
+/* V5.53.1 — full-surface traffic-light status */
+.food-page .food-plan-ready{background:#264b32!important;border:1px solid #73966b!important;color:#eff5db!important;box-shadow:inset 0 0 0 1px #365a3e!important}
+.food-page .food-plan-warn{background:#842b24!important;border:1px solid #c06b51!important;color:#fff0d6!important;box-shadow:inset 0 0 0 1px #993d30!important}
+.food-page .food-plan strong,.food-page .food-plan small,.food-page .food-plan>span{color:inherit!important}
