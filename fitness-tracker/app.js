@@ -397,15 +397,30 @@ function historyRecordCard(r){
  '<button type="button" class="record-action danger" data-delete="'+safe(r.id)+'" aria-label="删除 '+safe(recordName(r))+'">删除</button></div>';
 }
 
-function renderHistorySection(title,items){
- if(!items.length)return '';
- const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- const dates=[...new Set(sorted.map(r=>r.date))];
- return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项</span></div>'+
- dates.map(date=>'<div class="history-date-group">'+(title==='今日'?'':'<div class="history-date-label">'+safe(formatDate(date))+'</div>')+
- sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+'</div>').join('')+'</section>';
+function recordedWeight(date){
+ const value=Number(state.weightHistory?.[date]);
+ return Number.isFinite(value)&&value>0&&value<=500?value:null;
 }
-
+function renderWeightEntryForm(date,hidden=false){
+ const value=recordedWeight(date);
+ return '<form class="weight-form weight-entry-form" data-weight-date="'+safe(date)+'" novalidate'+(hidden?' hidden':'')+'>'+
+ '<label>体重</label><div class="weight-input"><input name="weight" type="number" min="1" max="500" step="0.1" inputmode="decimal" aria-label="体重（公斤）" placeholder="输入体重" value="'+(value===null?'':safe(value))+'" required><span>kg</span></div>'+
+ '<button type="submit">'+(value===null?'记录':'保存')+'</button>'+(hidden?'<button type="button" class="weight-cancel" data-weight-cancel>取消</button>':'')+'</form>';
+}
+function renderHistoryWeight(date,allowMissing=false){
+ const value=recordedWeight(date);
+ if(value===null&&!allowMissing)return '';
+ return '<div class="history-weight-entry"><div class="history-weight-line"><strong>体重</strong><span class="history-weight-value">'+(value===null?'未记录':value.toFixed(1)+' kg')+'</span>'+
+ '<button type="button" class="weight-edit-button" data-weight-edit aria-expanded="false">'+(value===null?'补录':'编辑')+'</button></div>'+renderWeightEntryForm(date,true)+'</div>';
+}
+function renderHistorySection(title,items,weightDates=[]){
+ if(!items.length&&!weightDates.length)return '';
+ const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ const dates=[...new Set([...sorted.map(r=>r.date),...weightDates])].sort((a,b)=>b.localeCompare(a));
+ return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项运动'+(weightDates.length?' · '+weightDates.length+' 条体重':'')+'</span></div>'+
+ dates.map(date=>'<div class="history-date-group">'+(title==='今日'?'':'<div class="history-date-label">'+safe(formatDate(date))+'</div>')+
+ renderHistoryWeight(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+'</div>').join('')+'</section>';
+}
 function renderHistoryQuickAmount(q){
  const unit=q.unit;
  const options=quickOptions(q);
@@ -457,24 +472,25 @@ function renderHistory(){
   return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong>'+
    '<div class="history-focus-actions"><button type="button" class="link-btn" data-view="calendar">返回日历</button>'+
    '<button type="button" class="link-btn" data-history-all>全部记录</button></div></div>'+
-   renderHistoryQuickForm(day)+
+   renderHistoryWeight(day,true)+renderHistoryQuickForm(day)+
    (items.length?'<section class="card history-unified">'+items.map(historyRecordCard).join('')+'</section>':
-    '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无记录')+'</div>')+'</div>';
+    '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无运动记录')+'</div>')+'</div>';
  }
+ const weightDates=Object.keys(state.weightHistory||{}).filter(d=>d<=today&&recordedWeight(d)!==null);
  const todayItems=recs.filter(r=>r.date===today);
  const weekItems=recs.filter(r=>r.date!==today&&week.includes(r.date));
  const older=recs.filter(r=>!week.includes(r.date));
+ const todayWeights=weightDates.filter(d=>d===today),weekWeights=weightDates.filter(d=>d!==today&&week.includes(d)),olderWeights=weightDates.filter(d=>!week.includes(d));
  return '<div class="history-compact">'+
-  (todayItems.length||weekItems.length?'<section class="card history-unified">'+
-    renderHistorySection('今日',todayItems)+
-    renderHistorySection('本周',weekItems)+'</section>':
-   '<div class="history-inline-empty">本周暂无训练记录</div>')+
-  (older.length?'<button type="button" class="history-expand" data-filter="'+(historyFilter==='all'?'week':'all')+'">'+
-   (historyFilter==='all'?'收起更早记录':'更早记录 · '+older.length+' 项')+'</button>'+
-   (historyFilter==='all'?'<section class="card history-unified">'+renderHistorySection('更早记录',older)+'</section>':''):'')+
+  (todayItems.length||weekItems.length||todayWeights.length||weekWeights.length?'<section class="card history-unified">'+
+    renderHistorySection('今日',todayItems,todayWeights)+
+    renderHistorySection('本周',weekItems,weekWeights)+'</section>':
+   '<div class="history-inline-empty">本周暂无记录</div>')+
+  (older.length||olderWeights.length?'<button type="button" class="history-expand" data-filter="'+(historyFilter==='all'?'week':'all')+'">'+
+   (historyFilter==='all'?'收起更早记录':'更早记录 · '+older.length+' 项运动'+(olderWeights.length?' · '+olderWeights.length+' 条体重':''))+'</button>'+
+   (historyFilter==='all'?'<section class="card history-unified">'+renderHistorySection('更早记录',older,olderWeights)+'</section>':''):'')+
   '</div>';
 }
-
 
 /* V5.11.0: Human-readable calorie setting basis. Never change the workout formulas. */
 function ftRuleFixed(q){return ['steps','elliptical','running','wall-sit'].includes(q.key)}
@@ -1174,18 +1190,17 @@ function renderWeightTracker(){
   }
   const status=hasFullWeek?'最近7日平均 '+average.toFixed(2)+' kg':'已记录 '+recent.length+'/7 天';
   const trend='<div class="weight-trend-top"><strong>最近7天体重</strong><span>'+status+'</span></div>';
-  return '<section class="weight-board" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2><span>'+
-    (hasTodayWeight?'今日已记录 '+Number(todayWeight).toFixed(1)+' kg':latest?'最近 '+Number(latest[1]).toFixed(1)+' kg · '+formatDate(latest[0]):'尚无记录')+'</span></div>'+
-    (hasTodayWeight?'':'<form id="weightForm" class="weight-form"><label for="weightInput">今日体重</label>'+
-    '<div class="weight-input"><input id="weightInput" name="weight" type="number" min="1" max="500" step="0.1" inputmode="decimal" placeholder="输入体重" value="'+(todayWeight??'')+'" required><span>kg</span></div>'+
-    '<button type="submit">记录</button></form>')+
-    trend+chart+'</section>';
+  return '<section class="weight-board weight-edit-scope" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2>'+
+    (hasTodayWeight?'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">今日 '+Number(todayWeight).toFixed(1)+' kg · 修改</button>':'<span>'+(latest?'最近 '+Number(latest[1]).toFixed(1)+' kg · '+formatDate(latest[0]):'尚无记录')+'</span>')+'</div>'+
+    renderWeightEntryForm(today,hasTodayWeight)+trend+chart+'</section>';
 }
-function saveTodayWeight(form){
- const value=Number(form.elements.weight.value);
- if(!Number.isFinite(value)||value<=0||value>500){toast('请填写有效体重');return false}
- const prior=state;state={...state,settings:{...state.settings,weight:value},weightHistory:{...state.weightHistory,[localDate()]:value}};
- if(!persist()){state=prior;return false}render();toast('今日体重已保存');return true;
+function saveWeightEntry(form){
+ const date=form.dataset.weightDate,value=Number(form.elements.weight.value);
+ if(!validRestDate(date)||!Number.isFinite(value)||value<=0||value>500){toast('请填写有效体重和日期');return false}
+ const prior=state,existed=recordedWeight(date)!==null;
+ state={...state,settings:date===localDate()?{...state.settings,weight:value}:state.settings,weightHistory:{...state.weightHistory,[date]:value}};
+ if(!persist()){state=prior;return false}
+ render();toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录'));return true;
 }
 /* V5.11.0: Thirty consecutive dates, no padding blanks, clear month boundaries. */
 function isGymTrainingRecord(r){
@@ -1756,7 +1771,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
  if(e.target.id==='historyQuickForm'){e.preventDefault();saveHistoryQuickForm(e.target);return}
- if(e.target.id==='weightForm'){e.preventDefault();saveTodayWeight(e.target);return}
+ if(e.target.matches('.weight-entry-form')){e.preventDefault();saveWeightEntry(e.target);return}
  
 
  const form=e.target.closest('[data-q-form]');if(!form)return;
@@ -1806,6 +1821,15 @@ document.addEventListener('change',e=>{
   const input=document.getElementById('editCustomAmount'),custom=e.target.value==='custom';
   if(input){input.hidden=!custom;input.disabled=!custom;if(custom)input.focus()}
  }
+});
+document.addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-weight-edit],[data-weight-cancel]');if(!toggle)return;
+ const scope=toggle.closest('.weight-edit-scope,.history-weight-entry');if(!scope)return;
+ const form=scope.querySelector('.weight-entry-form'),button=scope.querySelector('[data-weight-edit]');
+ if(!form)return;
+ const open=toggle.hasAttribute('data-weight-edit')&&form.hidden;
+ form.hidden=!open;button?.setAttribute('aria-expanded',String(open));
+ if(open){const input=form.elements.weight;input?.focus();input?.select();}
 });
 document.addEventListener('submit',e=>{
  if(e.target.id==='simpleEditForm'){e.preventDefault();saveSimpleEdit(e.target)}
