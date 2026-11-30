@@ -1613,7 +1613,7 @@ function renderQuickHome(){
  '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div></section>'+
  renderEatStrip()+
  '<section class="if6-grid" aria-label="今日十项运动及两个预留卡位">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+
- '<div class="if6-card if6-reserved" aria-label="预留卡位"><span class="if6-card-name">预留</span></div>'.repeat(2)+'</section></div>'+
+ ['exercise-row-fixed.webp','exercise-fly.webp'].map((image,i)=>'<div class="if6-card if6-reserved if6-reserved-'+(i?'fly':'row')+'" aria-label="预留卡位"><span class="if6-icon"><img class="if18-figure" src="./art/'+image+'?v=5.18.0" alt="" loading="eager" decoding="async"></span><span class="if6-card-name">预留</span></div>').join('')+'</section></div>'+
  renderEatDialog()+
  (wbCalorieDetailOpen?wbTodayDetailPanel(records):wbOpenKey?
  '<div class="wb-modal"><button type="button" class="wb-modal-backdrop" data-wb-close aria-label="关闭操作面板"></button>'+
