@@ -84,22 +84,22 @@ function setDietLog(date,kcal){
 function dietToggle(date){if(validRestDate(date)){dietEditDate=date;render()}}
 function renderDietCard(date){
  const n=dietKcal(date);
- return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食段碳水">'+
+ return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食碳水">'+
  '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet.webp?v=5.47.31" alt="" loading="eager" decoding="async"></span>'+
- '<span class="if6-card-name">断食段碳水</span>'+
- '<span class="if6-quantity"><strong>'+(n===null?'0':safe(n.toLocaleString('zh-CN')))+'</strong><small>kcal</small></span></button>';
+ '<span class="if6-card-name">断食碳水</span>'+
+ '<span class="if6-energy"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+(n===null?'0':safe(n.toLocaleString('zh-CN')))+'</strong><em>kcal</em></span></span></button>';
 }
 function renderHistoryDiet(date,allowMissing=false){
  const n=dietKcal(date);if(n===null&&!allowMissing)return '';
- return '<div class="history-weight-entry history-diet-entry"><div class="history-weight-line"><strong>断食段碳水</strong><span class="history-weight-value">'+(n===null?'—':safe(n.toLocaleString('zh-CN'))+' kcal')+'</span>'+
+ return '<div class="history-weight-entry history-diet-entry"><div class="history-weight-line"><strong>断食碳水</strong><span class="history-weight-value">'+(n===null?'—':safe(n.toLocaleString('zh-CN'))+' kcal')+'</span>'+
  '<button type="button" class="weight-edit-button" data-diet-toggle="'+safe(date)+'">'+(n===null?'记录':'编辑')+'</button></div></div>';
 }
 function renderDietDialog(){
  if(!dietEditDate)return '';
  const n=dietKcal(dietEditDate);
  return '<div class="diet-edit-overlay"><button type="button" class="diet-edit-backdrop" data-diet-close aria-label="关闭"></button>'+
- '<form id="dietEditForm" class="diet-edit-sheet" role="dialog" aria-modal="true" aria-label="断食段碳水" data-date="'+safe(dietEditDate)+'">'+
- '<h2>断食段碳水</h2><div class="diet-edit-number"><input name="kcal" type="number" min="0" step="any" inputmode="decimal" value="'+safe(n??50)+'" required aria-label="kcal"><span>kcal</span></div>'+
+ '<form id="dietEditForm" class="diet-edit-sheet" role="dialog" aria-modal="true" aria-label="断食碳水" data-date="'+safe(dietEditDate)+'">'+
+ '<h2>断食碳水</h2><div class="diet-edit-number"><input name="kcal" type="number" min="0" step="any" inputmode="decimal" value="'+safe(n??50)+'" required aria-label="kcal"><span>kcal</span></div>'+
  '<div class="diet-edit-actions">'+(n===null?'':'<button type="button" data-diet-remove>删除</button>')+'<button type="button" data-diet-close>取消</button><button type="submit">保存</button></div></form></div>';
 }
 function cleanEatingWindows(v){
@@ -435,7 +435,7 @@ function historyRecordCard(r){
  return '<div class="record-card"><div class="record-icon">'+icon(r.type==='strength'?'training':r.type==='hold'?'hold':r.type==='walking'?'walking':r.type==='swimming'?'swimming':'activity',18)+'</div>'+
  '<div class="record-meta"><strong>'+safe(recordName(r))+'</strong><small>'+safe(detail)+'</small></div>'+
  '<div class="record-metric"><div><strong>'+safe(qty.main)+'</strong><span>'+safe(qty.unit)+'</span></div>'+
- '<small class="record-energy">'+(Number(r.calories)||0)+' kcal · '+(r.calorieVersion===CALORIE_MODEL_VERSION?'新版额外热量估算':'旧算法记录')+'</small></div>'+
+ '<small class="record-energy">'+(Number(r.calories)||0)+' kcal'+'</small></div>'+
  historyRecordTime(r)+
  '<button type="button" class="record-action" data-edit="'+safe(r.id)+'" aria-label="编辑 '+safe(recordName(r))+'">编辑</button>'+
  '<button type="button" class="record-action danger" data-delete="'+safe(r.id)+'" aria-label="删除 '+safe(recordName(r))+'">删除</button></div>';

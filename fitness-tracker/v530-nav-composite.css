@@ -514,7 +514,7 @@ body[data-screen="overview"] .if6-reserved-fly .if6-icon{width:92%!important;hei
 
 
 /* V5.47.32: compact dietary kcal input. */
-body[data-screen="overview"] .if6-diet-card .if6-card-name{font-size:clamp(12px,3.7vw,16px)!important;}
+body[data-screen="overview"] .if6-diet-card .if6-energy{top:24px!important;}
 body[data-screen="overview"] .if6-diet-card .if6-icon{width:92%!important;height:67%!important;}
 body[data-screen="history"] .history-diet-entry .history-weight-value{font-size:14px!important;}
 .diet-edit-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;}
