@@ -1,0 +1,30 @@
+name: Import Dump Stat source snapshot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-dump-stat.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import pinned upstream source without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=projects/dump-stat-character-builder
+          test ! -e "$dest"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          git -C "$tmp" init -q
+          git -C "$tmp" fetch --depth=1 https://github.com/Geph/Dump-Stat-Character-Builder-5.5e.git 3cc8ec9d82a0059a7e1fe00759c6baebef45d68f
+          test "$(git -C "$tmp" rev-parse FETCH_HEAD)" = 3cc8ec9d82a0059a7e1fe00759c6baebef45d68f
+          mkdir -p "$dest"
+          git -C "$tmp" archive FETCH_HEAD | tar -xf - -C "$dest"
+          test -f "$dest/LICENSE"
+          git add -- "$dest"
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Import Dump Stat 5.5e compact source at 3cc8ec9"
+          git push origin HEAD:main
