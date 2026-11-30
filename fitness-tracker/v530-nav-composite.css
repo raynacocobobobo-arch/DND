@@ -572,3 +572,5 @@ body[data-screen="history"] .history-diet-entry .history-weight-value{font-size:
 .food-row-name{font-size:14px;overflow-wrap:anywhere;font-weight:850;}
 .food-row strong{font:900 16px Georgia,serif;color:#a12c20;white-space:nowrap;}
 .food-row button{min-height:32px;padding:4px 6px;font-size:12px;}
+
+@media(max-width:850px){body.ritual-landscape[data-screen] #mobileNav{display:none!important;}}

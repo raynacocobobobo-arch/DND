@@ -1959,7 +1959,7 @@ function cleanFoodRecords(input){
  for(const r of input){
   if(!r||typeof r.id!=='string'||!r.id||ids.has(r.id)||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||localDate(dateFromISO(r.date))!==r.date||r.date>localDate())continue;
   const kcal=Number(r.kcal),name=typeof r.name==='string'?r.name.trim().slice(0,500):'';
-  if(!name||!Number.isFinite(kcal)||kcal<0||kcal>100000)continue;
+  if(!name||r.kcal===null||r.kcal===''||!Number.isFinite(kcal)||kcal<0||kcal>100000)continue;
   ids.add(r.id);
   out.push({id:r.id,date:r.date,name,kcal:Math.round(kcal),time:/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)?r.time:'12:00'});
  }
@@ -2012,8 +2012,8 @@ async function foodPhoto(file){
   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
   if(token!==foodRequest||view!=='food')return;
-  foodDraft.photo=canvas.toDataURL('image/jpeg',.82);foodDraft.busy=false;foodStatus='';render();
- }catch(e){if(token===foodRequest&&view==='food'){foodDraft.busy=false;foodStatus='无法读取照片，可手动录入';render()}}
+  foodPull();foodDraft.photo=canvas.toDataURL('image/jpeg',.82);foodDraft.busy=false;foodStatus='';render();
+ }catch(e){if(token===foodRequest&&view==='food'){foodPull();foodDraft.busy=false;foodStatus='无法读取照片，可手动录入';render()}}
  finally{if(objectURL)URL.revokeObjectURL(objectURL)}
 }
 function parseFoodAI(value){
@@ -2066,7 +2066,7 @@ document.addEventListener('submit',e=>{
  const f=e.target,url=f.elements.endpoint.value.trim(),model=f.elements.model.value.trim(),key=f.elements.key.value.trim();
  if(url&&!foodEndpoint(url)){toast('请输入有效 HTTPS 接口地址');return}
  const prior=state;state={...state,settings:{...state.settings,foodAI:{url,model}}};if(!persist()){state=prior;return}
- if(key)foodAPIKey=key;render();toast('AI 配置已保存');
+ if(key)foodAPIKey=key;else if(url!==prior.settings.foodAI?.url)foodAPIKey='';render();toast('AI 配置已保存');
 });
 
 render();
