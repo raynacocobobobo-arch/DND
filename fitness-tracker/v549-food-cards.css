@@ -141,3 +141,20 @@ body[data-screen="food"] .food-page{--food-presets-height:max(250px,calc(var(--f
 .food-page .food-day-history .food-record-list{max-height:55dvh!important;overflow-y:auto!important}
 .food-page .food-day-history .food-actions{margin-top:9px}
 @media(max-height:570px){body[data-screen="food"] .food-page{--food-presets-height:285px}}
+
+/* V5.54.3 — restore full 1600:700 header; retain V5.54.1 card dimensions. */
+body[data-screen="food"] .food-page{
+ --food-hero-height:clamp(104px,17dvh,158px);
+ --food-presets-height:max(250px,calc(var(--food-usable-height) - 48px - var(--food-hero-height) - 68px - 60px - 24px));
+ grid-template-rows:48px auto var(--food-presets-height) 68px!important;
+}
+body[data-screen="food"] .food-page .food-hero{
+ width:100%!important;height:auto!important;aspect-ratio:16/7!important;
+ min-height:0!important;max-height:none!important;align-self:start!important;
+}
+body[data-screen="food"] .food-page .food-hero .food-hero-art{
+ object-fit:contain!important;object-position:center!important;
+}
+@media(max-height:570px){
+ body[data-screen="food"] .food-page{--food-hero-height:100px;--food-presets-height:285px}
+}
