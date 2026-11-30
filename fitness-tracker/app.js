@@ -27,7 +27,7 @@ function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function monday(d=new Date()){return addDays(d,-((d.getDay()+6)%7))}
 function formatDate(s){const d=dateFromISO(s);return `${d.getMonth()+1}月${d.getDate()}日`}
 function getWeekDates(){let m=monday(new Date());return Array.from({length:7},(_,i)=>localDate(addDays(m,i)))}
-function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{}}}
+function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{},dietDiary:{}}}
 
 const RECOVERY_KEY='hermes_fitness_journal_recovery_v1';
 let storageReadIssue='';
@@ -58,6 +58,42 @@ function cleanWeightHistory(value){
  }
  return result;
 }
+// Optional food-pattern log; no estimated energy expenditure.
+function cleanDietDiary(v){
+ const out={};if(!v||typeof v!=='object'||Array.isArray(v))return out;
+ for(const [d,entry] of Object.entries(v)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||localDate(dateFromISO(d))!==d||d>localDate())continue;
+  if(entry===true||entry?.logged===true)out[d]={logged:true,bookkeeping:50};
+ }
+ return out;
+}
+function dietLogged(date){return state.dietDiary?.[date]?.logged===true}
+function setDietLog(date,logged){
+ if(!validRestDate(date))return false;
+ const prior=state,diary={...(state.dietDiary||{})};
+ if(logged)diary[date]={logged:true,bookkeeping:50};else delete diary[date];
+ state={...state,dietDiary:diary};
+ if(!persist()){state=prior;return false}
+ return true;
+}
+function dietToggle(date){
+ if(!validRestDate(date))return;
+ const logged=dietLogged(date);
+ if(!confirm(logged?'撤销该日饮食记录？':'记录该日饮食安排？（50为自定义记账值，不是消耗热量）'))return;
+ if(setDietLog(date,!logged)){render();toast(logged?'已撤销饮食记录':'已保存饮食记录')}
+}
+function renderDietCard(date){
+ const logged=dietLogged(date);
+ return '<button type="button" class="if6-card if6-diet-card'+(logged?' is-done':'')+'" data-diet-toggle="'+safe(date)+'" aria-pressed="'+logged+'">'+
+ '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet.webp?v=5.47.31" alt="" loading="eager" decoding="async"></span>'+
+ '<span class="if6-card-name">断食段碳水</span><span class="if6-diet-status">'+(logged?'已记录':'未记录')+'</span>'+
+ '<span class="if6-diet-value">'+(logged?'50 记账值':'')+'</span></button>';
+}
+function renderHistoryDiet(date,allowMissing=false){
+ const logged=dietLogged(date);if(!logged&&!allowMissing)return '';
+ return '<div class="history-weight-entry history-diet-entry"><div class="history-weight-line"><strong>断食段碳水</strong><span class="history-weight-value">'+(logged?'已记录 · 50记账值':'未记录')+'</span>'+
+ '<button type="button" class="weight-edit-button" data-diet-toggle="'+safe(date)+'">'+(logged?'撤销':'记录')+'</button></div></div>';
+}
 function cleanEatingWindows(v){
  const out={};
  if(!v||typeof v!=='object'||Array.isArray(v))return out;
@@ -75,7 +111,7 @@ function readState(){
  if(raw===null)return initialState();
  const v=parsedFitnessState(raw);
  if(!v){storageReadIssue='检测到无法解析的原有记录，已禁止自动覆盖';return initialState()}
- return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows)};
+ return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary)};
 }
 let state=readState(),view='overview',historyFilter='week',historySelectedDate=null,draft=emptyDraft('strength');
 /* Preserve old raw step inputs while retiring interval subtraction.
@@ -226,7 +262,7 @@ function restoreFitnessSnapshot(){
   catch(e){toast('原始内容备份失败，已取消恢复');return false}
  }
  storageReadIssue='';
- state={version:1,records:saved.records,settings:{...DEFAULT_SETTINGS,...saved.settings},stepDiary:cleanStepDiary(saved.stepDiary),weightHistory:cleanWeightHistory(saved.weightHistory),eatingWindows:cleanEatingWindows(saved.eatingWindows)};
+ state={version:1,records:saved.records,settings:{...DEFAULT_SETTINGS,...saved.settings},stepDiary:cleanStepDiary(saved.stepDiary),weightHistory:cleanWeightHistory(saved.weightHistory),eatingWindows:cleanEatingWindows(saved.eatingWindows),dietDiary:cleanDietDiary(saved.dietDiary)};
  if(!persist()){state=prior;storageReadIssue=wasBlocked;return false}
  view='history';historySelectedDate=null;render();toast('已恢复本地快照：'+saved.records.length+' 条记录');return true;
 }
@@ -413,13 +449,13 @@ function renderHistoryWeight(date,allowMissing=false){
  return '<div class="history-weight-entry"><div class="history-weight-line"><strong>体重</strong><span class="history-weight-value">'+(value===null?'未记录':value.toFixed(1)+' kg')+'</span>'+
  '<button type="button" class="weight-edit-button" data-weight-edit aria-expanded="false">'+(value===null?'补录':'编辑')+'</button></div>'+renderWeightEntryForm(date,true)+'</div>';
 }
-function renderHistorySection(title,items,weightDates=[]){
- if(!items.length&&!weightDates.length)return '';
+function renderHistorySection(title,items,weightDates=[],dietDates=[]){
+ if(!items.length&&!weightDates.length&&!dietDates.length)return '';
  const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- const dates=[...new Set([...sorted.map(r=>r.date),...weightDates])].sort((a,b)=>b.localeCompare(a));
- return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项运动'+(weightDates.length?' · '+weightDates.length+' 条体重':'')+'</span></div>'+
+ const dates=[...new Set([...sorted.map(r=>r.date),...weightDates,...dietDates])].sort((a,b)=>b.localeCompare(a));
+ return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项运动'+(weightDates.length?' · '+weightDates.length+' 条体重':'')+(dietDates.length?' · '+dietDates.length+' 条饮食':'')+'</span></div>'+
  dates.map(date=>'<div class="history-date-group">'+(title==='今日'?'':'<div class="history-date-label">'+safe(formatDate(date))+'</div>')+
- renderHistoryWeight(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+'</div>').join('')+'</section>';
+ renderHistoryWeight(date)+renderHistoryDiet(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+'</div>').join('')+'</section>';
 }
 function renderHistoryQuickAmount(q){
  const unit=q.unit;
@@ -472,23 +508,25 @@ function renderHistory(){
   return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong>'+
    '<div class="history-focus-actions"><button type="button" class="link-btn" data-view="calendar">返回日历</button>'+
    '<button type="button" class="link-btn" data-history-all>全部记录</button></div></div>'+
-   renderHistoryWeight(day,true)+renderHistoryQuickForm(day)+
+   renderHistoryWeight(day,true)+renderHistoryDiet(day,true)+renderHistoryQuickForm(day)+
    (items.length?'<section class="card history-unified">'+items.map(historyRecordCard).join('')+'</section>':
     '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无运动记录')+'</div>')+'</div>';
  }
  const weightDates=Object.keys(state.weightHistory||{}).filter(d=>d<=today&&recordedWeight(d)!==null);
+ const dietDates=Object.keys(state.dietDiary||{}).filter(d=>d<=today&&dietLogged(d));
+ const todayDiet=dietDates.filter(d=>d===today),weekDiet=dietDates.filter(d=>d!==today&&week.includes(d)),olderDiet=dietDates.filter(d=>!week.includes(d));
  const todayItems=recs.filter(r=>r.date===today);
  const weekItems=recs.filter(r=>r.date!==today&&week.includes(r.date));
  const older=recs.filter(r=>!week.includes(r.date));
  const todayWeights=weightDates.filter(d=>d===today),weekWeights=weightDates.filter(d=>d!==today&&week.includes(d)),olderWeights=weightDates.filter(d=>!week.includes(d));
  return '<div class="history-compact">'+
-  (todayItems.length||weekItems.length||todayWeights.length||weekWeights.length?'<section class="card history-unified">'+
-    renderHistorySection('今日',todayItems,todayWeights)+
-    renderHistorySection('本周',weekItems,weekWeights)+'</section>':
+  (todayItems.length||weekItems.length||todayWeights.length||weekWeights.length||todayDiet.length||weekDiet.length?'<section class="card history-unified">'+
+    renderHistorySection('今日',todayItems,todayWeights,todayDiet)+
+    renderHistorySection('本周',weekItems,weekWeights,weekDiet)+'</section>':
    '<div class="history-inline-empty">本周暂无记录</div>')+
-  (older.length||olderWeights.length?'<button type="button" class="history-expand" data-filter="'+(historyFilter==='all'?'week':'all')+'">'+
-   (historyFilter==='all'?'收起更早记录':'更早记录 · '+older.length+' 项运动'+(olderWeights.length?' · '+olderWeights.length+' 条体重':''))+'</button>'+
-   (historyFilter==='all'?'<section class="card history-unified">'+renderHistorySection('更早记录',older,olderWeights)+'</section>':''):'')+
+  (older.length||olderWeights.length||olderDiet.length?'<button type="button" class="history-expand" data-filter="'+(historyFilter==='all'?'week':'all')+'">'+
+   (historyFilter==='all'?'收起更早记录':'更早记录 · '+older.length+' 项运动'+(olderWeights.length?' · '+olderWeights.length+' 条体重':'')+(olderDiet.length?' · '+olderDiet.length+' 条饮食':''))+'</button>'+
+   (historyFilter==='all'?'<section class="card history-unified">'+renderHistorySection('更早记录',older,olderWeights,olderDiet)+'</section>':''):'')+
   '</div>';
 }
 
@@ -1017,7 +1055,7 @@ function exportFile(textContent,fileName,mime){const a=document.createElement('a
 function exportRawFitnessData(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){toast('没有原始内容可导出');return}exportFile(raw,`健身记录-原始保护-${localDate()}.txt`,'text/plain;charset=utf-8');toast('原始内容已导出')}catch(e){toast('原始内容读取失败')}}
 function exportJSON(){exportFile(JSON.stringify({...state,restDays:[...restDays].sort(),exportedAt:new Date().toISOString()},null,2),`运动手账-备份-${localDate()}.json`,'application/json;charset=utf-8');toast('JSON 备份已导出')}
 function exportCSV(){const headers=['日期','类型','项目','组数','每组次数','总次数','时长(分钟)','每组秒数','步数','距离(米)','重量(kg)','估算千卡','游泳来回数','跑步距离(km)'];const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const lines=state.records.map(r=>[r.date,prettyType(r.type),recordName(r),r.sets,r.repsPerSet,r.reps,r.duration_min,r.secondsPerSet,r.steps,r.distance_m,r.loadKg,r.calories,r.laps,r.distance_km].map(cell).join(','));exportFile('\ufeff'+headers.map(cell).join(',')+'\r\n'+lines.join('\r\n'),`运动手账-记录-${localDate()}.csv`,'text/csv;charset=utf-8');toast('CSV 已导出')}
-function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
+function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows,dietDiary:Object.prototype.hasOwnProperty.call(v,'dietDiary')?cleanDietDiary(v.dietDiary):state.dietDiary};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
 
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
@@ -1612,8 +1650,8 @@ function renderQuickHome(){
  '<span class="if6-week-cal">'+weekly.toLocaleString('zh-CN')+' / '+target.toLocaleString('zh-CN')+' kcal</span>'+
  '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div></section>'+
  renderEatStrip()+
- '<section class="if6-grid" aria-label="今日十项运动及两个预留卡位">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+
- '<div class="if6-card if6-reserved" aria-label="预留卡位"><span class="if6-card-name">预留</span></div>'.repeat(2)+'</section></div>'+
+ '<section class="if6-grid" aria-label="今日十项运动、一项饮食记录及一个预留卡位">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+
+ renderDietCard(today)+'<div class="if6-card if6-reserved" aria-label="预留卡位"><span class="if6-card-name">预留</span></div>'+'</section></div>'+
  renderEatDialog()+
  (wbCalorieDetailOpen?wbTodayDetailPanel(records):wbOpenKey?
  '<div class="wb-modal"><button type="button" class="wb-modal-backdrop" data-wb-close aria-label="关闭操作面板"></button>'+
@@ -1681,6 +1719,7 @@ function wbSetModalKey(key){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(wbCalorieDetailOpen)wbToggleCalorieDetail(false);else if(wbOpenKey)wbSetModalKey(null)}});
 document.addEventListener('click',e=>{
+ const diet=e.target.closest('[data-diet-toggle]');if(diet){dietToggle(diet.dataset.dietToggle);return}
  if(e.target.closest('[data-wb-cal-open]')){wbToggleCalorieDetail(true);return}
  if(e.target.closest('[data-wb-cal-close]')){wbToggleCalorieDetail(false);return}
  const open=e.target.closest('[data-wb-open]');

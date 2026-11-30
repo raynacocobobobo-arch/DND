@@ -511,3 +511,10 @@ body[data-screen="overview"] .if6-card.if6-reserved .if6-card-name{color:#80613d
 body[data-screen="overview"] .if6-reserved-row .if6-icon{width:100%!important;height:69%!important;left:0!important;right:0!important;}
 body[data-screen="overview"] .if6-reserved-row .if6-icon img.if18-figure{object-position:center bottom!important;}
 body[data-screen="overview"] .if6-reserved-fly .if6-icon{width:92%!important;height:65%!important;right:0!important;left:auto!important;}
+
+/* V5.47.31 — optional diet record, not an exercise or energy metric. */
+body[data-screen="overview"] .if6-diet-card .if6-card-name{font-size:clamp(12px,3.7vw,16px)!important;}
+body[data-screen="overview"] .if6-diet-card .if6-icon{width:92%!important;height:67%!important;}
+body[data-screen="overview"] .if6-diet-status{position:absolute;left:5px;top:24px;z-index:3;font-size:12px;font-weight:850;color:#21140c;}
+body[data-screen="overview"] .if6-diet-value{position:absolute;left:5px;top:40px;z-index:3;font-size:11px;font-weight:800;color:#704d32;}
+body[data-screen="history"] .history-diet-entry .history-weight-value{font-size:12px!important;color:#704d32!important;}
