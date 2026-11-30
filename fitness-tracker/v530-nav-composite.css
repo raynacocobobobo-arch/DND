@@ -574,3 +574,43 @@ body[data-screen="history"] .history-diet-entry .history-weight-value{font-size:
 .food-row button{min-height:32px;padding:4px 6px;font-size:12px;}
 
 @media(max-width:850px){body.ritual-landscape[data-screen] #mobileNav{display:none!important;}}
+
+/* V5.48.3 — phone-first food page, aligned with calendar / archive. */
+body[data-screen="food"],body[data-screen="food"] .app,body[data-screen="food"] .main,body[data-screen="food"] #content{background:#0c0907!important;}
+body[data-screen="food"] .main{box-sizing:border-box!important;width:100%!important;max-width:950px!important;min-width:0!important;margin:0 auto!important;}
+body[data-screen="food"] #content{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;}
+body[data-screen="food"] .food-page{width:100%!important;max-width:850px;margin:0 auto;gap:8px;grid-template-columns:minmax(0,1fr);}
+.food-hero{width:100%;max-height:none;aspect-ratio:16/7;background:radial-gradient(ellipse at 77% 28%,#e9a85d 0,#a64223 48%,#301a11 100%);padding:12px;isolation:isolate;}
+.food-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#100b08c9 0%,#190e0b70 33%,transparent 62%);z-index:0;pointer-events:none;}
+.food-hero-copy{align-self:center;z-index:2;max-width:45%;}
+.food-hero h1{font-size:clamp(32px,8.8vw,44px);line-height:1.1;color:#ffedbb!important;letter-spacing:1px;}
+.food-hero-copy span{font-size:10px;color:#f5d49b;letter-spacing:.8px;white-space:normal;}
+.food-hero img{width:68%;height:94%;right:0;z-index:1;object-fit:contain;}
+.food-panel{padding:11px 10px;box-shadow:inset 0 0 0 1px #bd8048;}
+.food-date{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:7px;align-items:center;}
+.food-date input{width:100%!important;min-width:0!important;min-height:38px!important;padding:5px!important;font-size:15px!important;}
+.food-date button{min-height:38px;padding:4px!important;}
+.food-total{padding:13px 1px 11px;border-top:1px solid #bb905c;margin-top:9px;font-size:18px;}
+.food-total strong{font-size:clamp(30px,9vw,42px);}
+.food-total em{font-size:.45em;}
+.food-capture-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px;}
+.food-capture-actions button{width:100%;min-width:0;min-height:46px;white-space:nowrap;padding:7px 4px;gap:5px;}
+.food-panel h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:20px;}
+.food-empty{padding:12px 0;text-align:center;border-top:1px solid #c69d64;}
+.food-row{grid-template-columns:38px minmax(0,1fr) auto auto auto;gap:4px;}
+.food-row button{font-size:12px;padding:4px;}
+.food-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.food-week-grid button{display:grid;gap:4px;min-width:0;padding:7px 1px;border:1px solid #aa7e4c;border-radius:5px;background:#f7e0ad!important;color:#21140c!important;text-align:center;}
+.food-week-grid button span{font:800 11px/1.2 Georgia,serif;}
+.food-week-grid button strong{font:900 clamp(9px,2.8vw,13px)/1.25 Georgia,serif;color:#a12c20;overflow-wrap:anywhere;}
+.food-week-grid button.selected{background:#a63022!important;border-color:#71331b;color:#ffedbb!important;}
+.food-week-grid button.selected strong{color:#ffedbb;}
+@media(max-width:850px){
+ body[data-screen="food"] .app{display:block!important;width:100%!important;min-width:0!important;}
+ body[data-screen="food"] .sidebar{display:none!important;}
+ body[data-screen="food"] .main{display:block!important;max-width:none!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 9px calc(env(safe-area-inset-bottom,0px) + 76px)!important;}
+ body[data-screen="food"] .food-page{max-width:none!important;}
+ body[data-screen] #mobileNav .nav-btn[data-view="food"]::before{background:none!important;border:0!important;border-radius:0!important;width:100%!important;max-width:80px!important;height:60px!important;top:0!important;clip-path:none!important;}
+ body[data-screen] #mobileNav .nav-btn[data-view="food"].active::before{background:#97291d!important;border:0!important;clip-path:polygon(13% 25%,24% 15%,37% 13%,48% 5%,62% 10%,74% 15%,84% 20%,91% 34%,88% 43%,96% 54%,90% 66%,92% 78%,80% 84%,72% 94%,57% 89%,45% 96%,30% 91%,19% 86%,8% 75%,10% 63%,3% 51%,12% 39%);}
+ body[data-screen] #mobileNav .nav-btn[data-view="food"] svg{top:9px!important;width:27px!important;height:27px!important;color:#ffdda2!important;}
+}
