@@ -1,5 +1,43 @@
-/* Keep the existing meal preset buttons and their interaction. */
-.food-preset-grid button{align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:5px 4px 7px;min-height:0;overflow:hidden;}
-.food-preset-grid button .food-preset-art{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;pointer-events:none;}
-.food-preset-grid button span,.food-preset-grid button strong{max-width:100%;}
-.food-preset-grid button strong{font-size:clamp(12px,3.6vw,16px);}
+/* V5.50.0 — one-screen meal journal, ten compact preset tiles. */
+body[data-screen="food"] .main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding-top:8px!important;padding-bottom:8px!important}
+body[data-screen="food"] #content{height:100%!important;min-height:0!important;overflow:hidden!important}
+body[data-screen="food"] .food-page{height:100%;min-height:0;display:grid!important;grid-template-rows:clamp(66px,13dvh,112px) auto minmax(0,1fr) minmax(48px,auto) auto;gap:5px!important}
+body[data-screen="food"] .food-hero{height:100%!important;aspect-ratio:auto!important;max-height:none!important}
+body[data-screen="food"] .food-hero .food-hero-art{object-position:center 40%!important}
+body[data-screen="food"] .food-hero .food-hero-copy{inset:8px auto auto 12px!important}
+body[data-screen="food"] .food-hero h1{height:clamp(30px,7dvh,54px)!important}
+.food-page .food-panel{padding:6px 8px}
+.food-page .food-panel h2{font-size:16px;margin:0 0 4px;line-height:1.15}
+.food-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:9px}
+.food-summary .food-date{grid-template-columns:24px minmax(0,1fr) 24px;gap:3px}
+.food-summary .food-date button,.food-summary .food-date input{min-height:30px!important;font-size:12px!important;padding:2px!important}
+.food-summary .food-total{margin:0;padding:0 0 0 7px;border:0;border-left:1px solid #bb905c;display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap;font-size:11px}
+.food-summary .food-total strong{font-size:clamp(21px,6vw,31px)}
+.food-presets{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.food-preset-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+.food-preset-grid button{min-height:0;min-width:0;overflow:hidden;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;justify-items:center;gap:3px;padding:2px 4px;text-align:left}
+.food-preset-grid button .food-preset-art{display:block;max-width:100%;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;pointer-events:none}
+.food-preset-grid .food-preset-copy{min-width:0;display:flex;flex-direction:column;gap:3px;justify-self:start}
+.food-preset-grid button span{font-size:clamp(10px,3.1vw,14px);line-height:1.1;overflow-wrap:anywhere}
+.food-preset-grid button strong{font-size:clamp(13px,3.8vw,18px);line-height:1.1}
+.food-preset-grid button em{font-size:9px}
+.food-records{max-height:clamp(48px,13dvh,120px);min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.food-record-list{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.food-records .food-empty{margin:0;padding:4px 0;font-size:12px}
+.food-records .food-row{padding:3px 0}
+.food-records .food-row button{min-height:24px;padding:2px 5px}
+.food-records .food-row-name,.food-records .food-row strong{font-size:12px}
+.food-week-grid button{gap:2px;padding:3px 1px}
+.food-week-grid button span,.food-week-grid button strong{font-size:10px}
+.food-editor-overlay{position:fixed;inset:0;z-index:10000;background:#0c0907b8;display:grid;place-items:center;padding:14px;overflow:auto}
+.food-page .food-editor{width:min(100%,440px);max-height:90dvh;overflow:auto;padding:16px}
+.food-editor .food-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:850px){
+ body[data-screen="food"] .app{height:100dvh!important;overflow:hidden!important}
+ body[data-screen="food"] .main{padding:calc(env(safe-area-inset-top,0px) + 4px) 7px calc(env(safe-area-inset-bottom,0px) + 76px)!important}
+}
+@media(max-height:570px){
+ body[data-screen="food"] .main{height:auto!important;max-height:none!important;min-height:100dvh!important;overflow:auto!important}
+ body[data-screen="food"] .app,body[data-screen="food"] #content{height:auto!important;overflow:visible!important}
+ body[data-screen="food"] .food-page{height:auto;grid-template-rows:64px auto 290px auto auto}
+}
