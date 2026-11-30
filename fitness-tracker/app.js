@@ -85,7 +85,7 @@ function dietToggle(date){if(validRestDate(date)){dietEditDate=date;render()}}
 function renderDietCard(date){
  const n=dietKcal(date);
  return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食碳水">'+
- '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet.webp?v=5.47.31" alt="" loading="eager" decoding="async"></span>'+
+ '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet-v5546.webp" alt="" loading="eager" decoding="async"></span>'+
  '<span class="if6-card-name">断食碳水</span>'+
  '<span class="if6-energy"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+(n===null?'0':safe(n.toLocaleString('zh-CN')))+'</strong><em>kcal</em></span></span></button>';
 }
