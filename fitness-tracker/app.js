@@ -533,9 +533,7 @@ function renderHistory(){
  const today=localDate(),week=getWeekDates(),recs=state.records;
  if(historySelectedDate){
   const day=historySelectedDate,items=recs.filter(r=>r.date===day);
-  return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong>'+
-   '<div class="history-focus-actions"><button type="button" class="link-btn" data-view="calendar">返回日历</button>'+
-   '<button type="button" class="link-btn" data-history-all>全部记录</button></div></div>'+
+  return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong></div>'+
    renderHistoryWeight(day,true)+renderHistoryFood(day)+renderHistoryQuickForm(day)+
    (items.length||dietLogged(day)?'<section class="card history-unified">'+items.map(historyRecordCard).join('')+renderHistoryDiet(day)+'</section>':
     '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无运动记录')+'</div>')+'</div>';
