@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Fetch original frontend
@@ -54,7 +54,11 @@ jobs:
               }
               return route.abort();
             });
+            await page.goto('http://localhost:3000/');
+            await page.waitForTimeout(800);
             await page.goto('http://localhost:3000/create-character');
+            await page.waitForTimeout(800);
+            if(page.url().endsWith('/sign-in')) await page.goto('http://localhost:3000/create-character');
             await page.getByText('Save',{exact:true}).waitFor({timeout:15000});
             await page.screenshot({path:'bg3-creator-desktop.png',fullPage:true});
             await page.setViewportSize({width:390,height:844});
