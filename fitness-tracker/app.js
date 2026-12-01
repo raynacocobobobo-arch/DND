@@ -1364,11 +1364,7 @@ function renderCalendar(){
  const workouts=days.filter(date=>recordsByDate.has(date)).length;
  const energy=days.reduce((sum,date)=>sum+(recordsByDate.get(date)?.kcal||0),0);
  const latest=end===today;
- const monthlyGuide=monthGroups.map((group,index)=>
-  '<div class="cal30-month-segment '+(index%2?'even':'odd')+'" style="flex:'+group.count+
-  '" title="'+group.month+'月 · '+group.count+'天"><strong>'+group.month+'月</strong>'+
-  '<small>'+group.count+'天</small></div>'
- ).join('');
+ const dateRangeLabel=(start.slice(0,4)!==end.slice(0,4)?start.slice(0,4)+'年':'')+Number(start.slice(5,7))+'月'+Number(start.slice(8))+'日 — '+(start.slice(0,4)!==end.slice(0,4)?end.slice(0,4)+'年':'')+Number(end.slice(5,7))+'月'+Number(end.slice(8))+'日';
  const weekdays=['日','一','二','三','四','五','六'];
  const cells=days.map((date,i)=>{
   const record=recordsByDate.get(date),kcal=Math.round(record?.kcal||0);
@@ -1397,7 +1393,7 @@ function renderCalendar(){
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
  '<div class="cal30-month-nav" aria-label="日历日期范围 '+safe(formatDate(start)+' — '+formatDate(end))+'">'+
  '<button type="button" data-cal-shift="-7" aria-label="向前七天">‹</button>'+
- '<div class="cal30-months" aria-label="月份分隔">'+monthlyGuide+'</div>'+
+ '<div class="cal30-months"><div class="cal30-month-segment cal30-range" style="flex:1">'+safe(dateRangeLabel)+'</div></div>'+
  '<button type="button" data-cal-shift="7" aria-label="向后七天" '+(latest?'disabled':'')+'>›</button></div>'+
  '<div class="cal30-grid" role="group" aria-label="连续21天每日运动消耗">'+cells+'</div>'+
  '<footer class="cal30-footer" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+
