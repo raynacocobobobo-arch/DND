@@ -1105,7 +1105,7 @@ function importJSONFile(file){if(!file)return;const reader=new FileReader();read
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
  {key:'upper',name:'拉背与划船 / 飞鸟与引体',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'拉背与划船 / 飞鸟与引体',note:'合计次数',iconName:'training'},
- {key:'wall-sit',name:'靠墙及平板',unit:'组',value:4,step:1,max:100,type:'hold',exercise:'靠墙及平板',note:'30秒/组 · 4组8kcal',iconName:'hold'},
+ {key:'wall-sit',name:'靠墙及平板',unit:'组',value:4,step:1,max:6000,type:'hold',exercise:'靠墙及平板',note:'30秒/组 · 4组8kcal',iconName:'hold'},
  {key:'situps',name:'仰卧起坐',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'仰卧起坐',note:'默认4组×15次',iconName:'training'},
  {key:'dumbbell',name:'哑铃',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'哑铃',note:'默认4组×15次',iconName:'training'},
  {key:'back',name:'臀桥及背部',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'背部运动',note:'默认4组×15次',iconName:'training'},
@@ -1448,7 +1448,7 @@ function wbToday(q,records){
  return {count:list.length,value,label,list};
 }
 function wbDelta(q,dir){
- if(q.key==='wall-sit')return 1;
+ if(q.key==='wall-sit')return dir>0?60:20;
  if(q.key==='swim'&&dir<0)return 5;
  if(q.type==='strength')return dir>0?60:20;
  if(q.key==='running'||q.key==='elliptical')return dir>0?20:10;
@@ -1826,7 +1826,7 @@ document.addEventListener('click',e=>{
  const input=form.querySelector('[name="q-value"]');
  const parsed=Number(input.value);
  const current=input.value!==''&&Number.isFinite(parsed)?parsed:q.value;
- const step=q.unit==='分钟'?10:q.step;
+ const step=q.key==='wall-sit'?wbDelta(q,Number(btn.dataset.direction)):q.unit==='分钟'?10:q.step;
  // Card buttons and the numeric input spinner advance durations in 10-minute steps.
  syncQuickChoice(form,Math.max(q.unit==='分钟'?10:1,Math.min(q.max,current+Number(btn.dataset.direction)*step)));
 });
