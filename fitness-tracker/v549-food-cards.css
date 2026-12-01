@@ -228,3 +228,9 @@ body[data-screen="calendar"] .cal30-grid .cal30-day.with-food .cal30-date strong
 body[data-screen="calendar"] .cal30-grid .cal30-day.with-food .cal30-kcal{height:13px!important;font-size:11px!important}
 body[data-screen="calendar"] .cal30-grid .cal30-food{display:block!important;max-height:none!important;height:auto!important;-webkit-line-clamp:unset!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:break-all!important;font:800 9.5px/11px "Songti SC","STSong",sans-serif!important}
 body[data-screen="calendar"] .cal30-board{overflow:visible!important}
+
+/* V5.56.1 — spaces separate meal/notes onto individual lines. */
+body[data-screen="food"] .food-page .food-week-grid button .food-week-name,
+body[data-screen="calendar"] .cal30-grid .cal30-food{white-space:pre-line!important;overflow-wrap:anywhere!important;word-break:normal!important}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-kcal{font:900 clamp(8px,2.35vw,11px)/14px Georgia,serif!important;letter-spacing:-.3px!important;white-space:nowrap!important;overflow:visible!important}
+body[data-screen="calendar"] .cal30-grid .cal30-food.has-food{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 1px #20150d}
