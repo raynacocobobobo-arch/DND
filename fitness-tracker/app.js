@@ -1380,14 +1380,19 @@ function renderCalendar(){
   const status=record?'workout '+(recordsOfDate(date).some(isGymTrainingRecord)?'gym-workout':'non-gym') :isRest?'rest':'empty';
   const level=kcal>=300?'high':kcal>=100?'medium':kcal>0?'light':'';
   const metric=record?kcal.toLocaleString('zh-CN')+'<small>kcal</small>':isRest?'休息':'—';
-  const label=date+' 周'+dayName+'，'+(record?'消耗'+kcal+'千卡':isRest?'休息打卡':'无运动记录');
+  const meals=foodEntries(date);
+  const mealNames=[...new Set(meals.map(r=>foodWeekShortName(r.name)))];
+  const mealText=mealNames.join('、');
+  const mealFull=meals.map(r=>r.name).join('、');
+  const label=date+' 周'+dayName+'，'+(record?'消耗'+kcal+'千卡':isRest?'休息打卡':'无运动记录')+(meals.length?'，饮食：'+mealFull:'');
   return '<button type="button" class="cal30-day '+status+' '+level+
    ' month-'+(monthByKey.get(monthKey)%2?'even':'odd')+
    (isBoundary?' month-switch':'')+(date===today?' today':'')+
    (date===calendarSelected?' selected':'')+
-   '" data-cal-date="'+date+'" aria-label="'+label+'">'+
+   '" data-cal-date="'+date+'" aria-label="'+safe(label)+'">'+
    '<span class="cal30-date"><strong>'+display+'</strong><small>'+dayName+'</small></span>'+
-   '<span class="cal30-kcal">'+metric+'</span></button>';
+   '<span class="cal30-kcal">'+metric+'</span>'+
+   '<span class="cal30-food'+(meals.length?' has-food':'')+'"'+(meals.length?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
  }).join('');
  return '<div class="cal30-shell">'+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+

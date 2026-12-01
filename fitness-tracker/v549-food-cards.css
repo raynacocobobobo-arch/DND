@@ -199,3 +199,15 @@ body[data-screen="history"] .food-editor input{box-sizing:border-box;min-width:0
 /* V5.55.8 — date-only archive header; use persistent bottom navigation. */
 body[data-screen="history"] .history-compact .history-focus-head{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important;min-height:0!important;padding:9px 12px!important;gap:0!important}
 body[data-screen="history"] .history-compact .history-focus-head>strong{flex:1 1 100%!important;text-align:center!important;margin:0!important;line-height:1.25!important}
+
+/* V5.55.9 — calendar meal names only, independent of exercise energy. */
+body[data-screen="calendar"] .cal30-day{display:grid!important;grid-template-rows:18px 15px 22px!important;align-content:center!important;align-items:center!important;gap:1px!important;min-width:0!important;overflow:hidden!important;padding:2px 1px!important}
+body[data-screen="calendar"] .cal30-day .cal30-date{min-height:0!important;height:18px!important}
+body[data-screen="calendar"] .cal30-day .cal30-kcal{min-height:0!important;height:15px!important;flex-wrap:nowrap!important}
+body[data-screen="calendar"] .cal30-food{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;overflow-wrap:anywhere;word-break:break-all;min-width:0;max-width:100%;font:800 clamp(9px,2.6vw,12px)/11px "Songti SC","STSong",sans-serif;text-align:center;color:inherit;opacity:.96}
+body[data-screen="calendar"] .cal30-grid{min-height:192px!important;grid-template-rows:repeat(3,minmax(62px,1fr))!important}
+@media(max-width:850px){
+ body[data-screen="calendar"] #content{overflow-y:auto!important;overflow-x:hidden!important}
+ body[data-screen="calendar"] .cal30-shell{flex:1 0 auto!important;overflow:visible!important}
+ body[data-screen="calendar"] .cal30-board{min-height:0!important;flex:1 0 auto!important}
+}
