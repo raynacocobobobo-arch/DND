@@ -1,0 +1,70 @@
+name: BG3 Creator isolated preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bg3-creator-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch original frontend
+        run: |
+          git init frontend
+          git -C frontend fetch --depth=1 https://github.com/noahD0zer/BG3-Creator-Frontend.git 51edd40e751577423e8b67ad64d13f1865e81f1b
+          git -C frontend checkout --detach FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install and build
+        working-directory: frontend
+        env:
+          CI: 'false'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Capture actual frontend with mock option API
+        run: |
+          mkdir -p preview
+          npm install --prefix preview --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          cd preview
+          npx playwright install chromium --with-deps
+          cat > screenshot.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const http=require('http'), fs=require('fs'), path=require('path');
+          const root=path.resolve('../frontend/build');
+          const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+          const server=http.createServer((req,res)=>{
+            let f=path.join(root,new URL(req.url,'http://localhost').pathname);
+            if(!fs.existsSync(f)||fs.statSync(f).isDirectory())f=path.join(root,'index.html');
+            res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res);
+          });
+          (async()=>{await new Promise(r=>server.listen(3000,r)); const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:1440,height:1000}});
+            await page.addInitScript(()=>localStorage.setItem('user',JSON.stringify({email:'preview@example.invalid',name:'Preview',token:'mock-only',_id:'preview'})));
+            await page.route('**/*',async route=>{
+              const u=new URL(route.request().url());
+              if(u.hostname==='localhost'&&u.port==='3000')return route.continue();
+              if(u.hostname==='localhost'&&u.port==='8000'){
+                const rows={backgrounds:[{id:1,background:'Soldier'},{id:2,background:'Acolyte'}],races:[{id:1,race:'Human'},{id:2,race:'Elf'}],classes:[{id:1,class:'Fighter'},{id:2,class:'Wizard'}],proficiencies:[{_id:{$oid:'1'},proficiencyType:'weapon',proficiencyName:'Longsword'},{_id:{$oid:'2'},proficiencyType:'armor',proficiencyName:'Light Armor'},{_id:{$oid:'3'},proficiencyType:'skill',proficiencyName:'Athletics'}]};
+                return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(rows[u.pathname.slice(1)]||[])});
+              }
+              return route.abort();
+            });
+            await page.goto('http://localhost:3000/create-character');
+            await page.getByText('Save',{exact:true}).waitFor({timeout:15000});
+            await page.screenshot({path:'bg3-creator-desktop.png',fullPage:true});
+            await page.setViewportSize({width:390,height:844});
+            await page.screenshot({path:'bg3-creator-mobile.png',fullPage:true});
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
+          JS
+          node screenshot.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bg3-creator-screenshots
+          path: preview/bg3-creator-*.png
+          retention-days: 7
