@@ -234,3 +234,16 @@ body[data-screen="food"] .food-page .food-week-grid button .food-week-name,
 body[data-screen="calendar"] .cal30-grid .cal30-food{white-space:pre-line!important;overflow-wrap:anywhere!important;word-break:normal!important}
 body[data-screen="food"] .food-page .food-week-grid button .food-week-kcal{font:900 clamp(8px,2.35vw,11px)/14px Georgia,serif!important;letter-spacing:-.3px!important;white-space:nowrap!important;overflow:visible!important}
 body[data-screen="calendar"] .cal30-grid .cal30-food.has-food{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 1px #20150d}
+
+/* V5.56.2 — restore numeric/unit hierarchy to match preset cards. */
+body[data-screen="food"] .food-page .food-week-grid button .food-week-kcal{
+ display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:baseline!important;gap:1px!important;
+ font:900 11px/14px Georgia,serif!important;letter-spacing:0!important;min-width:0!important;
+}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-energy-number{
+ font:900 clamp(10px,2.85vw,12px)/14px Georgia,serif!important;color:inherit!important;letter-spacing:-.2px!important;
+}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-energy-unit{
+ font:italic 800 clamp(6px,1.8vw,8px)/1 Georgia,serif!important;color:inherit!important;letter-spacing:0!important;
+}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-kcal.is-long .food-week-energy-number{font-size:9px!important}
