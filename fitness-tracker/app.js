@@ -1470,9 +1470,9 @@ function wbEditor(q){
   '<button type="button" class="wb-editor-close" data-wb-close aria-label="关闭">×</button></div>'+
   '<div class="wb-editor-meta">'+safe(header)+'</div>'+
   '<label class="wb-editor-entry-label" for="wb-count-'+q.key+'">'+(q.key==='steps'?'今日总步数':'本次新增')+'</label>'+
-  '<div class="wb-editor-controls"><button type="button" data-wb-step="-1" aria-label="减少'+wbDelta(q,-1)+unit+'">−</button>'+
+  '<div class="wb-editor-controls"><button type="button" data-wb-step="-1" aria-label="减少'+wbDelta(q,-1)+unit+'">'+(q.key==='wall-sit'?'−20':'−')+'</button>'+
   '<div class="wb-editor-number"><input id="wb-count-'+q.key+'" type="number" name="wb-count" inputmode="numeric" step="'+q.step+'" min="0" max="'+q.max+'" value="'+v+'" aria-label="'+safe(q.name)+'本次数量"><span data-wb-quantity-unit>'+unit+'</span></div>'+
-  '<button type="button" data-wb-step="1" aria-label="增加'+wbDelta(q,1)+unit+'">＋</button></div>'+
+  '<button type="button" data-wb-step="1" aria-label="增加'+wbDelta(q,1)+unit+'">'+(q.key==='wall-sit'?'+60':'＋')+'</button></div>'+
   extra+'<div class="wb-editor-help" data-wb-preview>'+safe(wbPreviewText(q,v))+'</div>'+
   '<button type="submit" class="wb-save">'+(q.key==='steps'?'更新今日累计步数':'保存本次新增')+'</button></form>';
 }
