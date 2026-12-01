@@ -211,3 +211,20 @@ body[data-screen="calendar"] .cal30-grid{min-height:192px!important;grid-templat
  body[data-screen="calendar"] .cal30-shell{flex:1 0 auto!important;overflow:visible!important}
  body[data-screen="calendar"] .cal30-board{min-height:0!important;flex:1 0 auto!important}
 }
+
+/* V5.56.0 — keep full meal names and appended notes, grow rows rather than truncate. */
+body[data-screen="food"] .food-page{height:auto!important;min-height:0!important;grid-template-rows:48px auto var(--food-presets-height) minmax(82px,auto)!important;align-content:start!important}
+body[data-screen="food"] .main{overflow-y:auto!important;overflow-x:hidden!important}
+body[data-screen="food"] #content{height:auto!important;overflow:visible!important}
+body[data-screen="food"] .food-page .food-week{height:auto!important;min-height:82px!important;max-height:none!important;padding:5px!important;overflow:visible!important}
+body[data-screen="food"] .food-page .food-week-grid{height:auto!important;flex:1 0 auto!important;align-items:stretch!important}
+body[data-screen="food"] .food-page .food-week-grid button{height:auto!important;max-height:none!important;min-height:70px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:14px minmax(30px,auto) 14px!important;align-content:center!important;gap:2px!important;padding:3px 2px!important;overflow:visible!important}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-name{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;-webkit-line-clamp:unset!important;white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere!important;overflow:visible!important;font:800 10px/12px "Songti SC","STSong",sans-serif!important}
+body[data-screen="calendar"] .cal30-grid{height:auto!important;min-height:192px!important;max-height:none!important;flex:1 0 auto!important;grid-template-rows:repeat(3,minmax(62px,auto))!important;align-items:stretch!important}
+body[data-screen="calendar"] .cal30-grid .cal30-day{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:18px 15px minmax(22px,auto)!important;height:auto!important;max-height:none!important;min-height:62px!important;overflow:visible!important}
+body[data-screen="calendar"] .cal30-grid .cal30-day.with-food{grid-template-rows:16px 13px minmax(24px,auto)!important}
+body[data-screen="calendar"] .cal30-grid .cal30-day.with-food .cal30-date{height:16px!important}
+body[data-screen="calendar"] .cal30-grid .cal30-day.with-food .cal30-date strong{font-size:13px!important}
+body[data-screen="calendar"] .cal30-grid .cal30-day.with-food .cal30-kcal{height:13px!important;font-size:11px!important}
+body[data-screen="calendar"] .cal30-grid .cal30-food{display:block!important;max-height:none!important;height:auto!important;-webkit-line-clamp:unset!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:break-all!important;font:800 9.5px/11px "Songti SC","STSong",sans-serif!important}
+body[data-screen="calendar"] .cal30-board{overflow:visible!important}
