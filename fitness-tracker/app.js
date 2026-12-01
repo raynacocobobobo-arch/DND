@@ -301,6 +301,9 @@ function calcMeta(d){
  if(d.type==='strength'){
   const reps=d.repsCount!==undefined?Number(d.repsCount):Number(d.sets)*Number(d.repsPerSet);
   if(!Number.isInteger(reps)||reps<=0||reps>6000)return null;
+  if(q?.key==='wall-sit'||ex==='靠墙及平板'){
+   return {net:reps*8/60,gross:null,met:null,min:null,basis:'custom-wall-reps-v1',confidence:'user-defined',assumption:'60次=8kcal，沿用原4组8kcal记账值，不代表实测热量'};
+  }
   min=reps*3/60;met=q?.key==='situps'||ex==='仰卧起坐'?2.8:(q?.key==='back'||/臀桥|俯卧撑/.test(ex)?3.0:3.5);
   basis='reps-3s';confidence='low';assumption='每次3秒假设，不含休息';
  }else if(d.type==='hold'){
@@ -344,8 +347,8 @@ function calcMeta(d){
  if(!Number.isFinite(w)||w<=0||!Number.isFinite(min)||min<=0||min>2400||met===null)return null;
  return {net:netEnergy(w,met,min),gross:met*3.5*w/200*min,met,min,basis,confidence,assumption};
 }
-function calc(d){const m=calcMeta(d);return m?(m.basis==='custom-30s-set-v1'?Math.round(m.net*100)/100:Math.round(m.net)):null}
-function newRecord(d){const meta=calcMeta(d),c=meta?(meta.basis==='custom-30s-set-v1'?Math.round(meta.net*100)/100:Math.round(meta.net)):null;if(c===null||!Number.isFinite(c))throw new Error('请填写有效训练数量');const date=d.date, type=d.type,ex=(d.exercise||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(dateFromISO(date).getTime()))throw new Error('日期格式不正确');if(['strength','cardio','running','swimming','hold'].includes(type)&&!ex)throw new Error('请输入运动名称');const r={id:d.id||uid(),date,type,calories:c,createdAt:d.id?state.records.find(x=>x.id===d.id)?.createdAt||new Date().toISOString():new Date().toISOString(),weightAtRecord:Number(d.weightAtRecord)>0?Number(d.weightAtRecord):state.settings.weight,calorieVersion:CALORIE_MODEL_VERSION,calorieBasis:meta.basis,calorieConfidence:meta.confidence,calorieAssumption:meta.assumption,metUsed:meta.met,computedMinutes:meta.min,grossCalories:meta.gross===null?null:Math.round(meta.gross)};if(type==='strength'){
+function calc(d){const m=calcMeta(d);return m?(['custom-30s-set-v1','custom-wall-reps-v1'].includes(m.basis)?Math.round(m.net*100)/100:Math.round(m.net)):null}
+function newRecord(d){const meta=calcMeta(d),c=meta?(['custom-30s-set-v1','custom-wall-reps-v1'].includes(meta.basis)?Math.round(meta.net*100)/100:Math.round(meta.net)):null;if(c===null||!Number.isFinite(c))throw new Error('请填写有效训练数量');const date=d.date, type=d.type,ex=(d.exercise||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(dateFromISO(date).getTime()))throw new Error('日期格式不正确');if(['strength','cardio','running','swimming','hold'].includes(type)&&!ex)throw new Error('请输入运动名称');const r={id:d.id||uid(),date,type,calories:c,createdAt:d.id?state.records.find(x=>x.id===d.id)?.createdAt||new Date().toISOString():new Date().toISOString(),weightAtRecord:Number(d.weightAtRecord)>0?Number(d.weightAtRecord):state.settings.weight,calorieVersion:CALORIE_MODEL_VERSION,calorieBasis:meta.basis,calorieConfidence:meta.confidence,calorieAssumption:meta.assumption,metUsed:meta.met,computedMinutes:meta.min,grossCalories:meta.gross===null?null:Math.round(meta.gross)};if(type==='strength'){
  if(d.repsCount!==undefined){
   const reps=Number(d.repsCount);
   if(!Number.isInteger(reps)||reps<=0||reps>6000)throw new Error('请输入有效次数');
@@ -546,10 +549,10 @@ function renderHistory(){
 
 /* V5.11.0: Human-readable calorie setting basis. Never change the workout formulas. */
 function ftRuleFixed(q){return ['steps','elliptical','running','wall-sit'].includes(q.key)}
-function ftRuleBasis(q){return q.key==='steps'?1000:q.key==='swim'?1:q.key==='wall-sit'?1:q.type==='strength'?60:20}
-function ftRuleExample(q){return q.key==='steps'?5000:q.key==='swim'?10:q.key==='wall-sit'?2:q.type==='strength'?120:40}
+function ftRuleBasis(q){return q.key==='steps'?1000:q.key==='swim'?1:q.key==='wall-sit'?60:q.type==='strength'?60:20}
+function ftRuleExample(q){return q.key==='steps'?5000:q.key==='swim'?10:q.key==='wall-sit'?120:q.type==='strength'?120:40}
 function ftRuleName(q,n,p){
- if(q.key==='wall-sit')return n+' 组 × '+p.perSet+' 秒';
+ if(q.key==='wall-sit')return n+' 次';
  if(q.key==='swim')return n+' 来回（'+n*50+' 米）';
  return n.toLocaleString('zh-CN')+' '+q.unit;
 }
@@ -564,14 +567,14 @@ function ftRuleRate(q,kcal,perSet){
 }
 function ftRuleRow(q){
  if(q.key==='wall-sit')return '<div class="ft-rule-row" data-exercise-config="wall-sit">'+
-   '<div class="ft-rule-header"><div class="ft-rule-ident"><strong>靠墙及平板</strong><span>两种动作均按30秒/组记录</span></div><span class="ft-rule-kind">自定义固定标准</span></div>'+
-   '<div class="ft-rule-equation"><span>靠墙及平板 4 组 × 30秒</span><div class="ft-rule-result"><strong>8</strong><span>kcal</span></div></div>'+
+   '<div class="ft-rule-header"><div class="ft-rule-ident"><strong>靠墙及平板</strong><span>按次数录入；旧组数按15次/组显示累计</span></div><span class="ft-rule-kind">自定义固定标准</span></div>'+
+   '<div class="ft-rule-equation"><span>靠墙及平板 60 次</span><div class="ft-rule-result"><strong>8</strong><span>kcal</span></div></div>'+
    '<div class="ft-rule-example">自定义记账标准，不代表实测热量；历史记录不重算</div></div>';
  const p=exerciseProfile(q),fixed=ftRuleFixed(q),kcal=ftRuleRawKcal(q,p),amount=ftRuleBasis(q);
  const note=q.key==='steps'?'按当前体重 '+Number(state.settings.weight||65)+' kg 估算':
    q.key==='elliptical'||q.key==='running'?'已确认的固定热量标准':
    q.key==='swim'?'每来回按 50 米计算':
-   q.key==='wall-sit'?'单组热量随每组秒数变化':
+   q.key==='wall-sit'?'60次按8kcal记账':
    q.type==='strength'?'60 次相当于 4 组 × 15 次（仅为换算示例）':'时长越长，热量按比例计算';
  const standard=ftRuleName(q,amount,p);
  const display=ftRuleNumber(kcal);
@@ -597,13 +600,13 @@ function renderExerciseSettings(){
   ['跑步机快走','20分钟，速度6.25km/h，0%坡度',Math.round(netEnergy(w,4.8,20))+' kcal','2024标准 4.8 MET'],
   ['椭圆机轻量','20分钟',Math.round(netEnergy(w,4,20))+' kcal','4.0 MET 工程假设'],
   ['器械力量','20次，按3秒/次推算',Math.round(netEnergy(w,3.5,1))+' kcal','次数推算可信度低'],
-  ['靠墙静蹲 / 平板支撑','每组30秒：静蹲4组=6kcal，平板4组=8kcal','自定义标准','网站记账值，并非实测热量'],
+  ['靠墙静蹲 / 平板支撑','新版60次=8kcal；历史组数与热量保留','自定义标准','网站记账值，并非实测热量'],
   ['步行','示例5000步',Math.round(5000*0.0007*w*0.5)+' kcal','假设步长0.7m（粗略）']
  ];
  return '<section class="card section-block ft-rules-panel"><div class="ft-rules-title"><h2>运动热量估算标准 · MET V2</h2>'+
   '<p>主统计为额外活动热量，公式：(MET−1) × 3.5 × 体重kg ÷ 200 × 运动分钟。</p></div>'+
   '<div class="ft-rule-groups">'+examples.map(r=>'<div class="ft-rule-row"><div class="ft-rule-header"><div class="ft-rule-ident"><strong>'+safe(r[0])+'</strong><span>'+safe(r[1])+'</span></div><span class="ft-rule-kind">'+safe(r[2])+'</span></div><div class="ft-rule-example">'+safe(r[3])+'</div></div>').join('')+'</div>'+
-  '<div class="ft-rules-footer"><p>默认36岁、65kg。靠墙及平板使用用户指定的4组6/8kcal规则；其他项目参考MET及工程假设，不是实测。历史记录和原有卡路里不重算。</p>'+
+  '<div class="ft-rules-footer"><p>默认36岁、65kg。靠墙及平板按60次8kcal记账（旧组数按15次/组汇总）；其他项目参考MET及工程假设，不是实测。历史记录和原有卡路里不重算。</p>'+
   '<p>参考：2024 Adult Compendium of Physical Activities · pacompendium.com</p></div></section>';
 }
 function renderSettings(){
@@ -1033,7 +1036,7 @@ function editOriginalChoice(r){
  const oldRun=r.type==='running'&&!(n(r.duration_min)>0)&&n(r.distance_km)>0;
  const oldSwim=r.type==='swimming'&&!(n(r.laps)>0);
  const matched=QUICK_ITEMS.find(q=>r.presetKey===q.key&&r.type===q.type)||QUICK_ITEMS.find(q=>wbMatches(q,r));
- if(matched&&!oldRun&&!oldSwim&&!(matched.key==='upper'&&r.presetKey!=='upper'&&r.exercise!==matched.exercise))return matched;
+ if(matched&&!(matched.key==='wall-sit'&&r.type==='hold')&&!oldRun&&!oldSwim&&!(matched.key==='upper'&&r.presetKey!=='upper'&&r.exercise!==matched.exercise))return matched;
  const unit=oldRun?'km':oldSwim?'分钟':({strength:'次',hold:'组',walking:'步',running:'分钟',cardio:'分钟',swimming:'圈'}[r.type]||'次');
  return {key:'original',name:recordName(r)+(oldRun||oldSwim?'（旧记录）':''),type:r.type,exercise:r.exercise||r.stroke||recordName(r),unit,value:0,max:oldRun?200:unit==='次'?6000:unit==='步'?1000000:unit==='组'?100:unit==='圈'?300:480,oldRun,oldSwim};
 }
@@ -1105,7 +1108,7 @@ function importJSONFile(file){if(!file)return;const reader=new FileReader();read
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
  {key:'upper',name:'拉背与划船 / 飞鸟与引体',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'拉背与划船 / 飞鸟与引体',note:'合计次数',iconName:'training'},
- {key:'wall-sit',name:'靠墙及平板',unit:'组',value:4,step:1,max:6000,type:'hold',exercise:'靠墙及平板',note:'30秒/组 · 4组8kcal',iconName:'hold'},
+ {key:'wall-sit',name:'靠墙及平板',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'靠墙及平板',note:'60次 · 8kcal（记账标准）',iconName:'hold'},
  {key:'situps',name:'仰卧起坐',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'仰卧起坐',note:'默认4组×15次',iconName:'training'},
  {key:'dumbbell',name:'哑铃',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'哑铃',note:'默认4组×15次',iconName:'training'},
  {key:'back',name:'臀桥及背部',unit:'次',value:60,step:20,max:6000,type:'strength',exercise:'背部运动',note:'默认4组×15次',iconName:'training'},
@@ -1116,6 +1119,7 @@ const QUICK_ITEMS=[
 ];
 function defaultExerciseProfile(q){
  const w=Number(state.settings.weight)||65,min=met=>netEnergy(w,met,1);
+ if(q.key==='wall-sit')return {perSet:15,rate:8/60};
  if(q.type==='strength')return {perSet:20,rate:min(q.key==='situps'?2.8:q.key==='back'?3.0:3.5)*3/60};
  if(q.type==='hold')return {perSet:30,rate:4};
  if(q.key==='elliptical')return {rate:min(4)};
@@ -1419,7 +1423,7 @@ function isUpperMergedRecord(r){
 }
 function wbMatches(q,r){
  if(q.key==='upper')return isUpperMergedRecord(r);
- if(q.key==='wall-sit')return r.type==='hold'&&(r.presetKey==='wall-sit'||['靠墙静蹲','平板支撑','靠墙及平板'].includes(r.exercise));
+ if(q.key==='wall-sit')return ['hold','strength'].includes(r.type)&&(r.presetKey==='wall-sit'||['靠墙静蹲','平板支撑','靠墙及平板'].includes(r.exercise));
  if(q.key==='situps')return r.type==='strength'&&r.exercise==='仰卧起坐';
  if(q.key==='steps')return r.type==='walking';
  if(q.key==='running')return (r.type==='running'&&(r.exercise||'跑步')==='跑步')||(r.type==='cardio'&&r.exercise==='跑步');
@@ -1436,7 +1440,7 @@ function wbToday(q,records){
  }
  const oldTimedSwims=q.key==='swim'?list.filter(r=>!(Number(r.laps)>0)).length:0;
  const oldDistanceRuns=q.key==='running'?list.filter(r=>!(Number(r.duration_min)>0)&&Number(r.distance_km)>0).length:0;
- const amount=list.reduce((sum,r)=>sum+(q.key==='swim'?(Number(r.laps)||0):
+ const amount=list.reduce((sum,r)=>sum+(q.key==='wall-sit'&&r.type==='hold'?(Number(r.sets)||0)*15:q.key==='swim'?(Number(r.laps)||0):
   q.type==='cardio'||q.type==='running'?(Number(r.duration_min)||0):
   q.type==='strength'?(Number(r.reps)||((Number(r.sets)||0)*(Number(r.repsPerSet)||15))):
   (Number(r.sets)||0)),0);
@@ -1470,9 +1474,9 @@ function wbEditor(q){
   '<button type="button" class="wb-editor-close" data-wb-close aria-label="关闭">×</button></div>'+
   '<div class="wb-editor-meta">'+safe(header)+'</div>'+
   '<label class="wb-editor-entry-label" for="wb-count-'+q.key+'">'+(q.key==='steps'?'今日总步数':'本次新增')+'</label>'+
-  '<div class="wb-editor-controls"><button type="button" data-wb-step="-1" aria-label="减少'+wbDelta(q,-1)+unit+'">'+(q.key==='wall-sit'?'−20':'−')+'</button>'+
+  '<div class="wb-editor-controls"><button type="button" data-wb-step="-1" aria-label="减少'+wbDelta(q,-1)+unit+'">'+'−'+'</button>'+
   '<div class="wb-editor-number"><input id="wb-count-'+q.key+'" type="number" name="wb-count" inputmode="numeric" step="'+q.step+'" min="0" max="'+q.max+'" value="'+v+'" aria-label="'+safe(q.name)+'本次数量"><span data-wb-quantity-unit>'+unit+'</span></div>'+
-  '<button type="button" data-wb-step="1" aria-label="增加'+wbDelta(q,1)+unit+'">'+(q.key==='wall-sit'?'+60':'＋')+'</button></div>'+
+  '<button type="button" data-wb-step="1" aria-label="增加'+wbDelta(q,1)+unit+'">'+'＋'+'</button></div>'+
   extra+'<div class="wb-editor-help" data-wb-preview>'+safe(wbPreviewText(q,v))+'</div>'+
   '<button type="submit" class="wb-save">'+(q.key==='steps'?'更新今日累计步数':'保存本次新增')+'</button></form>';
 }
@@ -1713,7 +1717,7 @@ function wbPreviewText(q,n,extra){
  if(q.key==='steps')return '今日步数：'+n.toLocaleString('zh-CN')+' 步';
  const next=info.value+n;
  const km=q.key==='swim'?' · 本次 '+(n*50)+' 米':'';
- if(q.key==='wall-sit')return '本次靠墙及平板'+' '+n+'组 × 30秒 · 记账热量 '+quickCalories(q,n,extra)+' kcal（自定义估算）；保存后该类累计 '+next+'组';
+ if(q.key==='wall-sit')return '本次新增 '+n+' 次 · 额外热量约 '+quickCalories(q,n,extra)+' kcal（记账估算）；保存后今日累计 '+next+' 次';
  return '本次新增 '+n+' '+q.unit+km+' · 额外热量约 '+quickCalories(q,n,extra)+' kcal（估算）；保存后今日累计 '+next+' '+q.unit;
 }
 function wbSave(q,n,extra){
@@ -1746,7 +1750,6 @@ function wbExtra(form){
  }
  if(form.dataset.wbForm==='wall-sit'){
   extra.exercise='靠墙及平板';
-  extra.secondsPerSet=30;
  }
  return extra;
 }
