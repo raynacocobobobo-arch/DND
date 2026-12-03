@@ -2011,13 +2011,19 @@ function guardOldDayAction(e){
 }
 document.addEventListener('click',guardOldDayAction,true);
 document.addEventListener('submit',guardOldDayAction,true);
+function isNewerFitnessRelease(candidate,current){
+ const parse=s=>String(s||'').match(/^fitness-tracker-v(\d+)\.(\d+)\.(\d+)(?:-|$)/)?.slice(1).map(Number);
+ const a=parse(candidate),b=parse(current);if(!a||!b)return false;
+ for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}
+ return false;
+}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.8-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.9-food-one-screen';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
  navigator.serviceWorker.addEventListener('message',e=>{
-  if(e.data?.type!=='FITNESS_RELEASE_READY'||!e.data?.version||e.data.version===currentRelease)return;
+  if(e.data?.type!=='FITNESS_RELEASE_READY'||!isNewerFitnessRelease(e.data.version,currentRelease))return;
   if(document.activeElement?.closest('form')||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
   try{
    const key='fitness_sw_reload_'+e.data.version;
