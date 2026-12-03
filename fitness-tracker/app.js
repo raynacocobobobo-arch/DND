@@ -1726,7 +1726,7 @@ function renderQuickHome(){
  const percentFont=percentText.length<=3?25:percentText.length===4?21:percentText.length===5?18:15;
  return '<div class="if6-home">'+
  '<header class="if6-head">'+
- '<span class="if6-banner" aria-hidden="true"></span>'+
+ '<img class="if6-header-art" src="./art/banner-crisp.webp?v=5.56.10" alt="" loading="eager" fetchpriority="high" aria-hidden="true">'+
  '<div class="if6-brand"><h1>外勤日志</h1><span class="if6-brand-date">'+safe(formatDate(today).replace(/-/g,'.'))+'</span>'+
  '<span class="if6-legion" lang="la">PRO IMPERATORE</span></div></header>'+
  '<section class="if6-stats" aria-label="今日消耗与本周进度"><span class="if6-stat-crest">'+IF6_CREST+'</span>'+
@@ -2018,7 +2018,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.9-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.10-food-one-screen';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
