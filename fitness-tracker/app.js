@@ -2005,24 +2005,23 @@ function guardOldDayAction(e){
 document.addEventListener('click',guardOldDayAction,true);
 document.addEventListener('submit',guardOldDayAction,true);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  // A claimed worker does not replace already-running JS; reload once when no form is being edited.
-  if(document.activeElement?.closest('form')||wbOpenKey){toast('新版本已就绪，请完成本次输入后重新打开');return}
-  try{
-   const key='fitness_sw_reloaded_v5.37.0_inline';
-   if(sessionStorage.getItem(key)!=='1'){sessionStorage.setItem(key,'1');location.reload()}
-  }catch(e){location.reload()}
- });
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+ const currentRelease='fitness-tracker-v5.56.6-food-one-screen';
+ const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
+ const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',askRelease);
  navigator.serviceWorker.addEventListener('message',e=>{
-  if(e.data?.type!=='FITNESS_RELEASE_READY'||!e.data?.version)return;
-  if(document.activeElement?.closest('form')||wbOpenKey){toast('新版已下载，请保存输入后重新打开');return}
+  if(e.data?.type!=='FITNESS_RELEASE_READY'||!e.data?.version||e.data.version===currentRelease)return;
+  if(document.activeElement?.closest('form')||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
   try{
    const key='fitness_sw_reload_'+e.data.version;
-   if(sessionStorage.getItem(key)!=='1'){sessionStorage.setItem(key,'1');location.reload()}
-  }catch(err){location.reload()}
+   if(sessionStorage.getItem(key)==='1')return;
+   sessionStorage.setItem(key,'1');
+  }catch(err){}
+  location.reload();
  });
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).catch(()=>{});});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).then(askRelease).catch(()=>{}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)checkRelease()});
 }
 
 /* Independent meal journal. API secrets never enter persistent state or JSON backup. */
