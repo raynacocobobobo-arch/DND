@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest?v=5.23.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=5.23.0" />
   <link rel="icon" href="./icon-180.png?v=5.23.0" type="image/png" />
-  <title>健身记录 · V5.56.7</title>
+  <title>健身记录 · V5.56.8</title>
     <link rel="stylesheet" href="./app.css?v=5.13.3" />
   <link rel="stylesheet" href="./v519-one-screen.css?v=5.31.3" />
   <link rel="stylesheet" href="./v520-comic-sections.css?v=5.20.3" />
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="./v539-eating-phase.css?v=5.39.0" />
   <link rel="stylesheet" href="./v541-weekly-progress-fix.css?v=5.41.0" />
   <link rel="stylesheet" href="./v546-doubletap.css?v=5.46.0" />
-  <link rel="stylesheet" href="./v549-food-cards.css?v=5.56.7" />
+  <link rel="stylesheet" href="./v549-food-cards.css?v=5.56.8" />
   <style id="food-status-v5543">
     body[data-screen="food"] .food-page .food-plan.food-plan-ready{background:#264b32!important;border:1px solid #73966b!important;color:#eff5db!important;box-shadow:inset 0 0 0 1px #365a3e!important}
     body[data-screen="food"] .food-page .food-plan.food-plan-warn{background:#842b24!important;border:1px solid #c06b51!important;color:#fff0d6!important;box-shadow:inset 0 0 0 1px #993d30!important}
@@ -98,11 +98,23 @@
     body[data-screen="followalong"] .ritual-back-status{font:800 12px/1.4 "Songti SC","STSong",serif;color:#70412c!important;margin:0 0 6px}
   </style>
 <style id="zen-card-v5567">
-body[data-screen="overview"] .if6-card.if6-zen-card .if6-icon{width:94%!important;height:76%!important;right:4%!important;bottom:0!important;left:auto!important}
-body[data-screen="overview"] .if6-card.if6-zen-card .if6-icon img.if18-figure{object-fit:contain!important;object-position:right bottom!important}
+body[data-screen="overview"] .if6-card.if6-zen-card .if6-icon{width:100%!important;height:76%!important;right:0!important;bottom:0!important;left:0!important}
+body[data-screen="overview"] .if6-card.if6-zen-card .if6-icon img.if18-figure{object-fit:contain!important;object-position:center bottom!important}
 body[data-screen="overview"] .if6-card.if6-zen-card .if6-card-name{color:#150d08!important}
 body[data-screen="overview"] .if6-card.if6-zen-card.zen-done{background:#a12c20!important;box-shadow:inset 0 0 0 1px #d27a56!important;border-color:#30140d!important}
 body[data-screen="overview"] .if6-card.if6-zen-card.zen-done .if6-card-name{color:#fff!important;-webkit-text-fill-color:#fff!important}
+</style>
+<style id="center-diet-zen-v5568">
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-icon{left:0!important;right:0!important;width:100%!important;height:76%!important;bottom:0!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-icon img.if18-figure{object-position:center bottom!important;object-fit:contain!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-diet-head{position:absolute;left:4px;right:4px;top:4px;z-index:3;display:flex;align-items:baseline;justify-content:space-between;gap:2px;min-width:0}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-diet-head .if6-card-name{position:static!important;flex:0 0 auto!important;font-size:clamp(12px,3.65vw,16px)!important;line-height:1.12!important;letter-spacing:-.5px!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-diet-head .if6-energy{position:static!important;flex:0 1 auto!important;min-width:0!important;max-width:none!important;text-align:right!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-energy-content{justify-content:flex-end!important;gap:1px!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-energy-content strong{font-size:clamp(10px,2.9vw,13px)!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-energy-content em{font-size:clamp(7px,2vw,9px)!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-energy.kcal-long strong{font-size:9px!important}
+body[data-screen="overview"] .if6-card.if6-diet-card .if6-energy.kcal-very-long strong{font-size:7px!important}
 </style>
 </head>
 <body data-screen="overview">
@@ -113,6 +125,6 @@ body[data-screen="overview"] .if6-card.if6-zen-card.zen-done .if6-card-name{colo
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden />
-<script src="./app.js?v=5.56.7"></script>
+<script src="./app.js?v=5.56.8"></script>
 </body>
 </html>

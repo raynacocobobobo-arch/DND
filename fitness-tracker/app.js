@@ -109,10 +109,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncZenCar
 setInterval(syncZenCard,1000);
 function renderDietCard(date){
  const n=dietKcal(date);
+ const label=n===null?'0':n.toLocaleString('zh-CN');
+ const density=label.length>7?' kcal-very-long':label.length>4?' kcal-long':'';
  return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食碳水">'+
  '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet-v5547.webp" alt="" loading="eager" decoding="async"></span>'+
- '<span class="if6-card-name">断食碳水</span>'+
- '<span class="if6-energy"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+(n===null?'0':safe(n.toLocaleString('zh-CN')))+'</strong><em>kcal</em></span></span></button>';
+ '<span class="if6-diet-head"><span class="if6-card-name">断食碳水</span>'+
+ '<span class="if6-energy'+density+'"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+safe(label)+'</strong><em>kcal</em></span></span></span></button>';
 }
 function renderHistoryDiet(date){
  const n=dietKcal(date);if(n===null)return '';
@@ -2010,7 +2012,7 @@ function guardOldDayAction(e){
 document.addEventListener('click',guardOldDayAction,true);
 document.addEventListener('submit',guardOldDayAction,true);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.7-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.8-food-one-screen';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
