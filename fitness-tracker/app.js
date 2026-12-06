@@ -740,6 +740,58 @@ function updateExercisePreview(card,source){
    The former twelve chapter buttons and split-video fallback were removed. */
 const FOLLOW_MEDIA_CACHE='fitness-follow-user-v536';
 const followLocalUrls={1:null,2:null,3:null};
+const FREESTYLE_CACHE='fitness-freestyle-media-v1';
+const FREESTYLE_SIZE=10713399;
+const FREESTYLE_SHA256='533ec9dbde12ede58d6069468fb4956871e45b3bb0f4f3d34843635465f790ac';
+let freestyleLoadPromise=null;
+async function verifyFreestyle(bytes){
+ if(bytes.byteLength!==FREESTYLE_SIZE)throw Error('视频长度不匹配');
+ if(globalThis.crypto?.subtle){
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(hash!==FREESTYLE_SHA256)throw Error('视频校验失败');
+ }
+}
+async function loadFreestyle(){
+ if(followLocalUrls[3])return followLocalUrls[3];
+ if(freestyleLoadPromise)return freestyleLoadPromise;
+ freestyleLoadPromise=(async()=>{
+  const key=new URL('./media/freestyle-v1.mp4',location.href).href;
+  let cache,bytes;
+  try{
+   if('caches' in window){
+    cache=await caches.open(FREESTYLE_CACHE);
+    const saved=await cache.match(key);
+    if(saved){bytes=await saved.arrayBuffer();try{await verifyFreestyle(bytes)}catch(e){bytes=null;await cache.delete(key)}}
+   }
+  }catch(e){bytes=null}
+  if(!bytes){
+   const parts=new Array(14);let finished=0;
+   for(let i=0;i<14;i+=4){
+    await Promise.all(Array.from({length:Math.min(4,14-i)},(_,k)=>i+k).map(async n=>{
+     const path='./media/freestyle-v1/'+String(n).padStart(2,'0')+'.bin';
+     const res=await fetch(path,{cache:'default'});
+     if(!res.ok)throw Error('视频加载失败');
+     const part=await res.arrayBuffer();
+     if(part.byteLength!==(n===13?489783:786432))throw Error('视频分块不完整');
+     parts[n]=new Uint8Array(part);finished++;
+     followVideoStatus(3,'自由泳视频加载中 '+Math.round(finished/14*100)+'%');
+    }));
+   }
+   const all=new Uint8Array(FREESTYLE_SIZE);let offset=0;
+   for(const part of parts){all.set(part,offset);offset+=part.byteLength}
+   bytes=all.buffer;await verifyFreestyle(bytes);
+   if(cache)try{await cache.put(key,new Response(bytes,{headers:{'content-type':'video/mp4'}}))}catch(e){}
+  }
+  followLocalUrls[3]=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  return followLocalUrls[3];
+ })();
+ try{return await freestyleLoadPromise}finally{freestyleLoadPromise=null}
+}
+async function followLoadFreestyle(){
+ followVideoStatus(3,'正在加载自由泳视频…');
+ try{const url=await loadFreestyle();if(view==='followalong')followUseUrl(3,url)}
+ catch(e){followVideoStatus(3,'视频加载失败，点击播放重试');}
+}
 let followWakeLock=null,followWakePending=false;
 let followLandNum=0;
 
@@ -763,10 +815,10 @@ function renderFollowalong(){
      '<span class="fa-duration" data-ritual-duration="'+num+'">'+length.split(' ')[0]+'</span>'+
      '<button type="button" class="fa-land-btn" data-ritual-landscape="'+num+'" aria-label="横屏全屏播放 '+name+'">横屏全屏</button>'+
    '</div>'+
-   '<div class="fa-local-video-tools" id="fa-local-tools-'+num+'" hidden>'+
-    '<button type="button" data-follow-import="'+num+'">'+(num===3?'导入自由泳视频':'选择本机 '+num+'.mp4')+'</button>'+
+   (num===3?'':'<div class="fa-local-video-tools" id="fa-local-tools-'+num+'" hidden>'+
+    '<button type="button" data-follow-import="'+num+'">选择本机 '+num+'.mp4</button>'+
     '<input type="file" hidden accept="video/mp4,.mp4" data-follow-file="'+num+'" aria-label="从本机选择视频"/>'+
-   '</div></div>';
+   '</div>')+'</div>';
  }
  return '<div class="fa-page">'+
   '<header class="fa-hero"><h1 class="fa-hero-heading" aria-label="仪式训练">仪式训练</h1></header>'+
@@ -808,7 +860,8 @@ function followUseUrl(num,url){
 }
 async function followMediaCheck(num){
  if(view!=='followalong'||!document.getElementById('fa-video-'+num))return;
- const path='./media/'+num+'.mp4?v='+(num===3?'5.56.11':'5.43.0');
+ if(num===3){await followLoadFreestyle();return}
+ const path='./media/'+num+'.mp4?v=5.43.0';
  // Always prefer the currently deployed film; old imported caches must not
  // override the user's new 1_优化.mp4 with the retired first film.
  try{
@@ -835,7 +888,7 @@ async function followMediaCheck(num){
    }
   }catch(e){}
  }
- followVideoStatus(num,num===3?'首次使用请导入自由泳 MP4，导入后保存在本机。':'视频暂时无法加载，可从本机选择 MP4');
+ followVideoStatus(num,'视频暂时无法加载，可从本机选择 MP4');
  followShowImport(num,true);
 }
 function hydrateFollowVideo(){
@@ -896,7 +949,7 @@ function followExitLandscape(){
 }
 function followTogglePlayback(num){
  const video=document.getElementById('fa-video-'+num);
- if(!video||!video.src){toast('视频尚未加载');return}
+ if(!video||!video.src){if(num===3){followLoadFreestyle();return}toast('视频尚未加载');return}
  if(video.paused){
   const result=video.play();
   if(result?.catch)result.catch(()=>toast('播放失败，请重试'));
@@ -1963,7 +2016,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.12-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.13-food-one-screen';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
