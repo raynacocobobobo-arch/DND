@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest?v=5.23.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=5.23.0" />
   <link rel="icon" href="./icon-180.png?v=5.23.0" type="image/png" />
-  <title>健身记录 · V5.56.11</title>
+  <title>健身记录 · V5.56.12</title>
     <link rel="stylesheet" href="./app.css?v=5.13.3" />
   <link rel="stylesheet" href="./v519-one-screen.css?v=5.31.3" />
   <link rel="stylesheet" href="./v520-comic-sections.css?v=5.20.3" />
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="./v539-eating-phase.css?v=5.39.0" />
   <link rel="stylesheet" href="./v541-weekly-progress-fix.css?v=5.41.0" />
   <link rel="stylesheet" href="./v546-doubletap.css?v=5.46.0" />
-  <link rel="stylesheet" href="./v549-food-cards.css?v=5.56.11" />
+  <link rel="stylesheet" href="./v549-food-cards.css?v=5.56.12" />
   <style id="food-status-v5543">
     body[data-screen="food"] .food-page .food-plan.food-plan-ready{background:#264b32!important;border:1px solid #73966b!important;color:#eff5db!important;box-shadow:inset 0 0 0 1px #365a3e!important}
     body[data-screen="food"] .food-page .food-plan.food-plan-warn{background:#842b24!important;border:1px solid #c06b51!important;color:#fff0d6!important;box-shadow:inset 0 0 0 1px #993d30!important}
@@ -128,6 +128,18 @@ body[data-screen="followalong"]:not(.ritual-landscape) .fa-player-sheet{height:a
 body[data-screen="followalong"]:not(.ritual-landscape) .fa-video-block{flex-shrink:0!important}
 body[data-screen="followalong"] [data-follow-block="3"] .fa-player{background:#1b120d!important}
 </style>
+<style id="all-page-art-v55612">
+/* Final artwork URLs: one manifest shared with the service worker. Keep the approved sizing, clipping and overlays. */
+body[data-screen="followalong"] .fa-hero{background-image:url('./art/follow-hero-v526.webp?v=5.26.0')!important}
+body[data-screen="calendar"] .topline:before{background-image:url('./art/calendar-action-v522.webp?v=5.22.0')!important}
+body[data-screen="history"] .topline:before{background-image:url('./art/history-action-flipped-v522.webp?v=5.22.0')!important}
+body[data-screen="settings"] .topline:before{background-image:url('./art/settings-action-v522.webp?v=5.22.0')!important}
+body[data-screen="followalong"] .fa-hero-heading{background-image:url('./art/title-followalong-v5321.webp')!important}
+body[data-screen="food"] .food-hero h1{background-image:url('./art/title-food-v5486.webp?v=5.48.6')!important}
+body[data-screen="calendar"] .topline .page-title{background-image:url('./art/title-calendar-v5321.webp')!important}
+body[data-screen="history"] .topline .page-title{background-image:url('./art/title-history-v5321.webp')!important}
+body[data-screen="settings"] .topline .page-title{background-image:url('./art/title-settings-v5321.webp')!important}
+</style>
 </head>
 <body data-screen="overview">
 <div class="app">
@@ -137,6 +149,6 @@ body[data-screen="followalong"] [data-follow-block="3"] .fa-player{background:#1
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden />
-<script src="./app.js?v=5.56.11"></script>
+<script src="./app.js?v=5.56.12"></script>
 </body>
 </html>
