@@ -736,14 +736,13 @@ function updateExercisePreview(card,source){
 }
 
 
-/* V5.43 — two actual H264 films, custom landscape viewer and 35s rest clock.
+/* Three H264 films, custom landscape viewer and local media fallback.
    The former twelve chapter buttons and split-video fallback were removed. */
 const FOLLOW_MEDIA_CACHE='fitness-follow-user-v536';
-const followLocalUrls={1:null,2:null};
+const followLocalUrls={1:null,2:null,3:null};
 let followWakeLock=null,followWakePending=false;
 let followLandNum=0;
-const RITUAL_REST_MS=35000;
-let ritualDeadline=0,ritualTimerHandle=null,ritualTimerDone=false;
+
 
 function formatFilmTime(seconds){
  const s=Math.max(0,Math.floor(Number.isFinite(seconds)?seconds:0));
@@ -754,8 +753,8 @@ function renderFollowalong(){
   return '<div class="fa-video-block" data-follow-block="'+num+'">'+
    '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+ (num===1?'<div class="ritual-back-status" data-ritual-back-status role="status">'+(state.ritualBackDays?.[localDate()]?'今日背部已记录 +60次':'实际播放满 80% 自动记录背部 60 次')+'</div>':'')+
    '<div class="fa-player"><video id="fa-video-'+num+'" playsinline webkit-playsinline preload="metadata"'+
-   ' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+
-   '" aria-label="'+name+'"></video>'+
+   (num===3?'':' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+'"')+
+   ' aria-label="'+name+'"></video>'+
    '<div class="fa-video-state" id="fa-video-state-'+num+'" role="status" aria-live="polite">视频检查中…</div></div>'+
    '<div class="fa-video-controls" aria-label="'+name+'播放控制">'+
      '<button type="button" class="fa-play-btn" data-ritual-play="'+num+'" aria-label="播放 '+name+'">播放</button>'+
@@ -765,7 +764,7 @@ function renderFollowalong(){
      '<button type="button" class="fa-land-btn" data-ritual-landscape="'+num+'" aria-label="横屏全屏播放 '+name+'">横屏全屏</button>'+
    '</div>'+
    '<div class="fa-local-video-tools" id="fa-local-tools-'+num+'" hidden>'+
-    '<button type="button" data-follow-import="'+num+'">选择本机 '+num+'.mp4</button>'+
+    '<button type="button" data-follow-import="'+num+'">'+(num===3?'导入自由泳视频':'选择本机 '+num+'.mp4')+'</button>'+
     '<input type="file" hidden accept="video/mp4,.mp4" data-follow-file="'+num+'" aria-label="从本机选择视频"/>'+
    '</div></div>';
  }
@@ -773,19 +772,8 @@ function renderFollowalong(){
   '<header class="fa-hero"><h1 class="fa-hero-heading" aria-label="仪式训练">仪式训练</h1></header>'+
   '<section class="fa-player-sheet">'+
    section(1,'第一段 · 肩臂舒展','06:16')+
-   '<section class="fa-rest" aria-label="35秒倒计时">'+
-    '<div class="fa-rest-title"><h2>组间倒计时</h2><span>固定 35 秒</span></div>'+
-    '<div class="fa-rest-main">'+
-     '<button type="button" class="fa-rest-trigger" data-ritual-timer-start aria-label="点击开始35秒倒计时">'+
-      '<span class="fa-rest-ring"><span class="fa-rest-display" data-ritual-timer-clock>00:35</span></span>'+
-      '<span class="fa-rest-caption" data-ritual-timer-label>点击开始</span>'+
-     '</button>'+
-     '<div class="fa-rest-side"><strong>组间休息</strong><p>点一次，开始倒数 35 秒</p>'+
-      '<button type="button" class="fa-rest-reset" data-ritual-timer-reset>重置 35 秒</button>'+
-     '</div>'+
-    '</div>'+
-   '</section>'+
    section(2,'第二段 · 卷腹示范','03:08')+
+   section(3,'第三段 · 自由泳','03:07')+
   '</section></div>';
 }
 function followVideoStatus(num,msg){
@@ -820,7 +808,7 @@ function followUseUrl(num,url){
 }
 async function followMediaCheck(num){
  if(view!=='followalong'||!document.getElementById('fa-video-'+num))return;
- const path='./media/'+num+'.mp4?v=5.43.0';
+ const path='./media/'+num+'.mp4?v='+(num===3?'5.56.11':'5.43.0');
  // Always prefer the currently deployed film; old imported caches must not
  // override the user's new 1_优化.mp4 with the retired first film.
  try{
@@ -834,35 +822,34 @@ async function followMediaCheck(num){
  if(followLocalUrls[num]){
   followUseUrl(num,followLocalUrls[num]);return;
  }
- if(num===2){
+ if(num===2||num===3){
   // Optional local-import fallback for a video that could not be downloaded.
   try{
    if('caches' in window){
     const cache=await caches.open(FOLLOW_MEDIA_CACHE);
-    const stored=await cache.match('./media/2.mp4',{ignoreSearch:true});
+    const stored=await cache.match('./media/'+num+'.mp4',{ignoreSearch:true});
     if(stored?.ok){
      const blob=await stored.blob();
-     if(blob.size){followLocalUrls[2]=URL.createObjectURL(blob);followUseUrl(2,followLocalUrls[2]);return}
+     if(blob.size){followLocalUrls[num]=URL.createObjectURL(blob);followUseUrl(num,followLocalUrls[num]);return}
     }
    }
   }catch(e){}
  }
- followVideoStatus(num,'视频暂时无法加载，可从本机选择 MP4');
+ followVideoStatus(num,num===3?'首次使用请导入自由泳 MP4，导入后保存在本机。':'视频暂时无法加载，可从本机选择 MP4');
  followShowImport(num,true);
 }
 function hydrateFollowVideo(){
  if(view!=='followalong')return;
- followMediaCheck(1);followMediaCheck(2);
- ritualUpdateVisual();
+ followMediaCheck(1);followMediaCheck(2);followMediaCheck(3);
 }
 function followHasPlayingVideo(){
- return view==='followalong'&&[1,2].some(i=>{
+ return view==='followalong'&&[1,2,3].some(i=>{
   const v=document.getElementById('fa-video-'+i);
   return v&&!v.paused&&!v.ended;
  });
 }
 function followWakeNeeded(){
- return view==='followalong'&&(followHasPlayingVideo()||ritualDeadline>0);
+ return view==='followalong'&&followHasPlayingVideo();
 }
 async function followAcquireWake(){
  if(!followWakeNeeded()||document.hidden||followWakePending)return;
@@ -884,48 +871,8 @@ function followReleaseWake(){
  const current=followWakeLock;followWakeLock=null;
  if(current&&!current.released)current.release().catch(()=>{});
 }
-function ritualUpdateVisual(){
- const button=document.querySelector('[data-ritual-timer-start]');
- const text=document.querySelector('[data-ritual-timer-clock]');
- const label=document.querySelector('[data-ritual-timer-label]');
- const ring=document.querySelector('.fa-rest-ring');
- const active=ritualDeadline>0;
- const left=active?Math.max(0,Math.ceil((ritualDeadline-Date.now())/1000)):(ritualTimerDone?0:35);
- if(text)text.textContent='00:'+String(left).padStart(2,'0');
- if(label)label.textContent=active?'倒计时中':ritualTimerDone?'完成 · 点击再来':'点击开始';
- if(button){
-  button.classList.toggle('is-running',active);
-  button.classList.toggle('is-complete',!active&&ritualTimerDone);
-  button.setAttribute('aria-label',active?'倒计时剩余'+left+'秒':ritualTimerDone?'再来一次35秒倒计时':'开始35秒倒计时');
- }
- if(ring)ring.style.setProperty('--timer-pct',String((35-left)/35*100)+'%');
- return left;
-}
-function ritualTimerStop(reset=true){
- if(ritualTimerHandle){clearInterval(ritualTimerHandle);ritualTimerHandle=null}
- ritualDeadline=0;ritualTimerDone=!reset;
- ritualUpdateVisual();
- if(!followHasPlayingVideo())followReleaseWake();
-}
-function ritualTimerTick(){
- if(!ritualDeadline)return;
- if(Date.now()>=ritualDeadline){
-  ritualTimerStop(false);
-  if('vibrate' in navigator)try{navigator.vibrate([120,80,120])}catch(e){}
-  return;
- }
- ritualUpdateVisual();
-}
-function ritualTimerStart(){
- if(view!=='followalong'||ritualDeadline)return;
- if(ritualTimerHandle)clearInterval(ritualTimerHandle);
- ritualTimerDone=false;ritualDeadline=Date.now()+RITUAL_REST_MS;
- ritualTimerHandle=setInterval(ritualTimerTick,160);
- ritualUpdateVisual();
- followAcquireWake();
-}
 function followEnterLandscape(num){
- if(view!=='followalong'||![1,2].includes(num))return;
+ if(view!=='followalong'||![1,2,3].includes(num))return;
  if(followLandNum&&followLandNum!==num)followExitLandscape();
  const block=document.querySelector('[data-follow-block="'+num+'"]');if(!block)return;
  followLandNum=num;
@@ -965,8 +912,6 @@ document.addEventListener('click',e=>{
   else followEnterLandscape(num);
   return;
  }
- if(e.target.closest('[data-ritual-timer-start]')){ritualTimerStart();return}
- if(e.target.closest('[data-ritual-timer-reset]')){ritualTimerStop(true);return}
  const importButton=e.target.closest('[data-follow-import]');
  if(importButton){
   document.querySelector('[data-follow-file="'+importButton.dataset.followImport+'"]')?.click();
@@ -981,16 +926,17 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
  const input=e.target.closest('[data-follow-file]');if(!input)return;
  const num=Number(input.dataset.followFile),file=input.files?.[0];
- if(!file||![1,2].includes(num))return;
+ if(!file||![1,2,3].includes(num))return;
  if(!(/\.mp4$/i.test(file.name)||file.type==='video/mp4')){toast('请选 MP4 视频');return}
  if(followLocalUrls[num])URL.revokeObjectURL(followLocalUrls[num]);
  followLocalUrls[num]=URL.createObjectURL(file);followUseUrl(num,followLocalUrls[num]);
- if(num===2)try{
+ if(num===2||num===3)try{
   if('caches' in window){
    const cache=await caches.open(FOLLOW_MEDIA_CACHE);
-   await cache.put('./media/2.mp4',new Response(file,{headers:{'content-type':'video/mp4'}}));
+   await cache.put('./media/'+num+'.mp4',new Response(file,{headers:{'content-type':'video/mp4'}}));
+   if(num===3)toast('自由泳视频已保存到本机');
   }
- }catch(err){}
+ }catch(err){if(num===3)toast('本次可播放，但本机保存失败')}
  input.value='';
 });
 document.addEventListener('play',e=>{
@@ -1056,11 +1002,10 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)followReleaseWake();
  else{
-  if(ritualDeadline)ritualTimerTick();
   if(followWakeNeeded())followAcquireWake();
  }
 });
-function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();ritualTimerStop(true);followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','food','settings'].includes(v))return;wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;if((view==='food'||view==='history')&&v!==view){foodDraft=null;foodRequest++;foodStatus='';}if(v==='food'&&view!=='food')foodDay=localDate();view=v;render();window.scrollTo({top:0,behavior:'instant'})}
+function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','food','settings'].includes(v))return;wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;if((view==='food'||view==='history')&&v!==view){foodDraft=null;foodRequest++;foodStatus='';}if(v==='food'&&view!=='food')foodDay=localDate();view=v;render();window.scrollTo({top:0,behavior:'instant'})}
 function toast(message){let el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2400)}
 function pullForm(){const f=document.getElementById('recordForm');if(!f)return;for(const input of f.querySelectorAll('[name]'))draft[input.name]=input.value}
 function updatePreview(){const k=document.getElementById('previewKcal'),desc=document.getElementById('previewLine'),rule=document.getElementById('previewRule');if(k)k.innerHTML=`${calc(draft)??'—'}<small>kcal</small>`;if(desc)desc.textContent=previewDescription(draft);if(rule)rule.textContent=previewRule(draft)}
@@ -1726,7 +1671,7 @@ function renderQuickHome(){
  const percentFont=percentText.length<=3?25:percentText.length===4?21:percentText.length===5?18:15;
  return '<div class="if6-home">'+
  '<header class="if6-head">'+
- '<img class="if6-header-art" src="./art/banner-crisp.webp?v=5.56.10" alt="" loading="eager" fetchpriority="high" aria-hidden="true">'+
+ '<img class="if6-header-art" src="./art/banner-crisp.webp?v=5.56.11" alt="" loading="eager" fetchpriority="high" aria-hidden="true">'+
  '<div class="if6-brand"><h1>外勤日志</h1><span class="if6-brand-date">'+safe(formatDate(today).replace(/-/g,'.'))+'</span>'+
  '<span class="if6-legion" lang="la">PRO IMPERATORE</span></div></header>'+
  '<section class="if6-stats" aria-label="今日消耗与本周进度"><span class="if6-stat-crest">'+IF6_CREST+'</span>'+
@@ -2018,7 +1963,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.10-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.11-food-one-screen';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
