@@ -1288,9 +1288,9 @@ function renderWeightTracker(){
   const all=Object.entries(history).filter(([d,w])=>d<=today&&Number.isFinite(Number(w))&&Number(w)>0).sort((a,b)=>a[0].localeCompare(b[0]));
   const latest=all[all.length-1],recentStart=localDate(addDays(dateFromISO(today),-6));
   const recent=all.filter(([d])=>d>=recentStart);
-  const recentDates=Array.from({length:7},(_,i)=>localDate(addDays(dateFromISO(today),i-6)));
-  const hasFullWeek=recentDates.every(d=>Number.isFinite(Number(history[d]))&&Number(history[d])>0);
-  const average=hasFullWeek?recentDates.reduce((n,d)=>n+Number(history[d]),0)/7:null;
+  const averageStart=localDate(addDays(dateFromISO(today),-29));
+  const averageEntries=all.filter(([d])=>d>=averageStart);
+  const average=averageEntries.length?averageEntries.reduce((n,[,w])=>n+Number(w),0)/averageEntries.length:null;
   let chart='<p class="weight-empty">记录体重后，这里会显示最近7天的真实波动。</p>';
   if(recent.length){
     const values=recent.map(([,w])=>Number(w)),low=Math.min(...values),high=Math.max(...values);
@@ -1309,7 +1309,7 @@ function renderWeightTracker(){
       '<path d="M16 28H284 M16 55H284" stroke="#bb9260" stroke-width=".7" stroke-dasharray="3 4" opacity=".6"/>'+shape+dots+'</svg>'+valuesText+'</div>'+
       '<div class="weight-chart-labels"><span>'+formatDate(recent[0][0])+'</span><span>'+formatDate(recent[recent.length-1][0])+'</span></div></div>';
   }
-  const status=hasFullWeek?'最近7日平均 '+average.toFixed(2)+' kg':'已记录 '+recent.length+'/7 天';
+  const status='最近30日平均 '+(average===null?'—':average.toFixed(2))+' kg';
   const trend='<div class="weight-trend-top"><strong>最近7天体重</strong><span>'+status+'</span></div>';
   return '<section class="weight-board weight-edit-scope" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2>'+
     (hasTodayWeight?'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">今日 '+Number(todayWeight).toFixed(1)+' kg · 修改</button>':'<span>'+(latest?'最近 '+Number(latest[1]).toFixed(1)+' kg · '+formatDate(latest[0]):'尚无记录')+'</span>')+'</div>'+
@@ -2016,7 +2016,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.13-food-one-screen';
+ const currentRelease='fitness-tracker-v5.56.14-weight-average';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
