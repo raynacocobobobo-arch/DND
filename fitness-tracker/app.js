@@ -165,7 +165,8 @@ function readState(){
  if(!v){storageReadIssue='检测到无法解析的原有记录，已禁止自动覆盖';return initialState()}
  return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary),foodRecords:cleanFoodRecords(v.foodRecords),ritualBackDays:cleanRitualBackDays(v.ritualBackDays),zenDays:cleanRitualBackDays(v.zenDays),zenUntil:cleanZenUntil(v.zenUntil)};
 }
-let state=readState(),view='overview',historyFilter='week',historySelectedDate=null,draft=emptyDraft('strength');
+let state=readState(),view=recordedWeight(localDate())===null?'calendar':'overview',historyFilter='week',historySelectedDate=null,draft=emptyDraft('strength');
+let startupWeightPending=view==='calendar';
 /* Preserve old raw step inputs while retiring interval subtraction.
    Existing deduplicated walking records are transformed once, retaining their dates.
    Full raw localStorage is backed up before any conversion. */
@@ -418,7 +419,7 @@ function totalRecs(list){return list.reduce((n,r)=>n+(Number(r.calories)||0),0)}
 function recordsOfDate(date){return state.records.filter(r=>r.date===date)}
 function viewTitle(){return {overview:['外勤日志',''],followalong:['仪式训练',''],calendar:['行动日历','运动自动打卡，休息日可手动标记。'],food:['饮食记录',''],training:[draft.id?'编辑训练记录':'记录运动','输入实际完成量，即时估算热量消耗。'],history:['调查档案','按日期查看和修改每一条记录。'],settings:['装备整备','体重、目标和备份，都由你控制。']}[view]}
 function navHTML(){return [['overview','打卡'],['followalong','仪式'],['history','今日'],['calendar','日历'],['food','饮食'],['settings','整备']].map(([k,t])=>`<button type="button" aria-label="${t}" class="nav-btn ${(view===k||(view==='training'&&draft.id&&k==='history'))?'active':''}" data-view="${k}" ${(view===k||(view==='training'&&draft.id&&k==='history'))?'aria-current="page"':''}>${(k==='food'?foodNavIcon():icon(k==='overview'?'training':k==='history'?'journal':k))}<span>${t}</span></button>`).join('')}
-function render(){/* V2历史记录不自动重算。 */document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||view==='food'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,food:renderFood,settings:renderSettings}[view]())+renderDietDialog()+(view==='history'?renderFoodEditor(foodDraft):'');if(view==='followalong')hydrateFollowVideo();}
+function render(){/* V2历史记录不自动重算。 */if(view!=='calendar')startupWeightPending=false;document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||view==='food'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,food:renderFood,settings:renderSettings}[view]())+renderDietDialog()+(view==='history'?renderFoodEditor(foodDraft):'');if(view==='followalong')hydrateFollowVideo();}
 function renderOverview(){const today=localDate(),wk=getWeekDates(),byDay=wk.map(day=>totalRecs(recordsOfDate(day))),wTotal=byDay.reduce((a,b)=>a+b,0),dTotal=totalRecs(recordsOfDate(today)),goal=Number(state.settings.weeklyGoal)||1500,pct=Math.round(wTotal/goal*100),highest=Math.max(...byDay,goal/7,1),plan=PLANS[new Date().getDay()],tomorrow=PLANS[(new Date().getDay()+1)%7];return `
  <div class="overview-grid"><section class="card hero"><div><div class="hero-label">今日已记录消耗</div><div class="big-number">${dTotal}<small>千卡 kcal</small></div></div><div class="hero-bottom"><div class="hero-hint">${recordsOfDate(today).length?`今天已记 ${recordsOfDate(today).length} 项运动，继续完成下一组。`:'今天还没有记录，开始添加第一项训练。'}</div><button type="button" class="hero-btn" data-view="training">＋ 记录运动</button></div></section><div class="hero-stats"><section class="card stat"><span class="label">本周累计</span><div class="num">${wTotal}<small>kcal</small></div><span class="note">周目标 ${goal.toLocaleString('zh-CN')} kcal</span></section><section class="card stat"><span class="label">本周已记录</span><div class="num">${state.records.filter(r=>wk.includes(r.date)).length}<small>条</small></div><span class="note">实际训练记录</span></section></div></div>
  <div class="overview-grid section-block"><section class="card"><div class="section-title"><div><h2>本周运动消耗</h2><p>${formatDate(wk[0])} — ${formatDate(wk[6])}</p></div><span class="date-chip">${pct}% 目标</span></div><div class="week-chart">${byDay.map((v,i)=>`<div class="bar-col ${wk[i]===today?'today':''}" title="${safe(wk[i])}：${v} 千卡"><div class="bar-rail"><div class="bar-fill" style="height:${v?Math.max(v/highest*100,4):0}%"></div></div><span class="bar-label">周${WEEK_SHORT[i]}</span></div>`).join('')}</div><div class="week-total"><span>已完成 <strong>${wTotal}</strong> / ${goal} kcal</span><strong>${pct}%</strong></div><div class="progress-track" role="progressbar" aria-label="每周目标进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct,100)}"><div class="progress-bar" style="width:${Math.min(pct,100)}%"></div></div></section>
@@ -1321,7 +1322,7 @@ function saveWeightEntry(form){
  const prior=state,existed=recordedWeight(date)!==null;
  state={...state,settings:date===localDate()?{...state.settings,weight:value}:state.settings,weightHistory:{...state.weightHistory,[date]:value}};
  if(!persist()){state=prior;return false}
- render();toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录'));return true;
+ if(startupWeightPending&&view==='calendar'&&date===localDate()){startupWeightPending=false;switchView('overview');}else{render();}toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录'));return true;
 }
 /* V5.11.0: Thirty consecutive dates, no padding blanks, clear month boundaries. */
 function isGymTrainingRecord(r){
@@ -1414,7 +1415,7 @@ function renderCalendar(){
    '<span class="cal30-kcal">'+metric+'</span>'+
    '<span class="cal30-food'+(meals.length?' has-food':'')+'"'+(meals.length?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
  }).join('');
- return '<div class="cal30-shell">'+
+ return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
  '<div class="cal30-month-nav" aria-label="日历日期范围 '+safe(formatDate(start)+' — '+formatDate(end))+'">'+
  '<button type="button" data-cal-shift="-7" aria-label="向前七天">‹</button>'+
@@ -1430,7 +1431,7 @@ function renderCalendar(){
  '</footer>'+
  (!latest?'<button type="button" class="cal30-back" data-cal-today>回到最近21天</button>':'')+
  (latest&&dayKind(today)!=='workout'?'<div class="cal30-rest">'+renderRestButton()+'</div>':'')+
- '</section>'+renderWeightTracker()+renderWeeklyTrainingStats(end)+'</div>';
+ '</section>'+(startupWeightPending?'':renderWeightTracker())+renderWeeklyTrainingStats(end)+'</div>';
 }
 
 
@@ -1983,6 +1984,7 @@ function refreshLocalCalendarDay(){
  if(wasAtLatest||calendarWindowEnd>today)calendarWindowEnd=today;
  wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;
  if(!draft.id)draft={...emptyDraft(draft.type),date:today};
+ if((view==='overview'||(view==='calendar'&&startupWeightPending))&&recordedWeight(today)===null){view='calendar';startupWeightPending=true;}
  
  render();
  return true;
