@@ -1297,20 +1297,27 @@ function windowStreak(days){
 }
 function renderWeightTracker(){
  const today=localDate(),todayWeight=recordedWeight(today),stats=weightStats(state.weightHistory,today);
- const week=stats.week,measured=week.filter(p=>p.weight!==null);
- const values=measured.map(p=>p.weight),low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0;
- const pad=Math.max(.20,(high-low)*.2),min=low-pad,max=high+pad;
- const points=week.map((p,i)=>({...p,x:25+i*45,y:p.weight===null?null:21+(max-p.weight)/(max-min)*48}));
- const lines=points.slice(1).map((p,i)=>p.y!==null&&points[i].y!==null?'<line x1="'+points[i].x+'" y1="'+points[i].y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#a42e21" stroke-width="2.5" stroke-linecap="round"/>':'').join('');
- const dots=points.map(p=>p.y===null?'':'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5" fill="'+(p.date===today?'#557a4b':'#a42e21')+'" stroke="#fff0c5" stroke-width="1.2"><title>'+safe(p.date)+' '+formatWeightValue(p.weight)+' kg</title></circle><text x="'+p.x+'" y="'+(p.y-7)+'" class="weight-seven-value" text-anchor="middle">'+formatWeightValue(p.weight)+'</text>').join('');
- const dates=points.map(p=>'<text x="'+p.x+'" y="92" class="weight-seven-date" text-anchor="middle">'+Number(p.date.slice(5,7))+'/'+Number(p.date.slice(8))+'</text>').join('');
- const grid=points.map(p=>'<line x1="'+p.x+'" x2="'+p.x+'" y1="10" y2="76" stroke="#bb9260" opacity=".35" stroke-dasharray="2 4"/>').join('');
- const chart='<div class="weight-seven-chart"><svg viewBox="0 0 320 100" role="img" aria-label="最近7天体重，已记录'+measured.length+'天">'+grid+'<path d="M10 32H310 M10 56H310 M10 76H310" stroke="#bb9260" stroke-width=".7" stroke-dasharray="3 4" opacity=".55"/>'+lines+dots+dates+(!measured.length?'<text x="160" y="47" text-anchor="middle" class="weight-seven-date">暂无记录，请录入今日体重</text>':'')+'</svg></div>';
- return '<section class="weight-board weight-edit-scope weight-tracker" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2><span>'+formatDate(today)+'</span></div>'+
- '<div class="weight-summary"><div class="weight-summary-item"><span>今日体重</span><strong>'+(todayWeight===null?'—':formatWeightValue(todayWeight))+' <small>kg</small></strong>'+
- (todayWeight===null?'<span>尚未录入</span>':'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">修改</button>')+'</div>'+
- '<div class="weight-summary-item"><span>最近30日平均</span><strong>'+(stats.average===null?'—':stats.average.toFixed(2))+' <small>kg</small></strong><span>有效记录 '+stats.count+'/30 天</span></div></div>'+
- renderWeightEntryForm(today,todayWeight!==null)+'<div class="weight-trend-top"><strong>最近7天体重</strong><span>已记录 '+measured.length+'/7 天</span></div>'+chart+'</section>';
+ const hasTodayWeight=todayWeight!==null;
+ const all=Object.keys(state.weightHistory||{}).filter(d=>d<=today&&recordedWeight(d)!==null).sort();
+ const latest=all[all.length-1],week=stats.week,recent=week.filter(p=>p.weight!==null);
+ let chart='<p class="weight-empty">记录体重后，这里会显示最近7天的真实波动。</p>';
+ if(recent.length){
+  const values=recent.map(p=>p.weight),low=Math.min(...values),high=Math.max(...values);
+  const pad=Math.max(.20,(high-low)*.2),min=low-pad,max=high+pad;
+  const pts=week.map((p,i)=>({...p,x:26+i*248/6,y:p.weight===null?null:17+(max-p.weight)/(max-min)*40}));
+  const lines=pts.slice(1).map((p,i)=>p.y!==null&&pts[i].y!==null?'<line x1="'+pts[i].x.toFixed(1)+'" y1="'+pts[i].y.toFixed(1)+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="#a42e21" stroke-width="2.8" stroke-linecap="round"/>':'').join('');
+  const measured=pts.filter(p=>p.y!==null);
+  const dots=measured.map(p=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.8" fill="'+(p.date===today?'#557a4b':'#a42e21')+'" stroke="#fff0c5" stroke-width="1.6"><title>'+p.date+' '+formatWeightValue(p.weight)+' kg</title></circle>').join('');
+  const valuesText=measured.map(p=>'<span aria-hidden="true" style="position:absolute;left:'+(p.x/300*100).toFixed(3)+'%;top:'+(Math.max(11,p.y-8)/68*100).toFixed(3)+'%;transform:translate(-50%,-85%);font-size:12px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;color:#78251d;white-space:nowrap;pointer-events:none">'+formatWeightValue(p.weight)+'</span>').join('');
+  chart='<div class="weight-chart"><div style="position:relative"><svg viewBox="0 0 300 68" preserveAspectRatio="none" role="img" aria-label="最近7天真实体重记录，共'+recent.length+'天">'+
+    '<path d="M16 28H284 M16 55H284" stroke="#bb9260" stroke-width=".7" stroke-dasharray="3 4" opacity=".6"/>'+lines+dots+'</svg>'+valuesText+'</div>'+
+    '<div class="weight-chart-labels"><span>'+formatDate(week[0].date)+'</span><span>'+formatDate(today)+'</span></div></div>';
+ }
+ const status='最近30日平均 '+(stats.average===null?'—':stats.average.toFixed(2))+' kg';
+ const trend='<div class="weight-trend-top"><strong>最近7天体重</strong><span>'+status+'</span></div>';
+ return '<section class="weight-board weight-edit-scope'+(startupWeightPending&&!hasTodayWeight?' weight-startup':'')+'" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2>'+
+  (hasTodayWeight?'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">今日 '+formatWeightValue(todayWeight)+' kg · 修改</button>':'<span>'+(startupWeightPending?'今日未记录':latest?'最近 '+formatWeightValue(recordedWeight(latest))+' kg · '+formatDate(latest):'尚无记录')+'</span>')+'</div>'+
+  renderWeightEntryForm(today,hasTodayWeight)+trend+chart+'</section>';
 }
 function saveWeightEntry(form){
  const date=form.dataset.weightDate,value=parseWeightInput(form.elements.weight.value);
@@ -1320,10 +1327,11 @@ function saveWeightEntry(form){
  if(!persist()){state=prior;return false}
  try{
   const saved=parsedFitnessState(localStorage.getItem(STORAGE_KEY));
-  if(!saved||Number(saved.weightHistory?.[date])!==value){toast('体重保存核验未通过，请勿清除本地数据');return false}
- }catch(e){toast('无法核验本地记录，请重新打开确认');return false}
- if(date===localDate())startupWeightPending=false;
- render();toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录')+' '+formatWeightValue(value)+' kg');return true;
+  if(!saved||Number(saved.weightHistory?.[date])!==value||(date===localDate()&&Number(saved.settings?.weight)!==value)){state=prior;toast('体重保存核验未通过，请重新打开确认');return false}
+ }catch(e){state=prior;toast('无法核验本地记录，请重新打开确认');return false}
+ if(startupWeightPending&&view==='calendar'&&date===localDate()){startupWeightPending=false;switchView('overview');}
+ else {if(date===localDate())startupWeightPending=false;render();}
+ toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录')+' '+formatWeightValue(value)+' kg');return true;
 }
 /* V5.11.0: Thirty consecutive dates, no padding blanks, clear month boundaries. */
 function isGymTrainingRecord(r){
@@ -1416,7 +1424,7 @@ function renderCalendar(){
    '<span class="cal30-kcal">'+metric+'</span>'+
    '<span class="cal30-food'+(meals.length?' has-food':'')+'"'+(meals.length?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
  }).join('');
- return '<div class="cal30-shell">'+renderWeightTracker()+
+ return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
  '<div class="cal30-month-nav" aria-label="日历日期范围 '+safe(formatDate(start)+' — '+formatDate(end))+'">'+
  '<button type="button" data-cal-shift="-7" aria-label="向前七天">‹</button>'+
@@ -1432,7 +1440,7 @@ function renderCalendar(){
  '</footer>'+
  (!latest?'<button type="button" class="cal30-back" data-cal-today>回到最近21天</button>':'')+
  (latest&&dayKind(today)!=='workout'?'<div class="cal30-rest">'+renderRestButton()+'</div>':'')+
- '</section>'+renderWeeklyTrainingStats(end)+'</div>';
+ '</section>'+(startupWeightPending?'':renderWeightTracker())+renderWeeklyTrainingStats(end)+'</div>';
 }
 
 
@@ -2019,7 +2027,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.16-weight-stable';
+ const currentRelease='fitness-tracker-v5.56.17-weight-first-compact';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
