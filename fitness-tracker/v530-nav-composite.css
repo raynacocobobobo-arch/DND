@@ -485,12 +485,12 @@ body[data-screen="calendar"] .weight-edit-scope .weight-entry-form .weight-input
  background:#ffecbf!important;color:#21140c!important;color-scheme:light!important;overflow:hidden;
 }
 body[data-screen="history"] .history-weight-entry .weight-entry-form input[type="number"],
-body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[type="number"]{
+body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[name="weight"]{
  background:#ffecbf!important;color:#21140c!important;-webkit-text-fill-color:#21140c!important;
  border:0!important;box-shadow:none!important;outline-offset:-2px;caret-color:#21140c!important;color-scheme:light!important;
 }
 body[data-screen="history"] .history-weight-entry .weight-entry-form input[type="number"]::placeholder,
-body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[type="number"]::placeholder{
+body[data-screen="calendar"] .weight-edit-scope .weight-entry-form input[name="weight"]::placeholder{
  color:#80613d!important;-webkit-text-fill-color:#80613d!important;opacity:1;
 }
 
@@ -706,3 +706,25 @@ body[data-screen="food"] .food-hero h1{
 .food-preset-detail{display:grid;gap:5px;}
 .food-preset-detail label{max-width:160px;}
 @media(max-width:350px){.food-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* V5.56.16: stable weight card; dedicated chart geometry, independent of legacy compressed chart. */
+body[data-screen="calendar"] .weight-tracker{padding:9px 10px!important;flex:0 0 auto!important;min-width:0}
+body[data-screen="calendar"] .weight-tracker .weight-header{padding-bottom:5px!important}
+body[data-screen="calendar"] .weight-tracker .weight-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #b48b61}
+body[data-screen="calendar"] .weight-summary-item{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+body[data-screen="calendar"] .weight-summary-item+ .weight-summary-item{border-left:1px solid #b48b61;padding-left:10px}
+body[data-screen="calendar"] .weight-summary-item>span{font-size:11px;line-height:1.25;color:#704d32!important}
+body[data-screen="calendar"] .weight-summary-item>strong{font:900 clamp(20px,6vw,26px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:#21140c!important;white-space:nowrap}
+body[data-screen="calendar"] .weight-summary-item small{font-size:11px;color:#704d32!important}
+body[data-screen="calendar"] .weight-tracker .weight-today-edit{min-height:24px;padding:2px 8px!important;border:1px solid #b48b61!important;border-radius:4px}
+body[data-screen="calendar"] .weight-tracker .weight-entry-form:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 3px!important}
+body[data-screen="calendar"] .weight-tracker .weight-entry-form input[name="weight"],body[data-screen="calendar"] .weight-tracker .weight-entry-form button{min-height:44px!important;height:44px!important}
+body[data-screen="calendar"] .weight-seven-chart{width:100%;min-width:0;margin:3px auto 0;max-width:500px}
+body[data-screen="calendar"] .weight-seven-chart svg{display:block;width:100%;height:auto;overflow:visible}
+body[data-screen="calendar"] .weight-seven-value{font-size:10px;font-weight:800;fill:#78251d}
+body[data-screen="calendar"] .weight-seven-date{font-size:10px;font-weight:700;fill:#704d32}
+@media(max-width:850px){
+ body[data-screen="calendar"] #content{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain}
+ body[data-screen="calendar"] .cal30-shell{flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important}
+ body[data-screen="calendar"] .cal30-board,body[data-screen="calendar"] .week-training{flex:0 0 auto!important}
+}

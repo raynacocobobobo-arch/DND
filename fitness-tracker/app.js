@@ -489,6 +489,18 @@ function historyRecordCard(r){
  '<button type="button" class="record-action danger" data-delete="'+safe(r.id)+'" aria-label="删除 '+safe(recordName(r))+'">删除</button></div>';
 }
 
+function parseWeightInput(raw){
+ const value=String(raw??'').trim().replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/[．。，,]/g,'.');
+ if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(value))return null;
+ const n=Number(value);return Number.isFinite(n)&&n>=1&&n<=500?n:null;
+}
+function weightStats(history,today){
+ const days=Array.from({length:30},(_,i)=>localDate(addDays(dateFromISO(today),i-29)));
+ const entries=days.map(date=>{const raw=history?.[date],n=typeof raw==='number'||typeof raw==='string'&&raw.trim()!==''?Number(raw):NaN;return {date,weight:Number.isFinite(n)&&n>=1&&n<=500?n:null}});
+ const valid=entries.filter(p=>p.weight!==null);
+ return {week:entries.slice(-7),count:valid.length,average:valid.length?valid.reduce((sum,p)=>sum+p.weight,0)/valid.length:null};
+}
+function formatWeightValue(n){return Number(n).toFixed(2).replace(/0$/,'');}
 function recordedWeight(date){
  const value=Number(state.weightHistory?.[date]);
  return Number.isFinite(value)&&value>0&&value<=500?value:null;
@@ -496,13 +508,13 @@ function recordedWeight(date){
 function renderWeightEntryForm(date,hidden=false){
  const value=recordedWeight(date);
  return '<form class="weight-form weight-entry-form" data-weight-date="'+safe(date)+'" novalidate'+(hidden?' hidden':'')+'>'+
- '<label>体重</label><div class="weight-input"><input name="weight" type="number" min="1" max="500" step="0.1" inputmode="decimal" aria-label="体重（公斤）" placeholder="输入体重" value="'+(value===null?'':safe(value))+'" required><span>kg</span></div>'+
+ '<label>体重</label><div class="weight-input"><input name="weight" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="体重（公斤）" placeholder="例如 75.3" value="'+(value===null?'':safe(value))+'" required><span>kg</span></div>'+
  '<button type="submit">'+(value===null?'记录':'保存')+'</button>'+(hidden?'<button type="button" class="weight-cancel" data-weight-cancel>取消</button>':'')+'</form>';
 }
 function renderHistoryWeight(date,allowMissing=false){
  const value=recordedWeight(date);
  if(value===null&&!allowMissing)return '';
- return '<div class="history-weight-entry"><div class="history-weight-line"><strong>体重</strong><span class="history-weight-value">'+(value===null?'未记录':value.toFixed(1)+' kg')+'</span>'+
+ return '<div class="history-weight-entry"><div class="history-weight-line"><strong>体重</strong><span class="history-weight-value">'+(value===null?'未记录':formatWeightValue(value)+' kg')+'</span>'+
  '<button type="button" class="weight-edit-button" data-weight-edit aria-expanded="false">'+(value===null?'补录':'编辑')+'</button></div>'+renderWeightEntryForm(date,true)+'</div>';
 }
 function renderHistorySection(title,items,weightDates=[],dietDates=[],foodDates=[]){
@@ -1284,45 +1296,34 @@ function windowStreak(days){
  let count=0;while(i>=0&&dayKind(days[i])!=='none'){count++;i--}return count;
 }
 function renderWeightTracker(){
-  const today=localDate(),history=state.weightHistory||{},todayWeight=history[today];
-  const hasTodayWeight=Number.isFinite(Number(todayWeight))&&Number(todayWeight)>0;
-  const all=Object.entries(history).filter(([d,w])=>d<=today&&Number.isFinite(Number(w))&&Number(w)>0).sort((a,b)=>a[0].localeCompare(b[0]));
-  const latest=all[all.length-1],recentStart=localDate(addDays(dateFromISO(today),-6));
-  const recent=all.filter(([d])=>d>=recentStart);
-  const averageStart=localDate(addDays(dateFromISO(today),-29));
-  const averageEntries=all.filter(([d])=>d>=averageStart);
-  const average=averageEntries.length?averageEntries.reduce((n,[,w])=>n+Number(w),0)/averageEntries.length:null;
-  let chart='<p class="weight-empty">记录体重后，这里会显示最近7天的真实波动。</p>';
-  if(recent.length){
-    const values=recent.map(([,w])=>Number(w)),low=Math.min(...values),high=Math.max(...values);
-    const pad=Math.max(.20,(high-low)*.2),min=low-pad,max=high+pad;
-    const first=dateFromISO(recent[0][0]),last=dateFromISO(recent[recent.length-1][0]);
-    const span=Math.max(1,Math.round((last-first)/86400000));
-    const pts=recent.map(([d,w])=>{
-      const dx=Math.round((dateFromISO(d)-first)/86400000);
-      return {date:d,weight:Number(w),x:recent.length===1?150:26+dx/span*248,y:17+(max-Number(w))/(max-min)*40};
-    });
-    const coordinates=pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
-    const shape=pts.length>1?'<polyline points="'+coordinates+'" fill="none" stroke="#a42e21" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>':'';
-    const dots=pts.map(p=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.8" fill="'+(p.date===today?'#557a4b':'#a42e21')+'" stroke="#fff0c5" stroke-width="1.6"><title>'+p.date+' '+p.weight.toFixed(1)+' kg</title></circle>').join('');
-    const valuesText=pts.map(p=>'<span aria-hidden="true" style="position:absolute;left:'+(p.x/300*100).toFixed(3)+'%;top:'+(Math.max(11,p.y-8)/68*100).toFixed(3)+'%;transform:translate(-50%,-85%);font-size:12px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;color:#78251d;white-space:nowrap;pointer-events:none">'+p.weight.toFixed(1)+'</span>').join('');
-    chart='<div class="weight-chart"><div style="position:relative"><svg viewBox="0 0 300 68" preserveAspectRatio="none" role="img" aria-label="最近7天真实体重记录，共'+recent.length+'天">'+
-      '<path d="M16 28H284 M16 55H284" stroke="#bb9260" stroke-width=".7" stroke-dasharray="3 4" opacity=".6"/>'+shape+dots+'</svg>'+valuesText+'</div>'+
-      '<div class="weight-chart-labels"><span>'+formatDate(recent[0][0])+'</span><span>'+formatDate(recent[recent.length-1][0])+'</span></div></div>';
-  }
-  const status='最近30日平均 '+(average===null?'—':average.toFixed(2))+' kg';
-  const trend='<div class="weight-trend-top"><strong>最近7天体重</strong><span>'+status+'</span></div>';
-  return '<section class="weight-board weight-edit-scope" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2>'+
-    (hasTodayWeight?'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">今日 '+Number(todayWeight).toFixed(1)+' kg · 修改</button>':'<span>'+(latest?'最近 '+Number(latest[1]).toFixed(1)+' kg · '+formatDate(latest[0]):'尚无记录')+'</span>')+'</div>'+
-    renderWeightEntryForm(today,hasTodayWeight)+trend+chart+'</section>';
+ const today=localDate(),todayWeight=recordedWeight(today),stats=weightStats(state.weightHistory,today);
+ const week=stats.week,measured=week.filter(p=>p.weight!==null);
+ const values=measured.map(p=>p.weight),low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0;
+ const pad=Math.max(.20,(high-low)*.2),min=low-pad,max=high+pad;
+ const points=week.map((p,i)=>({...p,x:25+i*45,y:p.weight===null?null:21+(max-p.weight)/(max-min)*48}));
+ const lines=points.slice(1).map((p,i)=>p.y!==null&&points[i].y!==null?'<line x1="'+points[i].x+'" y1="'+points[i].y+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#a42e21" stroke-width="2.5" stroke-linecap="round"/>':'').join('');
+ const dots=points.map(p=>p.y===null?'':'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5" fill="'+(p.date===today?'#557a4b':'#a42e21')+'" stroke="#fff0c5" stroke-width="1.2"><title>'+safe(p.date)+' '+formatWeightValue(p.weight)+' kg</title></circle><text x="'+p.x+'" y="'+(p.y-7)+'" class="weight-seven-value" text-anchor="middle">'+formatWeightValue(p.weight)+'</text>').join('');
+ const dates=points.map(p=>'<text x="'+p.x+'" y="92" class="weight-seven-date" text-anchor="middle">'+Number(p.date.slice(5,7))+'/'+Number(p.date.slice(8))+'</text>').join('');
+ const grid=points.map(p=>'<line x1="'+p.x+'" x2="'+p.x+'" y1="10" y2="76" stroke="#bb9260" opacity=".35" stroke-dasharray="2 4"/>').join('');
+ const chart='<div class="weight-seven-chart"><svg viewBox="0 0 320 100" role="img" aria-label="最近7天体重，已记录'+measured.length+'天">'+grid+'<path d="M10 32H310 M10 56H310 M10 76H310" stroke="#bb9260" stroke-width=".7" stroke-dasharray="3 4" opacity=".55"/>'+lines+dots+dates+(!measured.length?'<text x="160" y="47" text-anchor="middle" class="weight-seven-date">暂无记录，请录入今日体重</text>':'')+'</svg></div>';
+ return '<section class="weight-board weight-edit-scope weight-tracker" aria-label="体重跟踪"><div class="weight-header"><h2>体重跟踪</h2><span>'+formatDate(today)+'</span></div>'+
+ '<div class="weight-summary"><div class="weight-summary-item"><span>今日体重</span><strong>'+(todayWeight===null?'—':formatWeightValue(todayWeight))+' <small>kg</small></strong>'+
+ (todayWeight===null?'<span>尚未录入</span>':'<button type="button" class="weight-edit-button weight-today-edit" data-weight-edit aria-expanded="false">修改</button>')+'</div>'+
+ '<div class="weight-summary-item"><span>最近30日平均</span><strong>'+(stats.average===null?'—':stats.average.toFixed(2))+' <small>kg</small></strong><span>有效记录 '+stats.count+'/30 天</span></div></div>'+
+ renderWeightEntryForm(today,todayWeight!==null)+'<div class="weight-trend-top"><strong>最近7天体重</strong><span>已记录 '+measured.length+'/7 天</span></div>'+chart+'</section>';
 }
 function saveWeightEntry(form){
- const date=form.dataset.weightDate,value=Number(form.elements.weight.value);
- if(!validRestDate(date)||!Number.isFinite(value)||value<=0||value>500){toast('请填写有效体重和日期');return false}
+ const date=form.dataset.weightDate,value=parseWeightInput(form.elements.weight.value);
+ if(!validRestDate(date)||value===null){toast('请输入有效体重（kg，最多两位小数）');form.elements.weight.focus();return false}
  const prior=state,existed=recordedWeight(date)!==null;
  state={...state,settings:date===localDate()?{...state.settings,weight:value}:state.settings,weightHistory:{...state.weightHistory,[date]:value}};
  if(!persist()){state=prior;return false}
- if(startupWeightPending&&view==='calendar'&&date===localDate()){startupWeightPending=false;switchView('overview');}else{render();}toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录'));return true;
+ try{
+  const saved=parsedFitnessState(localStorage.getItem(STORAGE_KEY));
+  if(!saved||Number(saved.weightHistory?.[date])!==value){toast('体重保存核验未通过，请勿清除本地数据');return false}
+ }catch(e){toast('无法核验本地记录，请重新打开确认');return false}
+ if(date===localDate())startupWeightPending=false;
+ render();toast(formatDate(date)+' 体重'+(existed?'已修改':'已记录')+' '+formatWeightValue(value)+' kg');return true;
 }
 /* V5.11.0: Thirty consecutive dates, no padding blanks, clear month boundaries. */
 function isGymTrainingRecord(r){
@@ -1415,7 +1416,7 @@ function renderCalendar(){
    '<span class="cal30-kcal">'+metric+'</span>'+
    '<span class="cal30-food'+(meals.length?' has-food':'')+'"'+(meals.length?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
  }).join('');
- return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
+ return '<div class="cal30-shell">'+renderWeightTracker()+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
  '<div class="cal30-month-nav" aria-label="日历日期范围 '+safe(formatDate(start)+' — '+formatDate(end))+'">'+
  '<button type="button" data-cal-shift="-7" aria-label="向前七天">‹</button>'+
@@ -1431,7 +1432,7 @@ function renderCalendar(){
  '</footer>'+
  (!latest?'<button type="button" class="cal30-back" data-cal-today>回到最近21天</button>':'')+
  (latest&&dayKind(today)!=='workout'?'<div class="cal30-rest">'+renderRestButton()+'</div>':'')+
- '</section>'+(startupWeightPending?'':renderWeightTracker())+renderWeeklyTrainingStats(end)+'</div>';
+ '</section>'+renderWeeklyTrainingStats(end)+'</div>';
 }
 
 
@@ -2018,13 +2019,13 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.14-weight-average';
+ const currentRelease='fitness-tracker-v5.56.16-weight-stable';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
  navigator.serviceWorker.addEventListener('message',e=>{
   if(e.data?.type!=='FITNESS_RELEASE_READY'||!isNewerFitnessRelease(e.data.version,currentRelease))return;
-  if(document.activeElement?.closest('form')||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
+  if(document.activeElement?.closest('form')||[...document.querySelectorAll('.weight-entry-form:not([hidden])')].some(f=>f.elements.weight.value.trim()!==''&&parseWeightInput(f.elements.weight.value)!==recordedWeight(f.dataset.weightDate))||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
   try{
    const key='fitness_sw_reload_'+e.data.version;
    if(sessionStorage.getItem(key)==='1')return;
