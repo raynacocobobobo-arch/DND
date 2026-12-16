@@ -100,10 +100,10 @@ function syncZenCard(){
  const label=card.querySelector('[data-zen-days]');if(label){const value=remaining+'天';if(label.textContent!==value){label.textContent=value;label.setAttribute('aria-label','剩余 '+remaining+' 天')}}
 }
 function toggleZenToday(){
- const now=Date.now();
- if(zenActive(now))return true;
+ const now=Date.now(),remaining=zenRemainingDays(now);
+ if(remaining>0&&!confirm('剩余'+remaining+'天，追加7天？'))return false;
  const prior=state;
- state={...state,zenUntil:now+7*24*60*60*1000};
+ state={...state,zenUntil:Math.max(Date.now(),cleanZenUntil(state.zenUntil))+7*24*60*60*1000};
  if(!persist()){state=prior;return false}
  syncZenCard();return true;
 }
@@ -2029,7 +2029,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.18-food-zen-countdown';
+ const currentRelease='fitness-tracker-v5.56.19-zen-extend';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
