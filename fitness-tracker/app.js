@@ -85,17 +85,19 @@ function dietToggle(date){if(validRestDate(date)){dietEditDate=date;render()}}
 function cleanZenUntil(value){
  const n=Number(value);return Number.isSafeInteger(n)&&n>0?n:0;
 }
+function zenRemainingDays(now=Date.now()){return Math.max(0,Math.ceil((cleanZenUntil(state.zenUntil)-now)/86400000))}
 function zenActive(now=Date.now()){return cleanZenUntil(state.zenUntil)>now}
 function renderZenCard(date){
- const done=zenActive();
+ const remaining=zenRemainingDays(),done=remaining>0;
  return '<button type="button" class="if6-card if6-zen-card'+(done?' zen-done':'')+'" data-zen-toggle aria-label="龙场悟道" aria-pressed="'+done+'">'+
  '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-zen-v5567.webp" alt="" loading="eager" decoding="async"></span>'+
- '<span class="if6-card-name">龙场悟道</span></button>';
+ '<span class="if6-zen-head"><span class="if6-card-name">龙场悟道</span><span class="if6-zen-days" data-zen-days aria-label="剩余 '+remaining+' 天">'+remaining+'天</span></span></button>';
 }
 function syncZenCard(){
  const card=document.querySelector('[data-zen-toggle]');if(!card)return;
- const done=zenActive();
+ const remaining=zenRemainingDays(),done=remaining>0;
  card.classList.toggle('zen-done',done);card.setAttribute('aria-pressed',String(done));
+ const label=card.querySelector('[data-zen-days]');if(label){const value=remaining+'天';if(label.textContent!==value){label.textContent=value;label.setAttribute('aria-label','剩余 '+remaining+' 天')}}
 }
 function toggleZenToday(){
  const now=Date.now();
@@ -2027,7 +2029,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.17-weight-first-compact';
+ const currentRelease='fitness-tracker-v5.56.18-food-zen-countdown';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2055,7 +2057,8 @@ function cleanFoodRecords(input){
   const kcal=Number(r.kcal),name=typeof r.name==='string'?r.name.trim().slice(0,500):'';
   if(!name||r.kcal===null||r.kcal===''||!Number.isFinite(kcal)||kcal<0||kcal>100000)continue;
   ids.add(r.id);
-  out.push({id:r.id,date:r.date,name,kcal:Math.round(kcal),time:/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)?r.time:'12:00'});
+  const preset=foodPresetKey(r.preset);
+  out.push({id:r.id,date:r.date,name,kcal:Math.round(kcal),time:/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)?r.time:'12:00',...(preset?{preset}:{})});
  }
  return out;
 }
@@ -2081,10 +2084,19 @@ function foodPresetArt(p){
  if(p[0]==='soda')return '<img class="food-preset-art" src="./art/food-soda-v552.svg" alt="" width="512" height="384" decoding="async">';
  return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async">';
 }
+function foodPresetKey(key){return ['usbbq','curry','burger','kbbq','skewer','pizzameal','hotpot','friedchicken','soda'].includes(key)?key:''}
+function isHighCalorieMeal(r){
+ const preset=foodPresetKey(r.preset);
+ if(preset&&preset!=='soda')return true;
+ const name=String(r.name||'');
+ if(/烤肉|自助餐|咖[喱哩]|汉堡|肉串|烤串|烧烤|披萨|比萨|火锅|炸鸡|burger|pizza|bbq/i.test(name))return true;
+ if(preset==='soda'||/^(?:可乐|雪碧|可乐[／/]雪碧)(?:\s*\d+\s*(?:ml|毫升))?$/i.test(name.trim()))return false;
+ // Legacy entries have no preset key; use the lowest existing high-calorie meal preset (900 kcal).
+ return Number(r.kcal)>=900;
+}
 function foodPlanStatus(today){
  const first=localDate(addDays(dateFromISO(today),-6));
- const names=/美式烤肉|自助餐|咖喱|汉堡|韩式烤肉|肉串|披萨|火锅|炸鸡/;
- const meals=(state.foodRecords||[]).filter(r=>r.date>=first&&r.date<=today&&names.test(r.name)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+ const meals=(state.foodRecords||[]).filter(r=>r.date>=first&&r.date<=today&&isHighCalorieMeal(r)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
  const last=meals[0],next=last?localDate(addDays(dateFromISO(last.date),7)):'';
  return '<section class="food-plan '+(last?'food-plan-warn':'food-plan-ready')+'" role="status"><div><strong>'+(last?'高热量餐 · 暂缓安排':'高热量餐 · 可以安排')+'</strong><small>'+(last?'近7天已记录 '+meals.length+' 次 · 最近 '+safe(last.name)+'（'+last.date.slice(5).replace('-','/')+'）':'近7天未记录高热量餐')+'</small></div>'+(last?'<span>'+next.slice(5).replace('-','/')+' 起可安排</span>':'<span class="food-plan-mark" aria-hidden="true">✓</span>')+'</section>';
 }
@@ -2106,11 +2118,12 @@ function renderFood(){
 (list.length?list.map(r=>'<div class="food-row"><time>'+safe(r.time)+'</time><div class="food-row-name">'+safe(r.name)+'</div><strong>'+r.kcal.toLocaleString('zh-CN')+' <em>kcal</em></strong><button type="button" data-food-edit="'+safe(r.id)+'">编辑</button><button type="button" data-food-delete="'+safe(r.id)+'">删除</button></div>').join(''):'<p class="food-empty">当天暂无记录</p>')+'</div><div class="food-actions"><button type="button" class="food-secondary" data-food-history-close>关闭</button></div></section></div>':'')+'</div>';
 }
 function foodSetDay(day){if(!validRestDate(day))return;foodDay=day;foodDraft=null;foodRequest++;foodStatus='';render()}
-function foodOpen(r=null){foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:r?.id||null,date:r?.date||foodDay,name:r?.name||'',kcal:r?.kcal??'',time:r?.time||foodNow(),photo:null,busy:false};render()}
+function foodOpen(r=null){foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:r?.id||null,date:r?.date||foodDay,name:r?.name||'',kcal:r?.kcal??'',time:r?.time||foodNow(),photo:null,busy:false,preset:foodPresetKey(r?.preset)};render()}
 function foodSave(form){
  const raw=form.elements.kcal.value.trim(),name=form.elements.name.value.trim(),kcal=Number(raw),time=form.elements.time.value;
  if(!foodDraft||!name||!raw||!Number.isFinite(kcal)||kcal<0||kcal>100000||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!validRestDate(foodDraft.date)){toast('请检查饮食记录');return}
- const r={id:foodDraft.id||uid(),date:foodDraft.date,name:name.slice(0,500),kcal:Math.round(kcal),time};
+ const preset=foodPresetKey(foodDraft.preset);
+ const r={id:foodDraft.id||uid(),date:foodDraft.date,name:name.slice(0,500),kcal:Math.round(kcal),time,...(preset?{preset}:{})};
  const prior=state,next=[...(state.foodRecords||[])].filter(x=>x.id!==r.id);next.push(r);
  state={...state,foodRecords:next};if(!persist()){state=prior;return}
  foodDraft=null;foodRequest++;foodStatus='';render();toast('饮食已保存')
