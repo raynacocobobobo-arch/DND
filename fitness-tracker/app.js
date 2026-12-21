@@ -1671,13 +1671,13 @@ function gymTimes(day=localDate()){
  const start=Math.min(...starts),last=Math.max(...starts,...(manual?.endAt?[manual.endAt]:[]));
  return {start,last,minutes:Math.floor((last-start)/60000),ended:!!manual?.endAt&&manual.endAt>=last};
 }
-function gymDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'小时'+minutes%60+'分':minutes+'分钟'}
+function gymDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'小时'+(minutes%60?minutes%60+'分':''):minutes+'分钟'}
 function gymCalendarSummary(day){
  const records=recordsOfDate(day);
  if(!cleanGymVisits(state.gymVisits)[day]&&!records.some(r=>gymCheckInTime(r,day)!==null)&&!records.some(isGymTimedExercise))return null;
  const visit=gymTimes(day);
  if(!visit)return null;
- const time=visit.last===visit.start?eatClock(visit.start):eatClock(visit.start)+'—'+eatClock(visit.last);
+ const time=visit.minutes>0?gymDuration(visit.minutes):'不足1分钟';
  return {label:'',duration:time,description:'健身房时间 '+time};
 }
 function gymToggle(){
@@ -2093,7 +2093,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.62.0-monthly-training';
+ const currentRelease='fitness-tracker-v5.62.2-monthly-training';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
