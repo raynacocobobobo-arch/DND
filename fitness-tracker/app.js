@@ -1433,7 +1433,7 @@ function renderCalendar(){
    '" data-cal-date="'+date+'" aria-label="'+safe(label)+'">'+
    '<span class="cal30-date"><strong>'+display+'</strong><small>'+dayName+'</small></span>'+
    '<span class="cal30-kcal">'+metric+'</span>'+
-   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+''+safe(gym?gym.calendarDuration:'')+'</span></button>';
+   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+'>'+safe(gym?gym.calendarDuration:'')+'</span></button>';
  }).join('');
  return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
