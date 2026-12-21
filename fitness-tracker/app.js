@@ -1433,7 +1433,7 @@ function renderCalendar(){
    '" data-cal-date="'+date+'" aria-label="'+safe(label)+'">'+
    '<span class="cal30-date"><strong>'+display+'</strong><small>'+dayName+'</small></span>'+
    '<span class="cal30-kcal">'+metric+'</span>'+
-   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+'>'+safe(gym?gym.duration:'')+'</span></button>';
+   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+''+safe(gym?gym.calendarDuration:'')+'</span></button>';
  }).join('');
  return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
@@ -1672,13 +1672,15 @@ function gymTimes(day=localDate()){
  return {start,last,minutes:Math.floor((last-start)/60000),ended:!!manual?.endAt&&manual.endAt>=last};
 }
 function gymDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'小时'+(minutes%60?minutes%60+'分':''):minutes+'分钟'}
+function gymCalendarDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'时'+(minutes%60?minutes%60+'分':''):minutes+'分'}
 function gymCalendarSummary(day){
  const records=recordsOfDate(day);
  if(!cleanGymVisits(state.gymVisits)[day]&&!records.some(r=>gymCheckInTime(r,day)!==null)&&!records.some(isGymTimedExercise))return null;
  const visit=gymTimes(day);
- if(!visit)return null;
- const time=visit.minutes>0?gymDuration(visit.minutes):'不足1分钟';
- return {label:'',duration:time,description:'健身房时间 '+time};
+ // A single timestamp cannot establish a meaningful stay duration; keep it out of the calendar.
+ if(!visit||visit.minutes<=0)return null;
+ const time=gymDuration(visit.minutes);
+ return {label:'',duration:time,calendarDuration:gymCalendarDuration(visit.minutes),description:'健身房停留 '+time};
 }
 function gymToggle(){
  const day=localDate(),now=Date.now(),visit=gymTimes(day),prior=state,old=state.gymVisits?.[day];
@@ -2093,7 +2095,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.62.2-monthly-training';
+ const currentRelease='fitness-tracker-v5.63.0-training-art-direction';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
