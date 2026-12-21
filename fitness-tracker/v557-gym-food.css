@@ -18,3 +18,13 @@ body[data-screen="food"] .food-page .food-week-grid{grid-template-columns:repeat
 body[data-screen="food"] .food-page .food-week-grid button{min-height:76px!important;grid-template-rows:14px minmax(32px,auto) 14px!important;gap:2px!important;overflow:visible!important;height:auto!important}
 body[data-screen="food"] .food-page .food-week-grid button .food-week-name{display:block!important;white-space:pre-line!important;height:auto!important;min-height:32px!important;max-height:none!important;overflow:visible!important;line-height:11px!important;font-size:10px!important;word-break:break-all!important}
 @media(max-height:700px){body[data-screen="food"] .food-page{--food-hero-height:88px;--food-presets-height:340px}}
+
+/* Larger illustrations with compact labels; light-meal action in the fourth-row centre. */
+body[data-screen="food"] .food-page{--food-presets-height:clamp(380px,52dvh,470px)}
+body[data-screen="food"] .food-page .food-preset-grid button{grid-template-rows:minmax(0,1fr) 33px!important;padding:2px 3px 3px!important;gap:0!important}
+body[data-screen="food"] .food-page .food-preset-grid .food-preset-copy{height:33px!important;grid-template-rows:18px 15px!important;gap:0!important}
+body[data-screen="food"] .food-page .food-preset-grid .food-preset-copy span{height:18px!important}
+body[data-screen="food"] .food-page .food-preset-grid .food-art-slot .food-preset-art{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:scale(1.16);transform-origin:center}
+body[data-screen="food"] .food-page .food-preset-grid button[data-food-preset="lightmeal"]{background:#9e3025!important;border-color:#6b211b!important;box-shadow:inset 0 0 0 1px #d77651!important}
+body[data-screen="food"] .food-page .food-preset-grid button[data-food-preset="lightmeal"] .food-preset-copy,body[data-screen="food"] .food-page .food-preset-grid button[data-food-preset="lightmeal"] .food-preset-copy *{color:#ffedbd!important;-webkit-text-fill-color:#ffedbd!important}
+@media(max-height:700px){body[data-screen="food"] .food-page{--food-presets-height:380px}}

@@ -2060,7 +2060,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.57.0-gym-food';
+ const currentRelease='fitness-tracker-v5.57.1-food-art';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2110,7 +2110,7 @@ function renderFoodWeek(today){
   return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected ':'')+(list.length?'with-food':'')+'" aria-pressed="'+selected+'" aria-label="'+safe(day+' '+detail)+'" title="'+safe(detail)+'"><span class="food-week-date">'+day.slice(5).replace('-','.')+'</span><span class="food-week-name">'+(list.length?safe(shown):'—')+'</span><strong class="food-week-kcal'+(String(total).length>4?' is-long':'')+'">'+(list.length?'<span class="food-week-energy-number">'+String(total)+'</span><em class="food-week-energy-unit">Kcal</em>':'')+'</strong></button>';
  }).join('')+'</div></section>';
 }
-const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭和鱼籽肥牛饭",1000,"餐","咖喱饭或鱼籽肥牛饭，一餐任选一种","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"],["lightmeal","非断轻食",200,"次","每次记录从本周进度扣减200 kcal","200"],["noodles","炒米粉",1000,"餐","成人一餐炒米粉，按自定义标准记录","1000"],["highmeal","其它高能饮食",1000,"餐","其它高能饮食，按自定义标准记录","1000"]];
+const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭和鱼籽肥牛饭",1000,"餐","咖喱饭或鱼籽肥牛饭，一餐任选一种","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"],["noodles","炒米粉",1000,"餐","成人一餐炒米粉，按自定义标准记录","1000"],["lightmeal","非断轻食",200,"次","每次记录从本周进度扣减200 kcal","200"],["highmeal","其它高能饮食",1000,"餐","其它高能饮食，按自定义标准记录","1000"]];
 function foodPresetArt(p){
  if(p[0]==='lightmeal')return '<img class="food-preset-art" src="./art/exercise-diet-v5547.webp" alt="" width="512" height="384" decoding="async">';
  if(['noodles','highmeal'].includes(p[0]))return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v557.webp" alt="" width="512" height="384" decoding="async">';
