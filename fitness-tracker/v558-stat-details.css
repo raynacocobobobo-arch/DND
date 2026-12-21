@@ -334,3 +334,17 @@ body[data-screen="calendar"] .cal30-food.has-food{display:block;overflow:hidden;
 .weight-value-label{font:900 17px Georgia,serif;fill:#962f23;paint-order:stroke;stroke:#f7d594;stroke-width:3px}
 .weight-value-label.active{fill:#456943}
 .weight-chart-key{font-size:9px;line-height:1;color:#456943;text-align:right;flex:none}
+
+/* V5.64.3: keep the six-item primary navigation visible on the training detail overlay.
+   The detail remains in the same app view; its bottom edge stops above the fixed nav. */
+@media(max-width:850px){
+  body[data-screen] #mobileNav{
+    z-index:15001!important;
+    display:grid!important;
+  }
+  .stats-detail-training{
+    inset:0 0 calc(74px + env(safe-area-inset-bottom,0px)) 0!important;
+    padding-bottom:5px!important;
+    z-index:15000!important;
+  }
+}
