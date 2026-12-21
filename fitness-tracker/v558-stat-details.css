@@ -206,3 +206,25 @@ body[data-screen="calendar"] .weight-board .weight-header .calendar-bmi{
  .clear-weight-overview strong{font-size:21px}
  .clear-weight-plot{min-height:60px}
 }
+
+/* V5.62.2: action-calendar visual language, training detail only. */
+.stats-detail-training{grid-template-rows:clamp(100px,15dvh,142px) 34px minmax(0,1fr);gap:7px}
+.stats-detail-training>header{border:2px solid #24150d;border-radius:10px;box-shadow:inset 0 0 0 1px #b9874f,0 2px 0 #080503;background-position:center 43%}
+.stats-detail-training>header h2{font-size:clamp(24px,7vw,32px);letter-spacing:1px;text-shadow:2px 2px 0 #38180c,-1px -1px 0 #38180c,0 3px 4px #100804}
+.stats-detail-training .stats-range strong,.stats-detail-training .stats-range button{border:2px solid #39200e;box-shadow:inset 0 0 0 1px #f2c47f;border-radius:5px}
+.stats-detail-training .training-weight-panel,.stats-detail-training .training-cardio-panel{border:2px solid #171009;border-radius:10px;background-size:104px 44px;box-shadow:inset 0 0 0 1px #e4b879,0 2px 0 #080503;padding:8px 9px;gap:5px}
+.stats-detail-training h3{font-size:19px!important;border-bottom:2px solid #6d472b;padding-bottom:5px}
+.stats-detail-training .clear-weight-panel{flex-basis:clamp(170px,24dvh,210px)}
+.clear-weight-overview strong{font-size:clamp(27px,8vw,35px)}
+.clear-weight-other span{font-weight:750}
+.clear-month-totals{padding:6px 0;font-weight:800;border-bottom:1px solid #b7895480}
+.month-training-grid{gap:4px;grid-auto-rows:minmax(49px,auto)}
+.stats-detail-training .month-training-day{border:2px solid #321c12;border-radius:6px;box-shadow:inset 0 0 0 1px #e9c48b,0 1px 0 #a77b48;justify-content:center;padding:4px 1px;gap:3px}
+.stats-detail-training .month-training-day.empty{border-color:#a67a46;box-shadow:inset 0 0 0 1px #f9e2ae}
+.stats-detail-training .month-training-day.selected{border-color:#8c3020;box-shadow:inset 0 0 0 2px #ffd58c,inset 0 0 0 3px #924021,0 0 0 1px #8c3020}
+.month-training-day>strong{font-size:clamp(15px,4.4vw,19px)}
+.month-training-rounds{font-weight:800}
+.clear-day-detail{border-top:2px solid #6d472b;padding-top:6px}
+.clear-day-detail small{font-size:11px;font-weight:800}
+body[data-screen="calendar"] .cal30-food.has-food{font-size:clamp(9px,2.65vw,12px)!important;white-space:nowrap!important;letter-spacing:-.35px}
+@media(max-height:700px){.stats-detail-training{grid-template-rows:86px 31px minmax(0,1fr)}.stats-detail-training .clear-weight-panel{flex-basis:155px}}
