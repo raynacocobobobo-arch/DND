@@ -275,3 +275,33 @@ body[data-screen="calendar"] .cal30-food.has-food{font-size:clamp(9px,2.65vw,12p
 body[data-screen="calendar"] .cal30-food.has-food{display:block;overflow:hidden;text-overflow:clip;white-space:nowrap!important;font-size:clamp(9px,2.45vw,11px)!important;line-height:1.05!important;letter-spacing:-.55px;padding:0 1px;max-width:100%;font-weight:900}
 @media(max-width:390px){body[data-screen="calendar"] .cal30-food.has-food{font-size:9px!important;letter-spacing:-.65px}}
 @media(max-height:700px){.stats-detail-training{grid-template-rows:96px 32px minmax(0,1fr)}.stats-detail-training .clear-weight-panel{flex-basis:158px}.stats-detail-training .month-training-grid{grid-auto-rows:minmax(46px,auto)}}
+
+/* V5.64.0: fixed viewport, calendar proportions, no scrolling. */
+.stats-detail.stats-detail-training{grid-template-rows:clamp(65px,12dvh,100px) 29px minmax(0,1fr);gap:5px;padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}
+.stats-detail-training>header h2{font-size:clamp(22px,6.5vw,30px);bottom:7px}
+.stats-detail-training .stats-range strong,.stats-detail-training .stats-range button{min-height:0;height:29px}
+.stats-detail-training .stats-detail-body{display:grid;grid-template-rows:minmax(0, .34fr) minmax(0,.66fr);gap:5px;overflow:hidden;align-items:stretch}
+.stats-detail-training .training-weight-panel,.stats-detail-training .training-cardio-panel{min-height:0;padding:5px 7px;gap:3px;overflow:hidden;border-radius:8px}
+.stats-detail-training h3{font-size:16px!important;padding-bottom:3px;line-height:1.05}
+.stats-detail-training .clear-weight-overview{padding:1px 0;gap:4px}
+.stats-detail-training .clear-weight-overview strong{font-size:clamp(23px,7vw,31px)}
+.stats-detail-training .clear-weight-other span{font-size:10px}
+.stats-detail-training .clear-weight-plot{min-height:0;padding:0}
+.stats-detail-training .clear-weight-plot svg{height:100%;width:100%;min-height:0}
+.stats-detail-training .clear-month-totals{padding:2px 0;gap:4px;border:0;flex:none}
+.stats-detail-training .clear-month-totals>span{min-height:0;padding:3px 1px;gap:1px;font-size:10px;border-radius:5px}
+.stats-detail-training .clear-month-totals>span b{font-size:clamp(13px,4vw,19px);line-height:1.05}
+.training-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:9px;font-weight:800;color:#704e30;flex:none}
+.stats-detail-training .month-training-grid{flex:1;min-height:0;grid-template-rows:repeat(var(--month-rows),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
+.stats-detail-training .month-training-day{min-height:0;min-width:0;padding:1px 0;gap:1px;border-radius:5px;justify-content:center;overflow:hidden}
+.stats-detail-training .month-training-day>strong{font:900 clamp(12px,3.8vw,17px)/1 Georgia,serif}
+.stats-detail-training .month-training-rounds{font-size:clamp(8px,2.5vw,10px);line-height:1.05;gap:0}
+.stats-detail-training .month-training-rounds>span{display:flex;flex-direction:column;align-items:center;gap:0}
+.stats-detail-training .month-training-rounds b{font:900 inherit;font-weight:900}
+.stats-detail-training .month-training-day.multi .month-training-rounds{font-size:8px;line-height:1}
+.stats-detail-training .month-training-day.multi .month-training-rounds>span{display:block}
+.stats-detail-training .clear-day-detail{margin:0;padding-top:3px;gap:1px}
+.stats-detail-training .clear-day-detail>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;font-size:9px}
+.stats-detail-training .clear-day-detail strong{font-size:10px}
+.stats-detail-training .clear-day-detail span{white-space:normal}
+.stats-detail-training .clear-day-detail small{font-size:9px}
