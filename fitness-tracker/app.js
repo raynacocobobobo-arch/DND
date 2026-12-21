@@ -520,12 +520,12 @@ function renderHistoryWeight(date,allowMissing=false){
  '<button type="button" class="weight-edit-button" data-weight-edit aria-expanded="false">'+(value===null?'补录':'编辑')+'</button></div>'+renderWeightEntryForm(date,true)+'</div>';
 }
 function renderHistorySection(title,items,weightDates=[],dietDates=[],foodDates=[]){
- if(!items.length&&!weightDates.length&&!dietDates.length&&!foodDates.length)return '';
+ if(title!=='今日'&&!items.length&&!weightDates.length&&!dietDates.length&&!foodDates.length)return '';
  const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- const dates=[...new Set([...sorted.map(r=>r.date),...weightDates,...dietDates,...foodDates])].sort((a,b)=>b.localeCompare(a));
+ const dates=[...new Set([...sorted.map(r=>r.date),...weightDates,...dietDates,...foodDates,...(title==='今日'?[localDate()]:[])])].sort((a,b)=>b.localeCompare(a));
  return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项运动'+(weightDates.length?' · '+weightDates.length+' 条体重':'')+(dietDates.length?' · '+dietDates.length+' 条饮食':'')+'</span></div>'+
  dates.map(date=>'<div class="history-date-group">'+(title==='今日'?'':'<div class="history-date-label">'+safe(formatDate(date))+'</div>')+
- renderHistoryWeight(date)+renderHistoryFood(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+renderHistoryDiet(date)+'</div>').join('')+'</section>';
+ renderHistoryWeight(date)+(title==='今日'?renderGymEdit(date):'')+renderHistoryFood(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+renderHistoryDiet(date)+'</div>').join('')+'</section>';
 }
 function renderHistoryQuickAmount(q){
  const unit=q.unit;
@@ -589,8 +589,8 @@ function renderHistory(){
  const weekItems=recs.filter(r=>r.date!==today&&week.includes(r.date));
  const older=recs.filter(r=>!week.includes(r.date));
  const todayWeights=weightDates.filter(d=>d===today),weekWeights=weightDates.filter(d=>d!==today&&week.includes(d)),olderWeights=weightDates.filter(d=>!week.includes(d));
- return '<div class="history-compact">'+ '<section class="card history-unified">'+renderGymEdit(today)+'</section>'+
-  (todayItems.length||weekItems.length||todayWeights.length||weekWeights.length||todayDiet.length||weekDiet.length||todayFood.length||weekFood.length?'<section class="card history-unified">'+
+ return '<div class="history-compact">'+
+  (true?'<section class="card history-unified">'+
     renderHistorySection('今日',todayItems,todayWeights,todayDiet,todayFood)+
     renderHistorySection('本周',weekItems,weekWeights,weekDiet,weekFood)+'</section>':
    '<div class="history-inline-empty">本周暂无记录</div>')+
@@ -2096,7 +2096,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.9-today-gym';
+ const currentRelease='fitness-tracker-v5.64.10-unified-gym';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2331,6 +2331,6 @@ document.addEventListener('submit',e=>{
 
 document.addEventListener('submit',e=>{if(e.target.id==='zenDaysForm'){e.preventDefault();saveZenDays(Number(e.target.elements.days.value))}});
 
-function renderGymEdit(day){const v=gymTimes(day);return '<div class="history-weight-entry"><div class="history-weight-line"><strong>健身房</strong><span>'+ (v?eatClock(v.start)+' — '+eatClock(v.last):'未记录')+'</span><button type="button" class="weight-edit-button" data-gym-edit>编辑</button></div><form hidden class="gym-edit-form" data-gym-date="'+safe(day)+'"><label>开始 <input type="time" name="start" required value="'+(v?eatClock(v.start):'')+'"></label><label>结束 <input type="time" name="end" required value="'+(v?eatClock(v.last):'')+'"></label><button type="submit">保存</button></form></div>'}
+function renderGymEdit(day){const v=gymTimes(day);return '<div class="history-weight-entry"><div class="history-weight-line"><strong>健身房</strong><span class="history-weight-value">'+ (v?eatClock(v.start)+' — '+eatClock(v.last):'未记录')+'</span><button type="button" class="weight-edit-button" data-gym-edit>编辑</button></div><form hidden class="gym-edit-form weight-form" data-gym-date="'+safe(day)+'"><label>开始 <input type="time" name="start" required value="'+(v?eatClock(v.start):'')+'"></label><label>结束 <input type="time" name="end" required value="'+(v?eatClock(v.last):'')+'"></label><button type="submit">保存</button><button type="button" class="weight-cancel" data-gym-edit>取消</button></form></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-edit]');if(b){const f=b.closest('.history-weight-entry').querySelector('form');f.hidden=!f.hidden}});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.matches('.gym-edit-form'))return;e.preventDefault();const day=f.dataset.gymDate,a=Date.parse(day+'T'+f.elements.start.value),b=Date.parse(day+'T'+f.elements.end.value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b>Date.now()){toast('请检查开始和结束时间');return}const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{startAt:a,endAt:b,manualOverride:true}}};if(!persist()){state=prior;return}render();toast('健身房时间已保存')});
