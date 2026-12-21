@@ -1371,7 +1371,7 @@ function cardioStats(records,dates){
  const rows=defs.map(d=>{
   const cells=dates.map(date=>{
    const rs=records.filter(r=>r.date===date&&d.match(r));
-   return {value:rs.reduce((n,r)=>n+d.quantity(r),0),partial:rs.some(r=>!d.quantity(r))};
+   return {value:rs.reduce((n,r)=>n+d.quantity(r),0),minutes:rs.reduce((n,r)=>n+(p(r.duration_min)||(r.type==='swimming'?(p(r.laps)||p(r.distance_m)/50)*2.5:0)),0),partial:rs.some(r=>!d.quantity(r))};
   });
   return {label:d.label,unit:d.unit,cells,total:cells.reduce((n,c)=>n+c.value,0),partial:cells.some(c=>c.partial)};
  });
@@ -2095,7 +2095,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.5-underwater-hero';
+ const currentRelease='fitness-tracker-v5.64.6-underwater-hero';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2262,20 +2262,19 @@ function cardioAmount(cell,kind,compact=false){
  return n?String(n)+(kind===2?'米':'分钟')+(cell.partial?'*':''):cell.partial?'?':'—';
 }
 function detailCardioRows(dates){
- const selected=selectedStatsDate(dates),selectedIndex=dates.indexOf(selected);
+ const selected=selectedStatsDate(dates);
  const {rows}=cardioStats(state.records,dates);
  const totals='<div class="clear-month-totals">'+rows.map((r,i)=>'<span class="cardio-color-'+i+'">'+r.label+'<b>'+cardioAmount({value:r.total,partial:r.partial},i)+'</b></span>').join('')+'</div>';
  const offset=(dateFromISO(dates[0]).getDay()+6)%7, count=Math.ceil((offset+dates.length)/7);
  const cards=dates.map((date,i)=>{
- const active=rows.map((r,j)=>({label:r.label,cell:r.cells[i],kind:j})).filter(r=>r.cell.value||r.cell.partial);
- const kind=active.length>1?'mixed':active.length?'cardio-color-'+active[0].kind:'empty';
+ const active=rows.map((r,j)=>({label:r.label,cell:r.cells[i],kind:j})).filter(r=>r.cell.value||r.cell.partial).sort((a,b)=>b.cell.minutes-a.cell.minutes||a.kind-b.kind);
+ const kind=active.length?'cardio-color-'+active[0].kind:'empty';
  const label=formatDate(date)+'，'+(active.length?active.map(r=>r.label+' '+cardioAmount(r.cell,r.kind)).join('，'):'无有氧记录');
  const tags=active.map(r=>'<span>'+r.label+'<b>'+cardioAmount(r.cell,r.kind)+'</b></span>').join('');
  return '<button type="button" data-stat-day="'+date+'" class="month-training-day '+kind+(date===selected?' selected':'')+(active.length>1?' multi':'')+'" aria-label="'+safe(label)+'" aria-pressed="'+(date===selected)+'"><strong>'+Number(date.slice(8))+'</strong><span class="month-training-rounds">'+(tags||'—')+'</span></button>';
  }).join('');
- const gym=gymCalendarSummary(selected);
- const selection='<footer class="clear-day-detail"><div><strong>'+formatDate(selected)+'</strong>'+rows.map((r,i)=>({r,i})).filter(({r})=>r.cells[selectedIndex].value||r.cells[selectedIndex].partial).map(({r,i})=>'<span class="cardio-color-'+i+'">'+r.label+' <b>'+cardioAmount(r.cells[selectedIndex],i)+'</b></span>').join('')+'</div>'+(gym?'<small>健身房 '+gym.duration+'</small>':'')+(rows.some(r=>r.partial)?'<small>* 旧记录数量不完整</small>':'')+'</footer>';
- return '<section class="training-cardio-panel clear-cardio-panel"><h3>有氧分布</h3>'+totals+'<div class="training-weekdays">'+['一','二','三','四','五','六','日'].map(w=>'<span>'+w+'</span>').join('')+'</div><div class="month-training-grid" style="--month-rows:'+count+'">'+('<span aria-hidden="true"></span>').repeat(offset)+cards+'</div>'+selection+'</section>';
+
+ return '<section class="training-cardio-panel clear-cardio-panel"><h3>有氧分布</h3>'+totals+'<div class="training-weekdays">'+['一','二','三','四','五','六','日'].map(w=>'<span>'+w+'</span>').join('')+'</div><div class="month-training-grid" style="--month-rows:'+count+'">'+('<span aria-hidden="true"></span>').repeat(offset)+cards+'</div></section>';
 }
 function renderStatsDetail(){
  if(!statsDetail)return '';
@@ -2290,7 +2289,8 @@ function renderStatsDetail(){
  }
  const periods=kind==='food'?'<div class="stats-period"><button type="button" data-stats-period="week" class="'+(statsPeriod==='week'?'active':'')+'">7天</button><button type="button" data-stats-period="month" class="'+(statsPeriod==='month'?'active':'')+'">月度</button></div>':'';
  const rangeUnit=statsPeriod==='week'?'周':'月';
- return '<section class="stats-detail stats-detail-'+kind+'" role="region" aria-label="'+title+'详情"><header><button type="button" data-stats-close>‹ 返回</button><h2>'+title+'</h2><button type="button" data-stats-today>今天</button></header>'+periods+'<nav class="stats-range"><button type="button" data-stats-shift="-1" aria-label="上一'+rangeUnit+'">‹</button><strong>'+range+'</strong><button type="button" data-stats-shift="1" aria-label="下一'+rangeUnit+'" '+(statsAnchor>=today?'disabled':'')+'>›</button></nav><div class="stats-detail-body">'+body+'</div></section>';
+ const header=kind==='training'?'<header><h2>'+title+'</h2></header>':'<header><button type="button" data-stats-close>‹ 返回</button><h2>'+title+'</h2><button type="button" data-stats-today>今天</button></header>';
+ return '<section class="stats-detail stats-detail-'+kind+'" role="region" aria-label="'+title+'详情">'+header+periods+'<nav class="stats-range"><button type="button" data-stats-shift="-1" aria-label="上一'+rangeUnit+'">‹</button><strong>'+range+'</strong><button type="button" data-stats-shift="1" aria-label="下一'+rangeUnit+'" '+(statsAnchor>=today?'disabled':'')+'>›</button></nav><div class="stats-detail-body">'+body+'</div></section>';
 }
 function toggleWeightPrompt(){
  const prior=state;state={...state,settings:{...state.settings,weightPromptPaused:!state.settings.weightPromptPaused}};
