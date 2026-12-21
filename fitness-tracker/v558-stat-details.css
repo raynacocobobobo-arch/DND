@@ -131,3 +131,47 @@ body[data-screen="food"] .food-page .food-week{min-height:194px!important}
 @media(max-height:700px){.stats-detail-training{grid-template-rows:62px 29px minmax(0,1fr);gap:5px}.stats-detail-training .stats-detail-body{grid-template-rows:minmax(130px,.8fr) minmax(175px,1.2fr) auto;gap:5px}.stats-detail-training .visual-summary strong{font-size:17px}.stats-detail-training h3{font-size:14px}.training-weight-panel,.training-cardio-panel{padding:4px 6px}.stats-detail-training .visual-weight-plot{min-height:55px}.training-day-selection{font-size:10px;padding:4px 6px;gap:3px}}
 .stats-detail-training .training-weight-panel>h3,.stats-detail-training .training-cardio-panel>h3{color:#28180d!important;-webkit-text-fill-color:#28180d!important;text-shadow:none!important}
 .stats-detail-training .training-weight-panel>h3 small,.stats-detail-training .training-cardio-panel>h3 small{color:#704e30!important;-webkit-text-fill-color:#704e30!important}
+
+/* Clear shared statistics: measured scale, direct values, two panels only. */
+.stats-detail-training .stats-detail-body{grid-template-rows:minmax(170px,.8fr) minmax(225px,1.2fr)}
+.stats-detail-training h3{font-size:17px!important}
+.clear-weight-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 3px;flex:none}
+.clear-weight-overview>div:first-child{display:flex;align-items:baseline;gap:9px;min-width:0}
+.clear-weight-overview span{font-size:11px;color:#704e30;white-space:nowrap}
+.clear-weight-overview strong{font:900 clamp(23px,6.8vw,30px)/1 Georgia,serif;color:#9e3025;white-space:nowrap}
+.clear-weight-overview strong small{font-size:10px;margin-left:3px}
+.clear-weight-other{display:flex;flex-direction:column;gap:2px;text-align:right}
+.clear-weight-other span{font-size:10px;line-height:1.3}
+.clear-weight-plot{flex:1;min-height:80px;display:flex;align-items:stretch;overflow:hidden}
+.clear-weight-plot svg{display:block;width:100%;height:100%;min-height:0;overflow:visible}
+.clear-weight-plot .clear-gridline{stroke:#b78954;stroke-width:.8;stroke-dasharray:3 4;opacity:.5}
+.clear-weight-plot .clear-axis{font:750 16px Georgia,serif;fill:#704e30!important;stroke:none!important}
+.clear-weight-plot .clear-point-value{font:900 18px Georgia,serif;fill:#8e291f!important;paint-order:stroke;stroke:#f5d59b;stroke-width:2px}
+.clear-weight-plot .clear-selected-line{stroke:#704e30;stroke-width:1;stroke-dasharray:2 4;opacity:.35}
+.clear-weight-empty{flex:1;display:grid;place-items:center;font-size:13px;color:#704e30;min-height:80px}
+.clear-cardio-week{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr)) 32px;grid-template-rows:18px repeat(3,minmax(0,1fr));gap:4px 3px;min-height:100px;flex:1;align-items:stretch;padding-top:3px}
+.clear-week-head{font:850 11px/1 Georgia,serif;display:flex;justify-content:center;align-items:center;gap:2px;color:#704e30}
+.clear-week-head small{font:750 8px "Songti SC",serif}
+.clear-week-kind{display:flex;align-items:center;font-size:11px;white-space:nowrap;color:var(--cardio);line-height:1}
+.stats-detail .clear-week-cell{display:grid;place-items:center;min-height:0;height:100%;padding:1px;border:1px solid #b7895460;background:#f5d9a3;color:#8c6b45;font:900 clamp(13px,3.8vw,18px)/1 Georgia,serif;border-radius:4px}
+.stats-detail .clear-week-cell.has-value{background:var(--cardio);color:#fff1cf;border-color:var(--cardio)}
+.stats-detail .clear-week-cell.selected{box-shadow:inset 0 0 0 1px #3e2313;border-color:#3e2313}
+.clear-week-total{display:flex;align-items:center;justify-content:center;font:900 clamp(12px,3.8vw,18px)/1 Georgia,serif;color:var(--cardio)}
+.clear-month-totals{display:flex;justify-content:space-between;gap:6px;font-size:10px;flex:none;padding:2px 0 3px}
+.clear-month-totals span{color:var(--cardio);white-space:nowrap}
+.stats-detail-training .clear-cardio-panel .stats-calendar{gap:3px}
+.stats-detail .clear-cardio-day{padding:2px 3px;min-height:0;display:flex;flex-direction:column;gap:1px;justify-content:flex-start;background:#f7dfa9;border:1px solid #a97a49;border-radius:4px;overflow:hidden}
+.clear-cardio-day>strong{font:900 10px/11px Georgia,serif;flex:none;text-align:left}
+.clear-cardio-day>div{display:flex;flex-direction:column;gap:1px;flex:1;justify-content:center;min-height:0}
+.clear-cardio-day>div>small{text-align:center;font-size:10px;color:#b18b5a}
+.clear-day-tag{display:flex;align-items:center;justify-content:space-between;gap:1px;color:var(--cardio);font:900 9px/9px Georgia,serif;white-space:nowrap;min-height:9px}
+.clear-day-tag em{font:850 8px/9px "Songti SC",serif;font-style:normal}
+.clear-day-tag b{font:900 10px/9px Georgia,serif}
+.stats-detail .clear-cardio-day.selected{background:#9e3025;color:#fff1cf;border-color:#6c211a}
+.clear-cardio-day.selected .clear-day-tag,.clear-cardio-day.selected>div>small{color:#fff1cf}
+.clear-day-detail{flex:none;display:flex;flex-direction:column;gap:3px;margin-top:3px;padding:5px 0 0;border-top:1px solid #b7895480}
+.clear-day-detail>div{display:flex;justify-content:space-between;align-items:baseline;gap:3px;font-size:10px;flex-wrap:wrap}
+.clear-day-detail strong{font-size:11px;color:#28180d}
+.clear-day-detail span{color:var(--cardio);white-space:nowrap}
+.clear-day-detail small{font-size:9px;line-height:1.2;color:#704e30}
+@media(max-height:700px){.stats-detail-training .stats-detail-body{grid-template-rows:minmax(140px,.8fr) minmax(185px,1.2fr)}.clear-weight-overview strong{font-size:21px}.clear-cardio-week{grid-template-columns:36px repeat(7,minmax(0,1fr)) 26px;gap:3px 2px}.clear-week-kind{font-size:10px}.clear-weight-plot{min-height:60px}}
