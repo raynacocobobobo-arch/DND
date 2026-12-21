@@ -113,7 +113,7 @@ function saveZenDays(days){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncZenCard()});
 setInterval(syncZenCard,1000);
 function renderDietCard(date){
- const visit=gymTimes(date),label=!visit?'出发打卡':visit.ended?'已结束 · '+gymDuration(visit.minutes):'结束打卡';
+ const visit=gymTimes(date),label=!visit?'出发打卡':visit.ended?'已结束':'结束打卡';
  return '<button type="button" class="if6-card if6-diet-card if6-gym-card'+(visit?' is-done':'')+'" data-gym-toggle aria-label="去健身房，'+label+'">'+
  '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-steps.webp?v=5.18.0" alt="" loading="eager" decoding="async"></span>'+
  '<span class="if6-diet-head"><span class="if6-card-name">去健身房</span></span><span class="gym-card-state">'+label+'</span></button>';
@@ -1433,7 +1433,7 @@ function renderCalendar(){
    '" data-cal-date="'+date+'" aria-label="'+safe(label)+'">'+
    '<span class="cal30-date"><strong>'+display+'</strong><small>'+dayName+'</small></span>'+
    '<span class="cal30-kcal">'+metric+'</span>'+
-   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+'>'+safe(gym?gym.label+'\n'+gym.duration:'')+'</span></button>';
+   '<span class="cal30-food'+(gym?' has-food':'')+'"'+(gym?' title="'+safe(gym.description)+'"':' aria-hidden="true"')+'>'+safe(gym?gym.duration:'')+'</span></button>';
  }).join('');
  return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
@@ -1674,21 +1674,11 @@ function gymTimes(day=localDate()){
 function gymDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'小时'+minutes%60+'分':minutes+'分钟'}
 function gymCalendarSummary(day){
  const records=recordsOfDate(day);
- if(cleanGymVisits(state.gymVisits)[day]||records.some(r=>gymCheckInTime(r,day)!==null)){
-  const visit=gymTimes(day),duration=visit.minutes>0?gymDuration(visit.minutes):'已打卡';
-  const time=visit.last===visit.start?eatClock(visit.start):eatClock(visit.start)+'—'+eatClock(visit.last);
-  return {label:'健身房',duration,description:'健身房 '+time+' · '+duration};
- }
- const exercises=records.filter(isGymTimedExercise);
- if(!exercises.length)return null;
- const minutes=exercises.reduce((sum,r)=>{
-  const recorded=Number(r.duration_min),estimated=Number(r.computedMinutes??r.estimated_duration_min);
-  if(Number.isFinite(recorded)&&recorded>0)return sum+recorded;
-  return sum+(Number.isFinite(estimated)&&estimated>0?estimated:0);
- },0);
- if(minutes<=0)return {label:'健身房',duration:'已打卡',description:'健身房有训练记录'};
- const duration=gymDuration(Math.max(1,Math.round(minutes)));
- return {label:'训练估时',duration,description:'健身房训练估时 '+duration+'（按已有训练记录计算）'};
+ if(!cleanGymVisits(state.gymVisits)[day]&&!records.some(r=>gymCheckInTime(r,day)!==null)&&!records.some(isGymTimedExercise))return null;
+ const visit=gymTimes(day);
+ if(!visit)return null;
+ const time=visit.last===visit.start?eatClock(visit.start):eatClock(visit.start)+'—'+eatClock(visit.last);
+ return {label:'',duration:time,description:'健身房时间 '+time};
 }
 function gymToggle(){
  const day=localDate(),now=Date.now(),visit=gymTimes(day),prior=state,old=state.gymVisits?.[day];
