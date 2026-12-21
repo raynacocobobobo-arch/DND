@@ -1,0 +1,20 @@
+/* Gym travel check-in and two-week meal journal. */
+body[data-screen="overview"] .if6-gym-card .gym-card-state{position:absolute;left:6px;top:26%;z-index:4;max-width:90%;color:#9e3021;font:900 clamp(10px,3vw,14px)/1.15 "Songti SC",serif;text-align:left}
+body[data-screen="overview"] .if6-gym-card.is-done .gym-card-state{color:#7e211a}
+body[data-screen="calendar"] .cal30-food.has-food{white-space:pre-line!important;line-height:1.15!important}
+body[data-screen="food"] .food-page{--food-hero-height:clamp(90px,12dvh,120px);--food-presets-height:clamp(340px,47dvh,440px);grid-template-rows:var(--food-hero-height) var(--food-presets-height) auto!important;gap:6px!important;align-content:start!important}
+body[data-screen="food"] .food-page .food-hero{height:var(--food-hero-height)!important;aspect-ratio:auto!important;overflow:hidden!important}
+body[data-screen="food"] .food-page .food-hero .food-hero-art{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 47%!important}
+body[data-screen="food"] .food-page .food-hero .food-hero-copy{inset:auto auto 9px 12px!important}
+body[data-screen="food"] .food-page .food-hero h1{height:clamp(33px,5.5dvh,47px)!important}
+body[data-screen="food"] .food-page .food-preset-grid{grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+body[data-screen="food"] .food-preset-grid button{grid-template-rows:minmax(0,1fr) 37px!important}
+body[data-screen="food"] .food-preset-grid .food-preset-copy{height:37px!important;grid-template-rows:20px 15px!important;gap:1px!important}
+body[data-screen="food"] .food-preset-grid button .food-preset-copy span{white-space:normal!important;line-height:10px!important;font-size:clamp(10px,2.7vw,13px)!important;display:flex;align-items:center;justify-content:center;height:20px}
+body[data-screen="food"] .food-preset-grid button[data-food-preset="curry"] .food-preset-copy span{font-size:clamp(9px,2.5vw,12px)!important;max-width:100px}
+body[data-screen="food"] .food-preset-grid button .food-preset-copy strong{line-height:15px!important;font-size:clamp(12px,3.4vw,17px)!important}
+body[data-screen="food"] .food-page .food-week{height:auto!important;min-height:164px!important;max-height:none!important;overflow:visible!important;padding:5px!important}
+body[data-screen="food"] .food-page .food-week-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(76px,auto))!important;gap:4px!important;height:auto!important;align-items:stretch!important}
+body[data-screen="food"] .food-page .food-week-grid button{min-height:76px!important;grid-template-rows:14px minmax(32px,auto) 14px!important;gap:2px!important;overflow:visible!important;height:auto!important}
+body[data-screen="food"] .food-page .food-week-grid button .food-week-name{display:block!important;white-space:pre-line!important;height:auto!important;min-height:32px!important;max-height:none!important;overflow:visible!important;line-height:11px!important;font-size:10px!important;word-break:break-all!important}
+@media(max-height:700px){body[data-screen="food"] .food-page{--food-hero-height:88px;--food-presets-height:340px}}

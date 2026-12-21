@@ -27,7 +27,7 @@ function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function monday(d=new Date()){return addDays(d,-((d.getDay()+6)%7))}
 function formatDate(s){const d=dateFromISO(s);return `${d.getMonth()+1}月${d.getDate()}日`}
 function getWeekDates(){let m=monday(new Date());return Array.from({length:7},(_,i)=>localDate(addDays(m,i)))}
-function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{},dietDiary:{},foodRecords:[],ritualBackDays:{},zenDays:{},zenUntil:0}}
+function initialState(){return {version:1,settings:{...DEFAULT_SETTINGS},records:SEED_RECORDS.map((r,i)=>({...r,id:'original-'+i,createdAt:r.date+'T09:00:00',original:true})),stepDiary:{},weightHistory:{},eatingWindows:{},dietDiary:{},foodRecords:[],ritualBackDays:{},zenDays:{},zenUntil:0,gymVisits:{}}}
 
 const RECOVERY_KEY='hermes_fitness_journal_recovery_v1';
 let storageReadIssue='';
@@ -99,24 +99,24 @@ function syncZenCard(){
  card.classList.toggle('zen-done',done);card.setAttribute('aria-pressed',String(done));
  const label=card.querySelector('[data-zen-days]');if(label){const value=remaining+'天';if(label.textContent!==value){label.textContent=value;label.setAttribute('aria-label','剩余 '+remaining+' 天')}}
 }
-function toggleZenToday(){
- const now=Date.now(),remaining=zenRemainingDays(now);
- if(remaining>0&&!confirm('剩余'+remaining+'天，追加7天？'))return false;
- const prior=state;
- state={...state,zenUntil:Math.max(Date.now(),cleanZenUntil(state.zenUntil))+7*24*60*60*1000};
- if(!persist()){state=prior;return false}
- syncZenCard();return true;
+let zenEditOpen=false;
+function toggleZenToday(){zenEditOpen=true;render()}
+function renderZenDialog(){
+ if(!zenEditOpen)return '';
+ return '<div class="diet-edit-overlay"><button type="button" class="diet-edit-backdrop" data-zen-close aria-label="关闭"></button><form id="zenDaysForm" class="diet-edit-sheet" role="dialog" aria-modal="true" aria-label="修改龙场悟道天数"><h2>龙场悟道</h2><label>剩余天数<div class="diet-edit-number"><input name="days" type="number" min="0" max="3650" step="1" inputmode="numeric" value="'+(zenRemainingDays()||7)+'" required><span>天</span></div></label><div class="diet-edit-actions"><button type="button" data-zen-close>取消</button><button type="submit">保存</button></div></form></div>';
+}
+function saveZenDays(days){
+ if(!Number.isInteger(days)||days<0||days>3650)return false;
+ const prior=state;state={...state,zenUntil:days?Date.now()+days*86400000:0};
+ if(!persist()){state=prior;return false}zenEditOpen=false;render();return true;
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncZenCard()});
 setInterval(syncZenCard,1000);
 function renderDietCard(date){
- const n=dietKcal(date);
- const label=n===null?'0':n.toLocaleString('zh-CN');
- const density=label.length>7?' kcal-very-long':label.length>4?' kcal-long':'';
- return '<button type="button" class="if6-card if6-diet-card" data-diet-toggle="'+safe(date)+'" aria-label="断食碳水">'+
- '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-diet-v5547.webp" alt="" loading="eager" decoding="async"></span>'+
- '<span class="if6-diet-head"><span class="if6-card-name">断食碳水</span>'+
- '<span class="if6-energy'+density+'"><span class="if6-energy-content">'+IF6_FLAME+'<strong>'+safe(label)+'</strong><em>kcal</em></span></span></span></button>';
+ const visit=gymTimes(date),label=!visit?'出发打卡':visit.ended?'已结束 · '+gymDuration(visit.minutes):'结束打卡';
+ return '<button type="button" class="if6-card if6-diet-card if6-gym-card'+(visit?' is-done':'')+'" data-gym-toggle aria-label="去健身房，'+label+'">'+
+ '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-steps.webp?v=5.18.0" alt="" loading="eager" decoding="async"></span>'+
+ '<span class="if6-diet-head"><span class="if6-card-name">去健身房</span></span><span class="gym-card-state">'+label+'</span></button>';
 }
 function renderHistoryDiet(date){
  const n=dietKcal(date);if(n===null)return '';
@@ -165,7 +165,7 @@ function readState(){
  if(raw===null)return initialState();
  const v=parsedFitnessState(raw);
  if(!v){storageReadIssue='检测到无法解析的原有记录，已禁止自动覆盖';return initialState()}
- return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary),foodRecords:cleanFoodRecords(v.foodRecords),ritualBackDays:cleanRitualBackDays(v.ritualBackDays),zenDays:cleanRitualBackDays(v.zenDays),zenUntil:cleanZenUntil(v.zenUntil)};
+ return {version:1,records:v.records,settings:{...DEFAULT_SETTINGS,...v.settings},stepDiary:cleanStepDiary(v.stepDiary),weightHistory:cleanWeightHistory(v.weightHistory),eatingWindows:cleanEatingWindows(v.eatingWindows),dietDiary:cleanDietDiary(v.dietDiary),foodRecords:cleanFoodRecords(v.foodRecords),ritualBackDays:cleanRitualBackDays(v.ritualBackDays),zenDays:cleanRitualBackDays(v.zenDays),zenUntil:cleanZenUntil(v.zenUntil),gymVisits:cleanGymVisits(v.gymVisits)};
 }
 let state=readState(),view=recordedWeight(localDate())===null?'calendar':'overview',historyFilter='week',historySelectedDate=null,draft=emptyDraft('strength');
 let startupWeightPending=view==='calendar';
@@ -317,7 +317,7 @@ function restoreFitnessSnapshot(){
   catch(e){toast('原始内容备份失败，已取消恢复');return false}
  }
  storageReadIssue='';
- state={version:1,records:saved.records,settings:{...DEFAULT_SETTINGS,...saved.settings},stepDiary:cleanStepDiary(saved.stepDiary),weightHistory:cleanWeightHistory(saved.weightHistory),eatingWindows:cleanEatingWindows(saved.eatingWindows),dietDiary:cleanDietDiary(saved.dietDiary),foodRecords:Object.prototype.hasOwnProperty.call(saved,'foodRecords')?cleanFoodRecords(saved.foodRecords):state.foodRecords};
+ state={version:1,records:saved.records,settings:{...DEFAULT_SETTINGS,...saved.settings},stepDiary:cleanStepDiary(saved.stepDiary),weightHistory:cleanWeightHistory(saved.weightHistory),eatingWindows:cleanEatingWindows(saved.eatingWindows),dietDiary:cleanDietDiary(saved.dietDiary),foodRecords:Object.prototype.hasOwnProperty.call(saved,'foodRecords')?cleanFoodRecords(saved.foodRecords):state.foodRecords,gymVisits:cleanGymVisits(saved.gymVisits)};
  if(!persist()){state=prior;storageReadIssue=wasBlocked;return false}
  view='history';historySelectedDate=null;render();toast('已恢复本地快照：'+saved.records.length+' 条记录');return true;
 }
@@ -421,7 +421,7 @@ function totalRecs(list){return list.reduce((n,r)=>n+(Number(r.calories)||0),0)}
 function recordsOfDate(date){return state.records.filter(r=>r.date===date)}
 function viewTitle(){return {overview:['外勤日志',''],followalong:['仪式训练',''],calendar:['行动日历','运动自动打卡，休息日可手动标记。'],food:['饮食记录',''],training:[draft.id?'编辑训练记录':'记录运动','输入实际完成量，即时估算热量消耗。'],history:['调查档案','按日期查看和修改每一条记录。'],settings:['装备整备','体重、目标和备份，都由你控制。']}[view]}
 function navHTML(){return [['overview','打卡'],['followalong','仪式'],['history','今日'],['calendar','日历'],['food','饮食'],['settings','整备']].map(([k,t])=>`<button type="button" aria-label="${t}" class="nav-btn ${(view===k||(view==='training'&&draft.id&&k==='history'))?'active':''}" data-view="${k}" ${(view===k||(view==='training'&&draft.id&&k==='history'))?'aria-current="page"':''}>${(k==='food'?foodNavIcon():icon(k==='overview'?'training':k==='history'?'journal':k))}<span>${t}</span></button>`).join('')}
-function render(){/* V2历史记录不自动重算。 */if(view!=='calendar')startupWeightPending=false;document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||view==='food'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,food:renderFood,settings:renderSettings}[view]())+renderDietDialog()+(view==='history'?renderFoodEditor(foodDraft):'');if(view==='followalong')hydrateFollowVideo();}
+function render(){/* V2历史记录不自动重算。 */if(view!=='calendar')startupWeightPending=false;document.body.dataset.screen=view;document.getElementById('desktopNav').innerHTML=navHTML();document.getElementById('mobileNav').innerHTML=navHTML();const [heading,sub]=viewTitle();const top=(view==='overview'||view==='followalong'||view==='food'||(view==='training'&&draft.id))?'':`<header class="topline"><div><div class="eyebrow">FITNESS RECORD · V5.40.0</div><h1 class="page-title" ${view==='calendar'?'aria-label="行动日历"':''}>${safe(heading)}</h1><div class="page-sub">${safe(sub)}</div></div><span class="date-chip">${safe(formatDate(localDate()))} · ${DAY_NAMES[new Date().getDay()]}</span></header>`;document.getElementById('content').innerHTML=top+({overview:renderQuickHome,followalong:renderFollowalong,calendar:renderCalendar,training:renderTraining,history:renderHistory,food:renderFood,settings:renderSettings}[view]())+renderDietDialog()+renderZenDialog()+(view==='history'?renderFoodEditor(foodDraft):'');if(view==='followalong')hydrateFollowVideo();}
 function renderOverview(){const today=localDate(),wk=getWeekDates(),byDay=wk.map(day=>totalRecs(recordsOfDate(day))),wTotal=byDay.reduce((a,b)=>a+b,0),dTotal=totalRecs(recordsOfDate(today)),goal=Number(state.settings.weeklyGoal)||1500,pct=Math.round(wTotal/goal*100),highest=Math.max(...byDay,goal/7,1),plan=PLANS[new Date().getDay()],tomorrow=PLANS[(new Date().getDay()+1)%7];return `
  <div class="overview-grid"><section class="card hero"><div><div class="hero-label">今日已记录消耗</div><div class="big-number">${dTotal}<small>千卡 kcal</small></div></div><div class="hero-bottom"><div class="hero-hint">${recordsOfDate(today).length?`今天已记 ${recordsOfDate(today).length} 项运动，继续完成下一组。`:'今天还没有记录，开始添加第一项训练。'}</div><button type="button" class="hero-btn" data-view="training">＋ 记录运动</button></div></section><div class="hero-stats"><section class="card stat"><span class="label">本周累计</span><div class="num">${wTotal}<small>kcal</small></div><span class="note">周目标 ${goal.toLocaleString('zh-CN')} kcal</span></section><section class="card stat"><span class="label">本周已记录</span><div class="num">${state.records.filter(r=>wk.includes(r.date)).length}<small>条</small></div><span class="note">实际训练记录</span></section></div></div>
  <div class="overview-grid section-block"><section class="card"><div class="section-title"><div><h2>本周运动消耗</h2><p>${formatDate(wk[0])} — ${formatDate(wk[6])}</p></div><span class="date-chip">${pct}% 目标</span></div><div class="week-chart">${byDay.map((v,i)=>`<div class="bar-col ${wk[i]===today?'today':''}" title="${safe(wk[i])}：${v} 千卡"><div class="bar-rail"><div class="bar-fill" style="height:${v?Math.max(v/highest*100,4):0}%"></div></div><span class="bar-label">周${WEEK_SHORT[i]}</span></div>`).join('')}</div><div class="week-total"><span>已完成 <strong>${wTotal}</strong> / ${goal} kcal</span><strong>${pct}%</strong></div><div class="progress-track" role="progressbar" aria-label="每周目标进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct,100)}"><div class="progress-bar" style="width:${Math.min(pct,100)}%"></div></div></section>
@@ -1154,7 +1154,7 @@ function exportFile(textContent,fileName,mime){const a=document.createElement('a
 function exportRawFitnessData(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){toast('没有原始内容可导出');return}exportFile(raw,`健身记录-原始保护-${localDate()}.txt`,'text/plain;charset=utf-8');toast('原始内容已导出')}catch(e){toast('原始内容读取失败')}}
 function exportJSON(){exportFile(JSON.stringify({...state,restDays:[...restDays].sort(),exportedAt:new Date().toISOString()},null,2),`运动手账-备份-${localDate()}.json`,'application/json;charset=utf-8');toast('JSON 备份已导出')}
 function exportCSV(){const headers=['日期','类型','项目','组数','每组次数','总次数','时长(分钟)','每组秒数','步数','距离(米)','重量(kg)','估算千卡','游泳来回数','跑步距离(km)'];const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const lines=state.records.map(r=>[r.date,prettyType(r.type),recordName(r),r.sets,r.repsPerSet,r.reps,r.duration_min,r.secondsPerSet,r.steps,r.distance_m,r.loadKg,r.calories,r.laps,r.distance_km].map(cell).join(','));exportFile('\ufeff'+headers.map(cell).join(',')+'\r\n'+lines.join('\r\n'),`运动手账-记录-${localDate()}.csv`,'text/csv;charset=utf-8');toast('CSV 已导出')}
-function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows,dietDiary:Object.prototype.hasOwnProperty.call(v,'dietDiary')?cleanDietDiary(v.dietDiary):state.dietDiary,foodRecords:Object.prototype.hasOwnProperty.call(v,'foodRecords')?cleanFoodRecords(v.foodRecords):state.foodRecords,ritualBackDays:cleanRitualBackDays(v.ritualBackDays),zenDays:Object.prototype.hasOwnProperty.call(v,'zenDays')?cleanRitualBackDays(v.zenDays):state.zenDays,zenUntil:Object.prototype.hasOwnProperty.call(v,'zenUntil')?cleanZenUntil(v.zenUntil):state.zenUntil};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
+function importJSONFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(String(reader.result));const records=Array.isArray(v)?v:v.records;if(!Array.isArray(records))throw new Error('JSON 中找不到记录数组');const clean=records.map((r,i)=>{if(typeof r!=='object'||!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['walking','cardio','running','swimming','strength','situps','hold'].includes(r.type)||!Number.isFinite(Number(r.calories))||Number(r.calories)<0)throw new Error(`第 ${i+1} 条记录无效`);let type=r.type==='situps'?'strength':r.type;return {...r,type,exercise:r.type==='situps'?'仰卧起坐':r.exercise,id:typeof r.id==='string'&&r.id?r.id:uid(),calories:Number(r.calories),createdAt:r.createdAt||r.date+'T09:00:00'}});if(!confirm(`这份文件包含 ${clean.length} 条记录。确定覆盖当前 ${state.records.length} 条记录吗？`))return;const settings=v.settings&&typeof v.settings==='object'?{...state.settings,...v.settings,weight:Number(v.settings.weight)||state.settings.weight,weeklyGoal:Number(v.settings.weeklyGoal)||state.settings.weeklyGoal}:state.settings;const beforeImport=state,readBlock=storageReadIssue; if(readBlock&&!archivePriorFitnessData(localStorage.getItem(STORAGE_KEY))){throw new Error('原始内容无法保护，已取消导入')};storageReadIssue='';state={version:1,records:clean,settings,stepDiary:Object.prototype.hasOwnProperty.call(v,'stepDiary')?cleanStepDiary(v.stepDiary):state.stepDiary,weightHistory:Object.prototype.hasOwnProperty.call(v,'weightHistory')?cleanWeightHistory(v.weightHistory):state.weightHistory,eatingWindows:Object.prototype.hasOwnProperty.call(v,'eatingWindows')?cleanEatingWindows(v.eatingWindows):state.eatingWindows,dietDiary:Object.prototype.hasOwnProperty.call(v,'dietDiary')?cleanDietDiary(v.dietDiary):state.dietDiary,foodRecords:Object.prototype.hasOwnProperty.call(v,'foodRecords')?cleanFoodRecords(v.foodRecords):state.foodRecords,ritualBackDays:cleanRitualBackDays(v.ritualBackDays),zenDays:Object.prototype.hasOwnProperty.call(v,'zenDays')?cleanRitualBackDays(v.zenDays):state.zenDays,zenUntil:Object.prototype.hasOwnProperty.call(v,'zenUntil')?cleanZenUntil(v.zenUntil):state.zenUntil,gymVisits:Object.prototype.hasOwnProperty.call(v,'gymVisits')?cleanGymVisits(v.gymVisits):state.gymVisits};if(!persist()){state=beforeImport;storageReadIssue=readBlock;throw new Error('记录未写入，请勿删除原始备份')};if(Array.isArray(v.restDays)){const loadedRestDays=new Set(v.restDays.filter(validRestDate));if(persistRestDays(loadedRestDays))restDays=loadedRestDays;}view='overview';render();toast(`成功导入 ${clean.length} 条记录`)}catch(e){alert('导入失败：'+e.message)}};reader.readAsText(file,'utf-8')}
 
 const QUICK_ITEMS=[
  {key:'elliptical',name:'椭圆机',unit:'分钟',value:20,step:20,max:480,type:'cardio',exercise:'椭圆机',note:'轻量·每次20分钟',iconName:'activity'},
@@ -1410,21 +1410,21 @@ function renderCalendar(){
   const isBoundary=i>0&&date.slice(0,7)!==days[i-1].slice(0,7);
   const num=Number(date.slice(8)),dayName=weekdays[dateFromISO(date).getDay()];
   const display=isBoundary?monthNum+'/'+num:String(num);
-  const status=record?'workout '+(recordsOfDate(date).some(isGymTrainingRecord)?'gym-workout':'non-gym') :isRest?'rest':'empty';
+  const status=record?'workout '+(recordsOfDate(date).some(isGymTrainingRecord)?'gym-workout':'non-gym') :gymTimes(date)?'workout gym-workout':isRest?'rest':'empty';
   const level=kcal>=300?'high':kcal>=100?'medium':kcal>0?'light':'';
   const metric=record?kcal.toLocaleString('zh-CN')+'<small>kcal</small>':isRest?'休息':'—';
-  const meals=foodEntries(date);
-  const mealFull=meals.map(r=>r.name).join('、');
-  const mealText=foodDisplayLines(meals);
-  const label=date+' 周'+dayName+'，'+(record?'消耗'+kcal+'千卡':isRest?'休息打卡':'无运动记录')+(meals.length?'，饮食：'+mealFull:'');
+  const visit=gymTimes(date);
+  const mealFull=visit?'健身房 '+eatClock(visit.start)+'—'+eatClock(visit.last)+' · '+gymDuration(visit.minutes):'';
+  const mealText=visit?'健身房\n'+gymDuration(visit.minutes):'';
+  const label=date+' 周'+dayName+'，'+(record?'消耗'+kcal+'千卡':isRest?'休息打卡':'无运动记录')+(visit?'，'+mealFull:'');
   return '<button type="button" class="cal30-day '+status+' '+level+
    ' month-'+(monthByKey.get(monthKey)%2?'even':'odd')+
    (isBoundary?' month-switch':'')+(date===today?' today':'')+
-   (date===calendarSelected?' selected':'')+(meals.length?' with-food':'')+
+   (date===calendarSelected?' selected':'')+(visit?' with-food':'')+
    '" data-cal-date="'+date+'" aria-label="'+safe(label)+'">'+
    '<span class="cal30-date"><strong>'+display+'</strong><small>'+dayName+'</small></span>'+
    '<span class="cal30-kcal">'+metric+'</span>'+
-   '<span class="cal30-food'+(meals.length?' has-food':'')+'"'+(meals.length?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
+   '<span class="cal30-food'+(visit?' has-food':'')+'"'+(visit?' title="'+safe(mealFull)+'"':' aria-hidden="true"')+'>'+safe(mealText)+'</span></button>';
  }).join('');
  return '<div class="cal30-shell">'+(startupWeightPending?renderWeightTracker():'')+
  '<section class="cal30-board" aria-label="最近21天连续运动记录">'+
@@ -1632,13 +1632,34 @@ function eatPhaseData(now=Date.now()){
  if(now<end)return {day,kind:'eating',own:!!own,from:record.startAt,to:end};
  return {day,kind:'fasting',own:!!own,from:end};
 }
-function gymSummary(day=localDate()){
- const times=recordsOfDate(day).map(r=>Number(r.gymCheckInAt)).filter(t=>Number.isSafeInteger(t)&&t>0&&localDate(new Date(t))===day).sort((a,b)=>a-b);
- if(!times.length)return '<span class="gym-label">健身房时间</span><span class="gym-empty">首次打卡后开始记录</span>';
- const start=times[0],last=times[times.length-1],mins=Math.floor((last-start)/60000);
- const duration=mins>=60?Math.floor(mins/60)+'小时'+(mins%60)+'分':mins+'分钟';
- return '<span class="gym-label">健身房时间 <strong>'+duration+'</strong></span><span class="gym-range">'+eatClock(start)+' — '+eatClock(last)+' <small>最近打卡</small></span>';
+function cleanGymVisits(input){
+ const out={};if(!input||typeof input!=='object'||Array.isArray(input))return out;
+ for(const [day,v] of Object.entries(input)){
+  const start=Number(v?.startAt),end=Number(v?.endAt);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isSafeInteger(start)||start<=0||localDate(new Date(start))!==day)continue;
+  out[day]={startAt:start,...(Number.isSafeInteger(end)&&end>=start&&localDate(new Date(end))===day?{endAt:end}:{})};
+ }return out;
 }
+function gymTimes(day=localDate()){
+ const events=recordsOfDate(day).map(r=>Number(r.gymCheckInAt)).filter(t=>Number.isSafeInteger(t)&&t>0&&localDate(new Date(t))===day);
+ const manual=cleanGymVisits(state.gymVisits)[day];
+ const starts=[...events,...(manual?[manual.startAt]:[])];if(!starts.length)return null;
+ const start=Math.min(...starts),last=Math.max(...starts,...(manual?.endAt?[manual.endAt]:[]));
+ return {start,last,minutes:Math.floor((last-start)/60000),ended:!!manual?.endAt&&manual.endAt>=last};
+}
+function gymDuration(minutes){return minutes>=60?Math.floor(minutes/60)+'小时'+minutes%60+'分':minutes+'分钟'}
+function gymToggle(){
+ const day=localDate(),now=Date.now(),visit=gymTimes(day),prior=state,old=state.gymVisits?.[day];
+ const next=!visit?{startAt:now}:visit.ended?{startAt:visit.start}:{startAt:old?.startAt||visit.start,endAt:now};
+ state={...state,gymVisits:{...(state.gymVisits||{}),[day]:next}};
+ if(!persist()){state=prior;return false}render();toast(next.endAt?'已记录健身房结束时间':visit?'已继续记录健身房时间':'已记录出发时间');return true;
+}
+function gymSummary(day=localDate()){
+ const visit=gymTimes(day);
+ if(!visit)return '<span class="gym-label">健身房时间</span><span class="gym-empty">出发或运动打卡后记录</span>';
+ return '<span class="gym-label">健身房时间 <strong>'+gymDuration(visit.minutes)+'</strong></span><span class="gym-range">'+eatClock(visit.start)+' — '+eatClock(visit.last)+' <small>'+(visit.ended?'已结束':'最近打卡')+'</small></span>';
+}
+function weeklyLightDeduction(days){return (state.foodRecords||[]).filter(r=>days.has(r.date)&&r.preset==='lightmeal').length*200}
 function renderEatStrip(){
  const phase=eatPhaseData(),day=phase.day;
  const own=state.eatingWindows?.[day];
@@ -1731,7 +1752,7 @@ function renderQuickHome(){
   const calories=totalRecs(info.list);
   return {item,info,calories};
  }).sort((a,b)=>b.calories-a.calories);
- const weeklyDays=new Set(getWeekDates()),weekly=totalRecs(state.records.filter(r=>weeklyDays.has(r.date)));
+ const weeklyDays=new Set(getWeekDates()),weekly=totalRecs(state.records.filter(r=>weeklyDays.has(r.date)))-weeklyLightDeduction(weeklyDays);
  const target=Number(state.settings.weeklyGoal)>0?Number(state.settings.weeklyGoal):1500;
  const percentage=Math.round(100*weekly/target);
  const fill=Math.max(0,Math.min(100,100*weekly/target));
@@ -1824,6 +1845,8 @@ function wbSetModalKey(key){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(wbCalorieDetailOpen)wbToggleCalorieDetail(false);else if(wbOpenKey)wbSetModalKey(null)}});
 document.addEventListener('click',e=>{
  const dietDel=e.target.closest('[data-history-diet-delete]');if(dietDel){if(confirm('删除这条断食碳水记录？')&&setDietLog(dietDel.dataset.historyDietDelete,null))render();return}
+ if(e.target.closest('[data-gym-toggle]')){gymToggle();return}
+ if(e.target.closest('[data-zen-close]')){zenEditOpen=false;render();return}
  if(e.target.closest('[data-zen-toggle]')){toggleZenToday();return}
  const diet=e.target.closest('[data-diet-toggle]');if(diet){dietToggle(diet.dataset.dietToggle);return}
  if(e.target.closest('[data-diet-close]')){dietEditDate=null;render();return}
@@ -2037,13 +2060,13 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.56.19-zen-extend';
+ const currentRelease='fitness-tracker-v5.57.0-gym-food';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
  navigator.serviceWorker.addEventListener('message',e=>{
   if(e.data?.type!=='FITNESS_RELEASE_READY'||!isNewerFitnessRelease(e.data.version,currentRelease))return;
-  if(document.activeElement?.closest('form')||[...document.querySelectorAll('.weight-entry-form:not([hidden])')].some(f=>f.elements.weight.value.trim()!==''&&parseWeightInput(f.elements.weight.value)!==recordedWeight(f.dataset.weightDate))||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
+  if(document.activeElement?.closest('form')||[...document.querySelectorAll('.weight-entry-form:not([hidden])')].some(f=>f.elements.weight.value.trim()!==''&&parseWeightInput(f.elements.weight.value)!==recordedWeight(f.dataset.weightDate))||wbOpenKey||foodDraft||dietEditDate||eatEditOpen||zenEditOpen||view==='followalong'){toast('新版已下载，请保存输入后重新打开');return}
   try{
    const key='fitness_sw_reload_'+e.data.version;
    if(sessionStorage.getItem(key)==='1')return;
@@ -2079,20 +2102,22 @@ function foodDisplayLines(entries){
  return entries.map(r=>String(r.name||'').trim().split(/\s+/u).join('\n')).join('\n');
 }
 function renderFoodWeek(today){
- const dates=Array.from({length:7},(_,i)=>localDate(addDays(dateFromISO(today),i-6)));
- return '<section class="food-panel food-week" aria-label="最近七天饮食（kcal）"><div class="food-week-grid">'+dates.map(day=>{
+ const dates=Array.from({length:14},(_,i)=>localDate(addDays(dateFromISO(today),i-13)));
+ return '<section class="food-panel food-week" aria-label="最近两周饮食（kcal）"><div class="food-week-grid">'+dates.map(day=>{
   const list=foodEntries(day),selected=day===foodDay,total=foodTotal(list);
   const shown=foodDisplayLines(list);
   const detail=list.length?list.map(r=>r.name+' '+Number(r.kcal).toLocaleString('zh-CN')+' kcal').join('；')+'；合计 '+total.toLocaleString('zh-CN')+' kcal':'未记录';
   return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected ':'')+(list.length?'with-food':'')+'" aria-pressed="'+selected+'" aria-label="'+safe(day+' '+detail)+'" title="'+safe(detail)+'"><span class="food-week-date">'+day.slice(5).replace('-','.')+'</span><span class="food-week-name">'+(list.length?safe(shown):'—')+'</span><strong class="food-week-kcal'+(String(total).length>4?' is-long':'')+'">'+(list.length?'<span class="food-week-energy-number">'+String(total)+'</span><em class="food-week-energy-unit">Kcal</em>':'')+'</strong></button>';
  }).join('')+'</div></section>';
 }
-const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭",1000,"餐","成人一餐咖喱饭","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"]];
+const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭和鱼籽肥牛饭",1000,"餐","咖喱饭或鱼籽肥牛饭，一餐任选一种","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"],["lightmeal","非断轻食",200,"次","每次记录从本周进度扣减200 kcal","200"],["noodles","炒米粉",1000,"餐","成人一餐炒米粉，按自定义标准记录","1000"],["highmeal","其它高能饮食",1000,"餐","其它高能饮食，按自定义标准记录","1000"]];
 function foodPresetArt(p){
+ if(p[0]==='lightmeal')return '<img class="food-preset-art" src="./art/exercise-diet-v5547.webp" alt="" width="512" height="384" decoding="async">';
+ if(['noodles','highmeal'].includes(p[0]))return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v557.webp" alt="" width="512" height="384" decoding="async">';
  if(p[0]==='soda')return '<img class="food-preset-art" src="./art/food-soda-v552.svg" alt="" width="512" height="384" decoding="async">';
  return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async">';
 }
-function foodPresetKey(key){return ['usbbq','curry','burger','kbbq','skewer','pizzameal','hotpot','friedchicken','soda'].includes(key)?key:''}
+function foodPresetKey(key){return ['usbbq','curry','burger','kbbq','skewer','pizzameal','hotpot','friedchicken','soda','lightmeal','noodles','highmeal'].includes(key)?key:''}
 function isHighCalorieMeal(r){
  const preset=foodPresetKey(r.preset);
  if(preset&&preset!=='soda')return true;
@@ -2109,7 +2134,7 @@ function foodPlanStatus(today){
  return '<section class="food-plan '+(last?'food-plan-warn':'food-plan-ready')+'" role="status"><div><strong>'+(last?'高热量餐 · 暂缓安排':'高热量餐 · 可以安排')+'</strong><small>'+(last?'近7天已记录 '+meals.length+' 次 · 最近 '+safe(last.name)+'（'+last.date.slice(5).replace('-','/')+'）':'近7天未记录高热量餐')+'</small></div>'+(last?'<span>'+next.slice(5).replace('-','/')+' 起可安排</span>':'<span class="food-plan-mark" aria-hidden="true">✓</span>')+'</section>';
 }
 function foodPresetList(){return '<section class="food-panel food-presets" aria-label="饮食预设"><div class="food-preset-grid">'+FOOD_PRESETS.map(p=>'<button type="button" data-food-preset="'+p[0]+'"><div class="food-art-slot">'+foodPresetArt(p)+'</div><div class="food-preset-copy"><span>'+safe(p[1])+'</span><strong>'+p[2]+' <em>kcal</em>'+(p[0]==='soda'?'<small class="food-volume">500ml</small>':'')+'</strong></div></button>').join('')+'</div></section>'}
-function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1]+(p[0]==='soda'?' 500ml':''),kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();}
+function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;if(key==='lightmeal'){const prior=state;state={...state,foodRecords:[...(state.foodRecords||[]),{id:uid(),date:foodDay,name:p[1],kcal:200,time:foodNow(),preset:key}]};if(!persist()){state=prior;return}render();toast('已记录非断轻食 · 本周进度扣减200 kcal');return}foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1]+(p[0]==='soda'?' 500ml':''),kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();}
 function foodPresetFields(d){if(!d?.preset)return '';const p=FOOD_PRESETS.find(x=>x[0]===d.preset);if(!p)return '';return '<p class="food-note">'+safe(p[4])+' · 参考 '+safe(p[5])+' kcal/'+safe(p[3])+'</p>'}
 function renderFoodEditor(d){return (d?'<div class="food-editor-overlay"><section class="food-panel food-editor" role="dialog" aria-modal="true" aria-label="饮食记录编辑"><form id="foodEntryForm"><h2>'+(d.id?'编辑饮食':'添加饮食')+'</h2>'+
  '<p class="food-note">记录日期：'+safe(formatDate(d.date))+'</p><label>食物<input name="name" type="text" maxlength="500" required placeholder="例如：米饭、鸡肉" value="'+safe(d.name||'')+'"></label>'+
@@ -2118,7 +2143,7 @@ function renderFoodEditor(d){return (d?'<div class="food-editor-overlay"><sectio
  '<div class="food-actions"><button type="button" class="food-secondary" data-food-cancel>取消</button><button type="submit" class="food-primary">保存</button></div></form></section></div>':'');}
 function renderFood(){
  const list=foodEntries(foodDay),total=foodTotal(list),today=localDate(),d=foodDraft;
- return '<div class="food-page">'+foodPlanStatus(today)+
+ return '<div class="food-page">'+
  '<header class="food-hero"><img class="food-hero-art" src="./art/food-action-v5485.webp?v=5.48.5" alt=""><div class="food-hero-copy"><h1>饮食记录</h1></div></header>'+
  foodPresetList()+renderFoodWeek(today)+
  renderFoodEditor(d)+
@@ -2164,3 +2189,5 @@ document.addEventListener('submit',e=>{
  if(!raw||!Number.isFinite(n)||n<0){input.reportValidity();return}
  if(setDietLog(e.target.dataset.date,n)){dietEditDate=null;render()}
 });
+
+document.addEventListener('submit',e=>{if(e.target.id==='zenDaysForm'){e.preventDefault();saveZenDays(Number(e.target.elements.days.value))}});
