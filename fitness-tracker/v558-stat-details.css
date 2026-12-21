@@ -87,3 +87,45 @@ body[data-screen="food"] .food-page .food-week{min-height:194px!important}
 @media(max-height:700px){body[data-screen="food"] .food-page{--food-presets-height:336px}.stats-detail-body{gap:4px;padding:7px}.visual-summary strong{font-size:22px}.visual-weight-plot{min-height:95px}.stats-detail .visual-weight-day{min-height:30px;padding:2px 0}.visual-footer{font-size:9px}.stats-detail{gap:5px}}
 
 .stats-detail-cardio .stats-calendar.is-month{grid-template-rows:14px repeat(var(--stats-rows),minmax(0,1fr))}
+
+/* Shared training page: original artwork header and two compact parchment panels. */
+.stats-detail-training{grid-template-rows:clamp(72px,10dvh,92px) 31px minmax(0,1fr);gap:7px}
+.stats-detail-training>header{position:relative;overflow:hidden;border:2px solid #28180d;border-radius:9px;box-shadow:inset 0 0 0 1px #b9874f;background:#24160d url('./art/calendar-action-v522.webp?v=5.22.0') center 45%/cover no-repeat;padding:5px 8px;align-items:flex-start}
+.stats-detail-training>header:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#140b04a0,transparent 80%);pointer-events:none}
+.stats-detail-training>header h2{position:absolute;left:12px;bottom:9px;font:950 clamp(21px,6vw,28px)/1 "Songti SC","STSong",serif;color:#ffe4a2;text-shadow:2px 2px 0 #3b190d,-1px -1px 0 #3b190d;z-index:1}
+.stats-detail-training>header button{position:relative;z-index:2;background:#160c0590;border-radius:3px;color:#ffedbd;font-size:11px;min-height:23px;padding:2px 6px}
+.stats-detail-training .stats-detail-body{display:grid;grid-template-rows:minmax(150px,.85fr) minmax(205px,1.15fr) auto;gap:7px;padding:0;background:none;border-radius:0;overflow:hidden}
+.training-weight-panel,.training-cardio-panel,.training-day-selection{min-height:0;border:2px solid #28180d;border-radius:9px;background:#f7d594 url('./art/paper-exact.webp?v=5.18.0') repeat;box-shadow:inset 0 0 0 1px #e4b879;padding:6px 8px;color:#28180d}
+.training-weight-panel,.training-cardio-panel{display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.stats-detail-training h3{flex:none;font:950 16px/1.1 "Songti SC","STSong",serif;margin:0;padding-bottom:3px;border-bottom:1px solid #b7895480;color:#28180d;display:flex;align-items:baseline;justify-content:space-between}
+.stats-detail-training h3 small{font:800 10px Georgia,serif;color:#704e30}
+.stats-detail-training .visual-summary{padding:2px 0 4px;gap:4px;border-bottom:0}
+.stats-detail-training .visual-summary>div{gap:2px}
+.stats-detail-training .visual-summary span{font-size:10px;font-weight:800;color:#4f321e}
+.stats-detail-training .visual-summary strong{font-size:20px}
+.stats-detail-training .visual-summary small{font-size:8px}
+.stats-detail-training .visual-weight-plot{min-height:70px;max-height:165px;flex:1;align-items:stretch}
+.stats-detail-training .visual-weight-plot svg{max-height:none;min-height:0;height:100%;width:100%}
+.stats-detail-training .visual-no-data{min-height:60px;font-size:14px;line-height:1.35}
+.stats-detail-training .visual-no-data small{font-size:10px}
+.stats-detail-training .cardio-legend{display:none}
+.stats-detail-training .stats-calendar{flex:1;grid-auto-rows:minmax(0,1fr);gap:3px}
+.stats-detail-training .stats-calendar.is-month{grid-template-rows:12px repeat(var(--stats-rows),minmax(0,1fr))}
+.stats-detail-training .stats-weekday{font-size:9px;line-height:12px}
+.stats-detail-training .cardio-month-day{min-height:0;padding:2px 3px;gap:1px;justify-content:flex-start;border-color:#a97a49;border-radius:4px}
+.stats-detail-training .cardio-month-day>strong{font-size:10px;line-height:11px;flex:none}
+.stats-detail-training .cardio-day-line{height:7px;margin-top:1px}
+.stats-detail-training .cardio-day-line span{font-size:8px;line-height:7px}
+.stats-detail-training .cardio-week-chart{min-height:85px;padding-top:8px}
+.stats-detail-training .cardio-bar-group{gap:2px}
+.stats-detail-training .cardio-bar-rail strong{font-size:10px;padding-bottom:2px}
+.stats-detail-training .cardio-chart-date{font-size:11px}
+.stats-detail-training .cardio-chart-date small{font-size:9px}
+.training-day-selection{padding:5px 8px;display:flex;flex-direction:column;gap:4px;font-size:11px}
+.training-day-selection>div:first-child{display:flex;justify-content:space-between;align-items:baseline}
+.training-day-selection>div:first-child>strong{font-size:12px}
+.training-day-selection>div:first-child>b{font:900 17px Georgia,serif;color:#9e3025}
+.training-day-cardio{display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:space-between}
+.training-day-cardio>span{color:var(--cardio,#704e30);white-space:nowrap}
+.training-day-cardio .training-gym-time{flex:1 0 100%;padding-top:2px;border-top:1px solid #b7895460;font-size:10px;color:#704e30}
+@media(max-height:700px){.stats-detail-training{grid-template-rows:62px 29px minmax(0,1fr);gap:5px}.stats-detail-training .stats-detail-body{grid-template-rows:minmax(130px,.8fr) minmax(175px,1.2fr) auto;gap:5px}.stats-detail-training .visual-summary strong{font-size:17px}.stats-detail-training h3{font-size:14px}.training-weight-panel,.training-cardio-panel{padding:4px 6px}.stats-detail-training .visual-weight-plot{min-height:55px}.training-day-selection{font-size:10px;padding:4px 6px;gap:3px}}
