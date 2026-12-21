@@ -1073,7 +1073,7 @@ document.addEventListener('visibilitychange',()=>{
   if(followWakeNeeded())followAcquireWake();
  }
 });
-function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','food','settings'].includes(v))return;wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;if((view==='food'||view==='history')&&v!==view){foodDraft=null;foodRequest++;foodStatus='';}if(v==='food'&&view!=='food')foodDay=localDate();view=v;render();window.scrollTo({top:0,behavior:'instant'})}
+function switchView(v){if(view==='followalong'&&v!=='followalong'){followExitLandscape();followReleaseWake();}if(v==='steps')v='overview';if(!['overview','followalong','calendar','training','history','food','settings'].includes(v))return;statsDetail=null;wbOpenKey=null;wbCalorieDetailOpen=false;dietEditDate=null;if((view==='food'||view==='history')&&v!==view){foodDraft=null;foodRequest++;foodStatus='';}if(v==='food'&&view!=='food')foodDay=localDate();view=v;render();window.scrollTo({top:0,behavior:'instant'})}
 function toast(message){let el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2400)}
 function pullForm(){const f=document.getElementById('recordForm');if(!f)return;for(const input of f.querySelectorAll('[name]'))draft[input.name]=input.value}
 function updatePreview(){const k=document.getElementById('previewKcal'),desc=document.getElementById('previewLine'),rule=document.getElementById('previewRule');if(k)k.innerHTML=`${calc(draft)??'—'}<small>kcal</small>`;if(desc)desc.textContent=previewDescription(draft);if(rule)rule.textContent=previewRule(draft)}
@@ -2095,7 +2095,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.3-training-nav';
+ const currentRelease='fitness-tracker-v5.64.4-underwater-hero';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2290,7 +2290,7 @@ function renderStatsDetail(){
  }
  const periods=kind==='food'?'<div class="stats-period"><button type="button" data-stats-period="week" class="'+(statsPeriod==='week'?'active':'')+'">7天</button><button type="button" data-stats-period="month" class="'+(statsPeriod==='month'?'active':'')+'">月度</button></div>':'';
  const rangeUnit=statsPeriod==='week'?'周':'月';
- return '<section class="stats-detail stats-detail-'+kind+'" role="dialog" aria-modal="true" aria-label="'+title+'详情"><header><button type="button" data-stats-close>‹ 返回</button><h2>'+title+'</h2><button type="button" data-stats-today>今天</button></header>'+periods+'<nav class="stats-range"><button type="button" data-stats-shift="-1" aria-label="上一'+rangeUnit+'">‹</button><strong>'+range+'</strong><button type="button" data-stats-shift="1" aria-label="下一'+rangeUnit+'" '+(statsAnchor>=today?'disabled':'')+'>›</button></nav><div class="stats-detail-body">'+body+'</div></section>';
+ return '<section class="stats-detail stats-detail-'+kind+'" role="region" aria-label="'+title+'详情"><header><button type="button" data-stats-close>‹ 返回</button><h2>'+title+'</h2><button type="button" data-stats-today>今天</button></header>'+periods+'<nav class="stats-range"><button type="button" data-stats-shift="-1" aria-label="上一'+rangeUnit+'">‹</button><strong>'+range+'</strong><button type="button" data-stats-shift="1" aria-label="下一'+rangeUnit+'" '+(statsAnchor>=today?'disabled':'')+'>›</button></nav><div class="stats-detail-body">'+body+'</div></section>';
 }
 function toggleWeightPrompt(){
  const prior=state;state={...state,settings:{...state.settings,weightPromptPaused:!state.settings.weightPromptPaused}};
