@@ -129,3 +129,5 @@ body[data-screen="food"] .food-page .food-week{min-height:194px!important}
 .training-day-cardio>span{color:var(--cardio,#704e30);white-space:nowrap}
 .training-day-cardio .training-gym-time{flex:1 0 100%;padding-top:2px;border-top:1px solid #b7895460;font-size:10px;color:#704e30}
 @media(max-height:700px){.stats-detail-training{grid-template-rows:62px 29px minmax(0,1fr);gap:5px}.stats-detail-training .stats-detail-body{grid-template-rows:minmax(130px,.8fr) minmax(175px,1.2fr) auto;gap:5px}.stats-detail-training .visual-summary strong{font-size:17px}.stats-detail-training h3{font-size:14px}.training-weight-panel,.training-cardio-panel{padding:4px 6px}.stats-detail-training .visual-weight-plot{min-height:55px}.training-day-selection{font-size:10px;padding:4px 6px;gap:3px}}
+.stats-detail-training .training-weight-panel>h3,.stats-detail-training .training-cardio-panel>h3{color:#28180d!important;-webkit-text-fill-color:#28180d!important;text-shadow:none!important}
+.stats-detail-training .training-weight-panel>h3 small,.stats-detail-training .training-cardio-panel>h3 small{color:#704e30!important;-webkit-text-fill-color:#704e30!important}
