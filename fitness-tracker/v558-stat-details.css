@@ -175,3 +175,15 @@ body[data-screen="food"] .food-page .food-week{min-height:194px!important}
 .clear-day-detail span{color:var(--cardio);white-space:nowrap}
 .clear-day-detail small{font-size:9px;line-height:1.2;color:#704e30}
 @media(max-height:700px){.stats-detail-training .stats-detail-body{grid-template-rows:minmax(140px,.8fr) minmax(185px,1.2fr)}.clear-weight-overview strong{font-size:21px}.clear-cardio-week{grid-template-columns:36px repeat(7,minmax(0,1fr)) 26px;gap:3px 2px}.clear-week-kind{font-size:10px}.clear-weight-plot{min-height:60px}}
+/* Keep data compact instead of stretching cells to fill the screen. */
+.stats-detail-training{max-width:520px}
+.stats-detail-training:before{content:"";position:fixed;inset:0;z-index:-1;background:#100b07}
+.stats-detail-training .stats-detail-body{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:7px;align-items:stretch}
+.stats-detail-training .clear-weight-panel{flex:0 0 clamp(180px,27dvh,235px);height:clamp(180px,27dvh,235px);min-height:0}
+.stats-detail-training .clear-cardio-panel{flex:0 0 auto;min-height:0}
+.stats-detail-training .clear-cardio-week{flex:0 0 auto;grid-template-rows:18px repeat(3,32px);min-height:0}
+.stats-detail-training .clear-cardio-panel .stats-calendar{flex:0 0 auto;min-height:0}
+.stats-detail-training .clear-cardio-panel .stats-calendar.is-month{grid-template-rows:12px repeat(var(--stats-rows),42px)}
+.stats-detail-training .clear-week-cell{font-size:15px}
+.stats-detail-training .clear-week-total{font-size:15px}
+@media(max-height:700px){.stats-detail-training .clear-weight-panel{flex-basis:170px;height:170px}.stats-detail-training .clear-cardio-week{grid-template-rows:17px repeat(3,29px)}}
