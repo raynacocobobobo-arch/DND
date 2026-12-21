@@ -2095,7 +2095,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.0-training-art-direction';
+ const currentRelease='fitness-tracker-v5.64.1-training-art-direction';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2266,7 +2266,7 @@ function detailCardioRows(dates){
  return '<button type="button" data-stat-day="'+date+'" class="month-training-day '+kind+(date===selected?' selected':'')+(active.length>1?' multi':'')+'" aria-label="'+safe(label)+'" aria-pressed="'+(date===selected)+'"><strong>'+Number(date.slice(8))+'</strong><span class="month-training-rounds">'+(tags||'—')+'</span></button>';
  }).join('');
  const gym=gymCalendarSummary(selected);
- const selection='<footer class="clear-day-detail"><div><strong>'+formatDate(selected)+'</strong>'+rows.map((r,i)=>'<span class="cardio-color-'+i+'">'+r.label+' <b>'+cardioAmount(r.cells[selectedIndex],i)+'</b></span>').join('')+'</div>'+(gym?'<small>健身房 '+gym.duration+'</small>':'')+(rows.some(r=>r.partial)?'<small>* 旧记录数量不完整</small>':'')+'</footer>';
+ const selection='<footer class="clear-day-detail"><div><strong>'+formatDate(selected)+'</strong>'+rows.map((r,i)=>({r,i})).filter(({r})=>r.cells[selectedIndex].value||r.cells[selectedIndex].partial).map(({r,i})=>'<span class="cardio-color-'+i+'">'+r.label+' <b>'+cardioAmount(r.cells[selectedIndex],i)+'</b></span>').join('')+'</div>'+(gym?'<small>健身房 '+gym.duration+'</small>':'')+(rows.some(r=>r.partial)?'<small>* 旧记录数量不完整</small>':'')+'</footer>';
  return '<section class="training-cardio-panel clear-cardio-panel"><h3>有氧分布</h3>'+totals+'<div class="training-weekdays">'+['一','二','三','四','五','六','日'].map(w=>'<span>'+w+'</span>').join('')+'</div><div class="month-training-grid" style="--month-rows:'+count+'">'+('<span aria-hidden="true"></span>').repeat(offset)+cards+'</div>'+selection+'</section>';
 }
 function renderStatsDetail(){
