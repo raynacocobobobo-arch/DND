@@ -576,7 +576,7 @@ function renderHistory(){
  if(historySelectedDate){
   const day=historySelectedDate,items=recs.filter(r=>r.date===day);
   return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong></div>'+
-   renderHistoryWeight(day,true)+renderHistoryFood(day)+renderHistoryQuickForm(day)+
+   renderHistoryWeight(day,true)+renderGymEdit(day)+renderHistoryFood(day)+renderHistoryQuickForm(day)+
    (items.length||dietLogged(day)?'<section class="card history-unified">'+items.map(historyRecordCard).join('')+renderHistoryDiet(day)+'</section>':
     '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无运动记录')+'</div>')+'</div>';
  }
@@ -1646,7 +1646,7 @@ function cleanGymVisits(input){
  for(const [day,v] of Object.entries(input)){
   const start=Number(v?.startAt),end=Number(v?.endAt);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isSafeInteger(start)||start<=0||localDate(new Date(start))!==day)continue;
-  out[day]={startAt:start,...(Number.isSafeInteger(end)&&end>=start&&localDate(new Date(end))===day?{endAt:end}:{})};
+  out[day]={startAt:start,...(v.manualOverride===true?{manualOverride:true}:{}),...(Number.isSafeInteger(end)&&end>=start&&localDate(new Date(end))===day?{endAt:end}:{})};
  }return out;
 }
 function isGymTimedExercise(r){
@@ -1667,6 +1667,7 @@ function gymRecordTime(r,day){
 function gymTimes(day=localDate()){
  const events=recordsOfDate(day).map(r=>gymRecordTime(r,day)).filter(t=>t!==null);
  const manual=cleanGymVisits(state.gymVisits)[day];
+ if(manual?.manualOverride&&manual.endAt)return {start:manual.startAt,last:manual.endAt,minutes:Math.floor((manual.endAt-manual.startAt)/60000),ended:true};
  const starts=[...events,...(manual?[manual.startAt]:[])];if(!starts.length)return null;
  const start=Math.min(...starts),last=Math.max(...starts,...(manual?.endAt?[manual.endAt]:[]));
  return {start,last,minutes:Math.floor((last-start)/60000),ended:!!manual?.endAt&&manual.endAt>=last};
@@ -2095,7 +2096,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.7-gym-card';
+ const currentRelease='fitness-tracker-v5.64.8-gym-edit';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2329,3 +2330,7 @@ document.addEventListener('submit',e=>{
 });
 
 document.addEventListener('submit',e=>{if(e.target.id==='zenDaysForm'){e.preventDefault();saveZenDays(Number(e.target.elements.days.value))}});
+
+function renderGymEdit(day){const v=gymTimes(day);return '<div class="history-weight-entry"><div class="history-weight-line"><strong>健身房</strong><span>'+ (v?eatClock(v.start)+' — '+eatClock(v.last):'未记录')+'</span><button type="button" class="weight-edit-button" data-gym-edit>编辑</button></div><form hidden class="gym-edit-form" data-gym-date="'+safe(day)+'"><label>开始 <input type="time" name="start" required value="'+(v?eatClock(v.start):'')+'"></label><label>结束 <input type="time" name="end" required value="'+(v?eatClock(v.last):'')+'"></label><button type="submit">保存</button></form></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-edit]');if(b){const f=b.closest('.history-weight-entry').querySelector('form');f.hidden=!f.hidden}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.matches('.gym-edit-form'))return;e.preventDefault();const day=f.dataset.gymDate,a=Date.parse(day+'T'+f.elements.start.value),b=Date.parse(day+'T'+f.elements.end.value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b>Date.now()){toast('请检查开始和结束时间');return}const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{startAt:a,endAt:b,manualOverride:true}}};if(!persist()){state=prior;return}render();toast('健身房时间已保存')});

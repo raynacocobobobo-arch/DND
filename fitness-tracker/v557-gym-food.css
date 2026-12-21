@@ -27,3 +27,9 @@ body[data-screen="food"] .food-page .food-preset-grid .food-preset-copy span{hei
 body[data-screen="food"] .food-page .food-preset-grid .food-art-slot .food-preset-art{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important;object-position:center bottom!important}
 @media(max-height:700px){body[data-screen="food"] .food-page{--food-presets-height:360px}}
 body[data-screen="food"] .food-page .food-preset-grid .food-preset-copy strong{line-height:14px!important}
+
+body[data-screen="overview"] .if6-gym-card .if18-figure{transform:scale(1.45);transform-origin:85% 100%;filter:saturate(1.55) contrast(1.2)}
+body[data-screen="overview"] .if6-eat-details{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:1px 3px;min-width:0;position:relative}
+body[data-screen="overview"] .if6-eat-details .if6-eat-time,body[data-screen="overview"] .if6-eat-details .if6-eat-status,body[data-screen="overview"] .if6-eat-details .if6-eat-placeholder{position:static!important;transform:none!important;min-width:0;font-size:clamp(9px,2.7vw,13px)!important;white-space:nowrap;grid-column:1}
+body[data-screen="overview"] .if6-eat-details .if6-eat-action{position:static!important;transform:none!important;grid-column:2;grid-row:1 / span 2;white-space:nowrap;padding:4px!important;font-size:clamp(9px,2.7vw,13px)!important}
+.gym-edit-form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}.gym-edit-form input{max-width:110px}
