@@ -305,3 +305,21 @@ body[data-screen="calendar"] .cal30-food.has-food{display:block;overflow:hidden;
 .stats-detail-training .clear-day-detail strong{font-size:10px}
 .stats-detail-training .clear-day-detail span{white-space:normal}
 .stats-detail-training .clear-day-detail small{font-size:9px}
+
+/* V5.64.1: compact journal hierarchy and multi-activity cards */
+.stats-detail-training .stats-detail-body{grid-template-rows:minmax(0,.28fr) minmax(0,.72fr)}
+.stats-detail-training>header h2{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;font-style:italic;letter-spacing:2px;text-shadow:2px 2px #35170b,-1px -1px #35170b,3px 4px #100804}
+.stats-detail-training .clear-weight-overview strong{font-size:clamp(26px,8vw,35px)}
+.stats-detail-training .clear-month-totals>span b small{font:800 .62em "Songti SC",serif;margin-left:2px}
+.stats-detail-training .month-training-day{justify-content:space-evenly;padding:3px 1px}
+.stats-detail-training .month-training-day>strong{font-size:clamp(14px,4vw,19px)}
+.stats-detail-training .month-training-rounds{width:100%;min-width:0}
+.stats-detail-training .month-training-rounds>span{white-space:normal;line-height:1.12}
+.stats-detail-training .month-training-day.multi{gap:0;padding:2px 0}
+.stats-detail-training .month-training-day.multi>strong{font-size:12px}
+.stats-detail-training .month-training-day.multi .month-training-rounds{font-size:clamp(7px,2.1vw,9px);gap:2px}
+.stats-detail-training .month-training-day.multi .month-training-rounds>span{display:flex;flex-direction:column;align-items:center;line-height:1}
+.stats-detail-training .month-training-day.multi .month-training-rounds b{font-size:inherit;white-space:nowrap}
+.stats-detail-training .clear-day-detail>div{display:flex;justify-content:flex-start;align-items:baseline;gap:12px;font-size:11px}
+.stats-detail-training .clear-day-detail strong{font-size:12px}
+.stats-detail-training .clear-day-detail small{font-size:11px;color:#8e291f}
