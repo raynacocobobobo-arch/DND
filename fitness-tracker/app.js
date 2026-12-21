@@ -2095,7 +2095,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.1-training-art-direction';
+ const currentRelease='fitness-tracker-v5.64.2-training-art-direction';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2230,24 +2230,32 @@ function shiftStatsDetail(direction){
 }
 function selectedStatsDate(dates){return dates.includes(statsSelectedDay)?statsSelectedDay:dates[dates.length-1]}
 function detailWeightChart(dates){
- const selected=selectedStatsDate(dates),points=dates.map((date,i)=>({date,weight:recordedWeight(date),x:62+i*500/Math.max(1,dates.length-1)}));
+ const selected=selectedStatsDate(dates),points=dates.map((date,i)=>({date,weight:recordedWeight(date),x:42+i*528/Math.max(1,dates.length-1)}));
  const measured=points.filter(p=>p.weight!==null),first=measured[0],last=measured[measured.length-1],value=recordedWeight(selected);
  const average=measured.length?measured.reduce((n,p)=>n+p.weight,0)/measured.length:null,change=first&&last?last.weight-first.weight:null;
  const summary='<div class="clear-weight-overview"><div><span>'+formatDate(selected)+'</span><strong>'+(value===null?'未称重':formatWeightValue(value)+'<small>kg</small>')+'</strong></div><div class="clear-weight-other"><span>月度变化 '+(change===null?'—':(change>0?'+':'')+change.toFixed(1)+' kg')+'</span><span>实测均值 '+(average===null?'—':average.toFixed(2)+' kg')+'</span></div></div>';
  let chart='<div class="clear-weight-empty">本月暂无称重记录</div>';
  if(measured.length){
-  const values=measured.map(p=>p.weight),low=Math.floor((Math.min(...values)-.2)*10)/10,high=Math.ceil((Math.max(...values)+.2)*10)/10;
-  points.forEach(p=>p.y=p.weight===null?null:30+(high-p.weight)/(high-low)*150);
+  const values=measured.map(p=>p.weight),stepY=Math.max(.5,Math.ceil((Math.max(...values)-Math.min(...values))/4*2)/2),low=Math.floor((Math.min(...values)-.1)/stepY)*stepY,high=Math.ceil((Math.max(...values)+.1)/stepY)*stepY;
+  points.forEach(p=>p.y=p.weight===null?null:22+(high-p.weight)/(high-low)*100);
   const lines=points.slice(1).map((p,i)=>p.y!==null&&points[i].y!==null?'<line x1="'+points[i].x+'" y1="'+points[i].y+'" x2="'+p.x+'" y2="'+p.y+'"/>':'').join('');
-  const axes=[high,(high+low)/2,low].map((n,i)=>'<line class="clear-gridline" x1="56" y1="'+(30+i*75)+'" x2="575" y2="'+(30+i*75)+'"/><text class="clear-axis" x="48" y="'+(35+i*75)+'" text-anchor="end">'+n.toFixed(1)+'</text>').join('');
+  const y=n=>22+(high-n)/(high-low)*100;
+  const axes=Array.from({length:Math.round((high-low)/stepY)+1},(_,i)=>high-i*stepY).map(n=>'<line class="clear-gridline" x1="42" y1="'+y(n)+'" x2="570" y2="'+y(n)+'"/><text class="clear-axis" x="35" y="'+(y(n)+4)+'" text-anchor="end">'+n.toFixed(1)+'</text>').join('');
+  const avg='<line class="weight-avg-line" x1="42" x2="570" y1="'+y(average)+'" y2="'+y(average)+'"/>';
+  const areas=points.slice(1).map((p,i)=>p.y!==null&&points[i].y!==null?'<path class="weight-area" d="M'+points[i].x+' 122 L'+points[i].x+' '+points[i].y+' L'+p.x+' '+p.y+' L'+p.x+' 122 Z"/>':'').join('');
+  const extrema=[first,measured.reduce((a,b)=>a.weight>=b.weight?a:b),measured.reduce((a,b)=>a.weight<=b.weight?a:b),last];
+  const chosenPoint=points.find(p=>p.date===selected&&p.y!==null);
+  const marked=[...new Map([chosenPoint,...extrema].filter(Boolean).map(p=>[p.date,p])).values()];
+  const placed=[];
+  const valuesText=marked.map(p=>{const x=Math.max(45,Math.min(565,p.x)), yy=p.y<35?p.y+17:p.y-9;if(placed.some(q=>Math.abs(q.x-x)<48&&Math.abs(q.y-yy)<15))return '';placed.push({x,y:yy});return '<text class="weight-value-label'+(p.date===selected?' active':'')+'" x="'+x+'" y="'+yy+'" text-anchor="middle">'+formatWeightValue(p.weight)+'</text>'}).join('');
   const dots=points.map(p=>p.y===null?'':'<g data-stat-day="'+p.date+'" role="button" aria-label="'+p.date+' '+formatWeightValue(p.weight)+' kg"><circle class="plot-hit" cx="'+p.x+'" cy="'+p.y+'" r="15"/><circle class="plot-dot'+(p.date===selected?' selected':'')+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.date===selected?5:3)+'"/></g>').join('');
-  const step=Math.ceil(dates.length/4),axisIndices=[];
-  for(const i of [points.length-1,0,...points.map((p,i)=>i).filter(i=>i%step===0)])if(!axisIndices.includes(i)&&axisIndices.every(j=>Math.abs(points[j].x-points[i].x)>=70))axisIndices.push(i);
-  const labels=points.filter((p,i)=>axisIndices.includes(i)).map(p=>'<text class="clear-axis" x="'+p.x+'" y="210" text-anchor="middle">'+Number(p.date.slice(5,7))+'/'+Number(p.date.slice(8))+'</text>').join('');
-  const chosen=points.find(p=>p.date===selected),marker=chosen&&chosen.y!==null?'<line class="clear-selected-line" x1="'+chosen.x+'" y1="25" x2="'+chosen.x+'" y2="185"/>':'';
-  chart='<div class="clear-weight-plot"><svg viewBox="0 0 600 220" role="img" aria-label="实际体重曲线，纵轴公斤，缺测日期断开">'+axes+marker+'<g class="stats-weight-lines">'+lines+'</g>'+dots+labels+'</svg></div>';
+  const step=Math.ceil(dates.length/6),axisIndices=[];
+  for(const i of [points.length-1,0,...points.map((p,i)=>i).filter(i=>i%step===0)])if(!axisIndices.includes(i)&&axisIndices.every(j=>Math.abs(points[j].x-points[i].x)>=55))axisIndices.push(i);
+  const labels=points.filter((p,i)=>axisIndices.includes(i)).map(p=>'<text class="clear-axis" x="'+p.x+'" y="145" text-anchor="middle">'+Number(p.date.slice(5,7))+'/'+Number(p.date.slice(8))+'</text>').join('');
+  const chosen=points.find(p=>p.date===selected),marker=chosen&&chosen.y!==null?'<line class="clear-selected-line" x1="'+chosen.x+'" y1="25" x2="'+chosen.x+'" y2="122"/>':'';
+  chart='<div class="clear-weight-plot"><svg viewBox="0 0 600 153" preserveAspectRatio="none" role="img" aria-label="实际体重曲线，纵轴公斤，缺测日期断开">' +areas+axes+avg+marker+'<g class="stats-weight-lines">'+lines+'</g>' +dots+valuesText+labels+'</svg></div>';
  }
- return '<section class="training-weight-panel clear-weight-panel"><h3>体重跟踪<small>kg</small></h3>'+summary+chart+'</section>';
+ return '<section class="training-weight-panel clear-weight-panel"><h3>体重跟踪<small>kg</small></h3>'+summary+chart+'<div class="weight-chart-key">┄ 月度均值 · 点击圆点查看当日体重</div></section>';
 }
 function cardioAmount(cell,kind,compact=false){
  const n=Number((cell.value*(kind===2?1000/3:20)).toFixed(1));
