@@ -115,7 +115,7 @@ setInterval(syncZenCard,1000);
 function renderDietCard(date){
  const visit=gymTimes(date),label=!visit?'出发打卡':visit.ended?'已结束':'结束打卡';
  return '<button type="button" class="if6-card if6-diet-card if6-gym-card'+(visit?' is-done':'')+'" data-gym-toggle aria-label="去健身房，'+label+'">'+
- '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-steps.webp?v=5.18.0" alt="" loading="eager" decoding="async"></span>'+
+ '<span class="if6-icon"><img class="if18-figure" src="./art/exercise-gym.webp?v=5.64.7" alt="" loading="eager" decoding="async"></span>'+
  '<span class="if6-diet-head"><span class="if6-card-name">去健身房</span></span><span class="gym-card-state">'+label+'</span></button>';
 }
 function renderHistoryDiet(date){
