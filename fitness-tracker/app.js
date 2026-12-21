@@ -576,7 +576,7 @@ function renderHistory(){
  if(historySelectedDate){
   const day=historySelectedDate,items=recs.filter(r=>r.date===day);
   return '<div class="history-compact"><div class="history-focus-head"><strong>'+safe(formatDate(day))+'</strong></div>'+
-   renderHistoryWeight(day,true)+renderGymEdit(day)+renderHistoryFood(day)+renderHistoryQuickForm(day)+
+   renderHistoryWeight(day,true)+renderHistoryFood(day)+renderHistoryQuickForm(day)+
    (items.length||dietLogged(day)?'<section class="card history-unified">'+items.map(historyRecordCard).join('')+renderHistoryDiet(day)+'</section>':
     '<div class="history-inline-empty">'+(dayKind(day)==='rest'?'休息日':'暂无运动记录')+'</div>')+'</div>';
  }
@@ -589,7 +589,7 @@ function renderHistory(){
  const weekItems=recs.filter(r=>r.date!==today&&week.includes(r.date));
  const older=recs.filter(r=>!week.includes(r.date));
  const todayWeights=weightDates.filter(d=>d===today),weekWeights=weightDates.filter(d=>d!==today&&week.includes(d)),olderWeights=weightDates.filter(d=>!week.includes(d));
- return '<div class="history-compact">'+
+ return '<div class="history-compact">'+ '<section class="card history-unified">'+renderGymEdit(today)+'</section>'+
   (todayItems.length||weekItems.length||todayWeights.length||weekWeights.length||todayDiet.length||weekDiet.length||todayFood.length||weekFood.length?'<section class="card history-unified">'+
     renderHistorySection('今日',todayItems,todayWeights,todayDiet,todayFood)+
     renderHistorySection('本周',weekItems,weekWeights,weekDiet,weekFood)+'</section>':
@@ -2096,7 +2096,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.8-gym-edit';
+ const currentRelease='fitness-tracker-v5.64.9-today-gym';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
