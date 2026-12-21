@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest?v=5.23.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=5.23.0" />
   <link rel="icon" href="./icon-180.png?v=5.23.0" type="image/png" />
-  <title>健身记录 · V5.56.19</title>
+  <title>健身记录 · V5.56.20</title>
     <link rel="stylesheet" href="./app.css?v=5.13.3" />
   <link rel="stylesheet" href="./v519-one-screen.css?v=5.31.3" />
   <link rel="stylesheet" href="./v520-comic-sections.css?v=5.20.3" />
@@ -146,6 +146,25 @@ body[data-screen="calendar"] .topline .page-title{background-image:url('./art/ti
 body[data-screen="history"] .topline .page-title{background-image:url('./art/title-history-v5321.webp')!important}
 body[data-screen="settings"] .topline .page-title{background-image:url('./art/title-settings-v5321.webp')!important}
 </style>
+<style id="gym-time-strip-v55620">
+body[data-screen="overview"] .home-time-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;min-width:0;min-height:0;height:100%}
+body[data-screen="overview"] .home-time-row .if6-eat{height:100%!important;padding:2px 5px!important;gap:3px!important;position:relative!important}
+body[data-screen="overview"] .home-time-row .if6-eat-title{flex:0 0 auto!important;gap:2px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-title strong{font-size:10px!important;letter-spacing:-.5px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-title small{font-size:9px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-details{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr 1fr!important;gap:0 2px!important;align-items:center!important}
+body[data-screen="overview"] .home-time-row .if6-eat-time{grid-column:1;grid-row:1;font-size:clamp(10px,3vw,14px)!important;letter-spacing:-.5px!important;text-align:center!important}
+body[data-screen="overview"] .home-time-row .if6-eat-time i{margin:0 1px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-status{grid-column:1;grid-row:2;text-align:center!important;font-size:9px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-placeholder{grid-column:1;grid-row:1 / 3;white-space:normal!important;font-size:9px!important}
+body[data-screen="overview"] .home-time-row .if6-eat-action,body[data-screen="overview"] .home-time-row .if6-eat.is-fasting .if6-eat-action{grid-column:2;grid-row:1 / 3;min-width:0!important;min-height:27px!important;padding:3px!important;font-size:10px!important}
+body[data-screen="overview"] .gym-strip{box-sizing:border-box;min-width:0;height:100%;border:4px solid #0b0806;border-radius:9px;background:#f8d69d url('./art/paper-exact.webp?v=5.18.0') center/104px 44px repeat;box-shadow:inset 0 0 0 1px #d7a36c;padding:2px 7px;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#29170e;font-family:"Songti SC","STSong",serif;overflow:hidden}
+body[data-screen="overview"] .gym-label{font-size:11px;font-weight:900;white-space:nowrap}
+body[data-screen="overview"] .gym-label strong{font-size:14px;color:#9e3021;margin-left:3px}
+body[data-screen="overview"] .gym-range{white-space:nowrap;font:900 clamp(11px,3.2vw,15px)/1.05 Georgia,serif;font-variant-numeric:tabular-nums}
+body[data-screen="overview"] .gym-range small{font:700 9px "Songti SC",serif;color:#862e1c}
+body[data-screen="overview"] .gym-empty{font-size:10px;white-space:nowrap}
+</style>
 </head>
 <body data-screen="overview">
 <div class="app">
@@ -155,6 +174,6 @@ body[data-screen="settings"] .topline .page-title{background-image:url('./art/ti
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden />
-<script src="./app.js?v=5.56.19"></script>
+<script src="./app.js?v=5.56.20"></script>
 </body>
 </html>

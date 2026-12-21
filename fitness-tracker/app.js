@@ -1632,6 +1632,13 @@ function eatPhaseData(now=Date.now()){
  if(now<end)return {day,kind:'eating',own:!!own,from:record.startAt,to:end};
  return {day,kind:'fasting',own:!!own,from:end};
 }
+function gymSummary(day=localDate()){
+ const times=recordsOfDate(day).map(r=>Number(r.gymCheckInAt)).filter(t=>Number.isSafeInteger(t)&&t>0&&localDate(new Date(t))===day).sort((a,b)=>a-b);
+ if(!times.length)return '<span class="gym-label">健身房时间</span><span class="gym-empty">首次打卡后开始记录</span>';
+ const start=times[0],last=times[times.length-1],mins=Math.floor((last-start)/60000);
+ const duration=mins>=60?Math.floor(mins/60)+'小时'+(mins%60)+'分':mins+'分钟';
+ return '<span class="gym-label">健身房时间 <strong>'+duration+'</strong></span><span class="gym-range">'+eatClock(start)+' — '+eatClock(last)+' <small>最近打卡</small></span>';
+}
 function renderEatStrip(){
  const phase=eatPhaseData(),day=phase.day;
  const own=state.eatingWindows?.[day];
@@ -1644,11 +1651,11 @@ function renderEatStrip(){
  const details=phase.kind==='idle'?
   '<span class="if6-eat-placeholder">第一餐时记录时间</span>'+button:
   time+'<span class="if6-eat-status" data-eating-status>'+status+'</span>'+button;
- return '<section class="if6-eat'+(phase.kind==='fasting'?' is-fasting':'')+
+ return '<div class="home-time-row"><section class="if6-eat'+(phase.kind==='fasting'?' is-fasting':'')+
   '" data-eating-phase="'+phase.kind+'" data-eating-day="'+day+
   '" aria-label="16比8进食时间记录，'+(phase.kind==='fasting'?'计划禁食时段':phase.kind==='eating'?'进食窗口内':'尚未开始')+'">'+
   '<span class="if6-eat-title"><strong>'+label+'</strong><small>16:8</small></span>'+
-  '<div class="if6-eat-details">'+details+'</div></section>';
+  '<div class="if6-eat-details">'+details+'</div></section><section class="gym-strip" aria-label="健身房首次至最近打卡时长">'+gymSummary(day)+'</section></div>';
 }
 function renderEatDialog(){
  if(!eatEditOpen)return '';
@@ -1710,7 +1717,7 @@ function refreshEatingPhase(){
  const element=document.querySelector('.if6-eat');if(!element)return;
  const next=eatPhaseData();
  if(element.dataset.eatingPhase!==next.kind||element.dataset.eatingDay!==next.day)
-  element.outerHTML=renderEatStrip();
+  element.closest('.home-time-row').outerHTML=renderEatStrip();
 }
 setInterval(refreshEatingPhase,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEatingPhase()});
@@ -1775,6 +1782,7 @@ function wbSave(q,n,extra){
  wbBusy=true;
  try{
   const record=newRecord({...quickDraft(q,n),...(extra||{})});
+  if(['elliptical','upper','swim'].includes(q.key))record.gymCheckInAt=Date.now();
   state.records.push(record);
   if(!persist()){state.records.pop();return false}
   const cumulative=wbToday(q,recordsOfDate(record.date));
