@@ -525,7 +525,7 @@ function renderHistorySection(title,items,weightDates=[],dietDates=[],foodDates=
  const dates=[...new Set([...sorted.map(r=>r.date),...weightDates,...dietDates,...foodDates,...(title==='今日'?[localDate()]:[])])].sort((a,b)=>b.localeCompare(a));
  return '<section class="history-slice"><div class="history-slice-head"><strong>'+safe(title)+'</strong><span>'+items.length+' 项运动'+(weightDates.length?' · '+weightDates.length+' 条体重':'')+(dietDates.length?' · '+dietDates.length+' 条饮食':'')+'</span></div>'+
  dates.map(date=>'<div class="history-date-group">'+(title==='今日'?'':'<div class="history-date-label">'+safe(formatDate(date))+'</div>')+
- renderHistoryWeight(date)+(title==='今日'?renderGymEdit(date):'')+renderHistoryFood(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+renderHistoryDiet(date)+'</div>').join('')+'</section>';
+ renderHistoryWeight(date)+renderHistoryFood(date)+sorted.filter(r=>r.date===date).map(historyRecordCard).join('')+renderHistoryDiet(date)+'</div>').join('')+'</section>';
 }
 function renderHistoryQuickAmount(q){
  const unit=q.unit;
@@ -1713,7 +1713,7 @@ function renderEatStrip(){
   '" data-eating-phase="'+phase.kind+'" data-eating-day="'+day+
   '" aria-label="16比8进食时间记录，'+(phase.kind==='fasting'?'计划禁食时段':phase.kind==='eating'?'进食窗口内':'尚未开始')+'">'+
   '<span class="if6-eat-title"><strong>'+label+'</strong><small>16:8</small></span>'+
-  '<div class="if6-eat-details">'+details+'</div></section><section class="gym-strip" aria-label="健身房首次至最近打卡时长">'+gymSummary(day)+'</section></div>';
+  '<div class="if6-eat-details">'+details+'</div></section><section class="gym-strip" aria-label="健身房首次至最近打卡时长">'+gymSummary(day)+'<button type="button" class="if6-eat-action subtle gym-adjust" data-gym-open>调整</button></section></div>';
 }
 function renderEatDialog(){
  if(!eatEditOpen)return '';
@@ -2098,7 +2098,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.14-home-layout';
+ const currentRelease='fitness-tracker-v5.64.15-home-layout';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2334,7 +2334,9 @@ document.addEventListener('submit',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='zenDaysForm'){e.preventDefault();saveZenDays(Number(e.target.elements.days.value))}});
 
 function renderGymEdit(day){const v=gymTimes(day);return '<div class="history-weight-entry"><div class="history-weight-line"><strong>健身房</strong><span class="history-weight-value">'+ (v?eatClock(v.start)+' — '+eatClock(v.last):'未记录')+'</span><button type="button" class="weight-edit-button" data-gym-edit>编辑</button></div><form hidden class="gym-edit-form weight-form" data-gym-date="'+safe(day)+'"><label>开始 <input type="time" name="start" required value="'+(v?eatClock(v.start):'')+'"></label><label>结束 <input type="time" name="end" required value="'+(v?eatClock(v.last):'')+'"></label><button type="submit">保存</button><button type="button" class="weight-cancel" data-gym-edit>取消</button><button type="button" data-gym-clear>取消今日健身房记录</button></form></div>'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-edit]');if(b){const f=b.closest('.history-weight-entry').querySelector('form');f.hidden=!f.hidden}});
-document.addEventListener('submit',e=>{const f=e.target;if(!f.matches('.gym-edit-form'))return;e.preventDefault();const day=f.dataset.gymDate,a=Date.parse(day+'T'+f.elements.start.value),b=Date.parse(day+'T'+f.elements.end.value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a){toast('请检查开始和结束时间');return}const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{startAt:a,endAt:b,manualOverride:true}}};if(!persist()){state=prior;return}render();toast('健身房时间已保存')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-edit]');if(b){b.closest('.gym-modal')?.remove()}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.matches('.gym-edit-form'))return;e.preventDefault();const day=f.dataset.gymDate,a=Date.parse(day+'T'+f.elements.start.value),b=Date.parse(day+'T'+f.elements.end.value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a){toast('请检查开始和结束时间');return}const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{startAt:a,endAt:b,manualOverride:true}}};if(!persist()){state=prior;return}f.closest('.gym-modal')?.remove();render();toast('健身房时间已保存')});
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-clear]');if(!b)return;const day=b.closest('form').dataset.gymDate;if(!confirm('取消当天健身房时间？运动记录和热量将保留。'))return;const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{cancelled:true}}};if(!persist()){state=prior;return}render();toast('已取消健身房时间')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gym-clear]');if(!b)return;const day=b.closest('form').dataset.gymDate;if(!confirm('取消当天健身房时间？运动记录和热量将保留。'))return;const prior=state;state={...state,gymVisits:{...state.gymVisits,[day]:{cancelled:true}}};if(!persist()){state=prior;return}b.closest('.gym-modal')?.remove();render();toast('已取消健身房时间')});
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-gym-open]')){document.querySelector('.gym-modal')?.remove();const day=localDate(),v=gymTimes(day),el=document.createElement('div');el.className='if6-eat-overlay gym-modal';el.innerHTML='<button type="button" class="if6-eat-backdrop" data-gym-close aria-label="关闭"></button><div class="if6-eat-sheet" role="dialog" aria-modal="true" aria-label="健身房时间"><h2>健身房时间</h2><form class="gym-edit-form" data-gym-date="'+safe(day)+'"><label>开始时间<input type="time" name="start" required value="'+eatClock(v?.start??Date.now())+'"></label><label>结束时间<input type="time" name="end" required value="'+eatClock(v?.last??Date.now())+'"></label><div class="if6-eat-form-actions"><button type="button" data-gym-close>取消</button><button type="submit">保存</button></div><button type="button" class="if6-eat-remove" data-gym-clear>取消今日健身房记录</button></form></div>';document.body.append(el)}if(e.target.closest('[data-gym-close]'))e.target.closest('.gym-modal')?.remove()});
