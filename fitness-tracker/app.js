@@ -1669,7 +1669,7 @@ function gymTimes(day=localDate()){
  const events=recordsOfDate(day).map(r=>gymRecordTime(r,day)).filter(t=>t!==null);
  const manual=cleanGymVisits(state.gymVisits)[day];
  if(manual?.cancelled)return null;
- if(manual?.manualOverride&&manual.endAt)return {start:manual.startAt,last:manual.endAt,minutes:Math.floor((manual.endAt-manual.startAt)/60000),ended:true};
+ if(manual?.manualOverride&&manual.endAt){const last=Math.max(manual.endAt,...events.filter(t=>t>manual.endAt));return {start:manual.startAt,last,minutes:Math.floor((last-manual.startAt)/60000),ended:last===manual.endAt};}
  const starts=[...events,...(manual?[manual.startAt]:[])];if(!starts.length)return null;
  const start=Math.min(...starts),last=Math.max(...starts,...(manual?.endAt?[manual.endAt]:[]));
  return {start,last,minutes:Math.floor((last-start)/60000),ended:!!manual?.endAt&&manual.endAt>=last};
@@ -2098,7 +2098,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.13-home-layout';
+ const currentRelease='fitness-tracker-v5.64.14-home-layout';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
