@@ -24,10 +24,10 @@ it('shows daily child tasks and switches to tomorrow without moving dates',async
  await userEvent.click(screen.getByRole('button',{name:'明日'}));
  expect(await screen.findByRole('button',{name:'明日核对'})).toBeInTheDocument();
 });
-it('searches unscheduled tasks globally and exposes five navigation links',async()=>{
+it('searches unscheduled tasks globally and exposes four navigation links',async()=>{
  render(<App/>);await screen.findByRole('heading',{name:'今日行动'});
  const nav=screen.getByRole('navigation',{name:'主导航'});
- expect(within(nav).getAllByRole('link')).toHaveLength(5);
+ expect(within(nav).getAllByRole('link')).toHaveLength(4);
  await userEvent.type(screen.getByRole('searchbox',{name:'搜索全部任务'}),'隐藏');
  expect(await screen.findByRole('button',{name:'搜索隐藏事项'})).toBeInTheDocument();
 });
