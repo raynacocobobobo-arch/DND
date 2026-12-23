@@ -13,7 +13,6 @@ import { TodoProjectDetailPage } from "./pages/TodoProjectDetailPage";
 import { ListsPage } from "./pages/ListsPage";
 import { ListDetailPage } from "./pages/ListDetailPage";
 import { ContextDetailPage } from "./pages/ContextDetailPage";
-import { AIPage } from "./pages/AIPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return <section><h1>{title}</h1></section>;
@@ -34,7 +33,6 @@ function AuthenticatedApp() {
         <Route path="contexts" element={<Navigate to="/" replace />} />
         <Route path="lists/:id" element={<ListDetailPage />} />
         <Route path="contexts/:id" element={<ContextDetailPage />} />
-        <Route path="ai" element={<AIPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
