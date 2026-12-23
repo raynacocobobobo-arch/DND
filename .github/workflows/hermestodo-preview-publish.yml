@@ -3,7 +3,7 @@ name: Publish HermesTodo latest preview
 on:
   push:
     branches:
-      - feature/hermestodo-dashboard-subtasks-20261025\n      - fix/hermestodo-compact-mobile-20261223
+      - feature/hermestodo-dashboard-subtasks-20261025
     paths:
       - "HermesTodo/**"
       - ".github/workflows/hermestodo-preview-publish.yml"
