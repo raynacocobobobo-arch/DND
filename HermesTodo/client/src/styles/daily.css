@@ -89,3 +89,17 @@
  .execution-log-form { grid-template-columns:minmax(0,1fr) minmax(65px,.65fr) auto; gap:6px; }
  .execution-tools button { padding:8px; }
 }
+
+/* Keep labels readable over the existing navy page, and preserve paper dialogs. */
+.daily-page > p,
+.daily-page .daily-progress,
+.daily-page .daily-result-count,
+.calendar-records .daily-record-note { color:#d8c5a4; }
+.calendar-month h2,
+.calendar-records-heading h2,
+.calendar-records > h3 { color:#f2dfbb; }
+.calendar-records-heading > span { color:#b7cabf; }
+.app-content:has(> .daily-page) > .app-utility-row:has(.logout-button) {
+  position:static; width:auto; min-height:44px; margin:0;
+  padding:6px 16px; justify-content:flex-end;
+}

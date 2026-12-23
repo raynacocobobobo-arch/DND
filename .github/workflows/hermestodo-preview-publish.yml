@@ -240,14 +240,16 @@ jobs:
               assert len(browser.find_elements(By.CSS_SELECTOR,'.main-navigation a')) == 5
               measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
               assert measure[1]<=measure[0]+2, f'Daily page horizontal overflow: {measure}'
+              browser.save_screenshot('/tmp/hermestodo-daily-mobile.png')
               search=browser.find_element(By.CSS_SELECTOR,'.daily-search input')
               search.send_keys('验证项目子待办')
               wait.until(lambda b: '验证项目子待办' in b.find_element(By.CSS_SELECTOR,'.daily-task-list').text)
               search.clear()
-              browser.save_screenshot('/tmp/hermestodo-daily-mobile.png')
               browser.find_element(By.CSS_SELECTOR,'a[href="#/calendar"]').click()
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.calendar-grid .calendar-day')))
               assert len(browser.find_elements(By.CSS_SELECTOR,'.calendar-day[aria-pressed="true"]')) == 1
+              title_color=browser.execute_script('return getComputedStyle(document.querySelector(".calendar-month h2")).color')
+              assert title_color == 'rgb(242, 223, 187)', f'Calendar heading unreadable on navy: {title_color}'
               measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
               assert measure[1]<=measure[0]+2, f'Calendar page horizontal overflow: {measure}'
               browser.save_screenshot('/tmp/hermestodo-calendar-mobile.png')
