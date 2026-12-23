@@ -2151,7 +2151,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.16-ritual-pullup';
+ const currentRelease='fitness-tracker-v5.64.17-salad-food';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
@@ -2202,16 +2202,18 @@ function renderFoodWeek(today){
   return '<button type="button" data-food-date="'+day+'" class="'+(selected?'selected ':'')+(list.length?'with-food':'')+'" aria-pressed="'+selected+'" aria-label="'+safe(day+' '+detail)+'" title="'+safe(detail)+'"><span class="food-week-date">'+day.slice(5).replace('-','.')+'</span><span class="food-week-name">'+(list.length?safe(shown):'—')+'</span><strong class="food-week-kcal'+(String(total).length>4?' is-long':'')+'">'+(list.length?'<span class="food-week-energy-number">'+String(total)+'</span><em class="food-week-energy-unit">Kcal</em>':'')+'</strong></button>';
  }).join('')+'</div></section>';
 }
-const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭和鱼籽肥牛饭",1000,"餐","咖喱饭或鱼籽肥牛饭，一餐任选一种","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"],["noodles","炒米粉",1000,"餐","成人一餐炒米粉，按自定义标准记录","1000"],["lightmeal","非断轻食",200,"次","每次记录从本周进度扣减200 kcal","200"],["highmeal","其它高能饮食",1000,"餐","其它高能饮食，按自定义标准记录","1000"]];
+const FOOD_PRESETS=[["usbbq","美式烤肉／自助餐",1500,"餐","美式烤肉或自助餐，二选一","800–2500+"],["curry","咖喱饭和鱼籽肥牛饭",1000,"餐","咖喱饭或鱼籽肥牛饭，一餐任选一种","600–1100"],["burger","汉堡",1000,"餐","成人一餐汉堡，不另计薯条和饮料","500–1200"],["kbbq","韩式烤肉",1200,"餐","成人一餐烤肉，含常见主食、蘸料及配菜","800–1800"],["skewer","肉串",1100,"餐","约450克普通烤肉串可食部分","900–1350"],["pizzameal","披萨",900,"餐","成人一餐披萨","600–1300"],["hotpot","火锅",1200,"餐","成人一餐火锅，含肉、主食、蘸料","700–1800"],["friedchicken","炸鸡",1100,"餐","成人一餐炸鸡及常见配菜","700–1600"],["soda","可乐／雪碧",210,"500ml","普通含糖汽水 500ml（两者任选一种）","约160–230"],["salad","健康饮食",300,"200克","混合沙拉等健康饮食，200克为默认份量，热量按实际食材和调味调整","约300"],["lightmeal","非断轻食",200,"次","每次记录从本周进度扣减200 kcal","200"],["highmeal","其它高能饮食",1000,"餐","其它高能饮食，按自定义标准记录","1000"]];
 function foodPresetArt(p){
  if(p[0]==='lightmeal')return '<img class="food-preset-art" src="./art/exercise-diet-v5547.webp" alt="" width="512" height="384" decoding="async">';
- if(['noodles','highmeal'].includes(p[0]))return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v557.webp" alt="" width="512" height="384" decoding="async">';
+ if(p[0]==='salad')return '<img class="food-preset-art" src="./art/food-salad-v56417.webp" alt="" width="512" height="384" decoding="async">';
+ if(['highmeal'].includes(p[0]))return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v557.webp" alt="" width="512" height="384" decoding="async">';
  if(p[0]==='soda')return '<img class="food-preset-art" src="./art/food-soda-v552.svg" alt="" width="512" height="384" decoding="async">';
  return '<img class="food-preset-art" src="./art/food-'+p[0]+'-v549.webp" alt="" width="512" height="384" decoding="async">';
 }
-function foodPresetKey(key){return ['usbbq','curry','burger','kbbq','skewer','pizzameal','hotpot','friedchicken','soda','lightmeal','noodles','highmeal'].includes(key)?key:''}
+function foodPresetKey(key){return ['usbbq','curry','burger','kbbq','skewer','pizzameal','hotpot','friedchicken','soda','lightmeal','noodles','salad','highmeal'].includes(key)?key:''}
 function isHighCalorieMeal(r){
  const preset=foodPresetKey(r.preset);
+ if(preset==='salad')return Number(r.kcal)>=900;
  if(preset&&preset!=='soda')return true;
  const name=String(r.name||'');
  if(/烤肉|自助餐|咖[喱哩]|汉堡|肉串|烤串|烧烤|披萨|比萨|火锅|炸鸡|burger|pizza|bbq/i.test(name))return true;
@@ -2225,8 +2227,8 @@ function foodPlanStatus(today){
  const last=meals[0],next=last?localDate(addDays(dateFromISO(last.date),7)):'';
  return '<section class="food-plan '+(last?'food-plan-warn':'food-plan-ready')+'" role="status"><div><strong>'+(last?'高热量餐 · 暂缓安排':'高热量餐 · 可以安排')+'</strong><small>'+(last?'近7天已记录 '+meals.length+' 次 · 最近 '+safe(last.name)+'（'+last.date.slice(5).replace('-','/')+'）':'近7天未记录高热量餐')+'</small></div>'+(last?'<span>'+next.slice(5).replace('-','/')+' 起可安排</span>':'<span class="food-plan-mark" aria-hidden="true">✓</span>')+'</section>';
 }
-function foodPresetList(){return '<section class="food-panel food-presets" aria-label="饮食预设"><div class="food-preset-grid">'+FOOD_PRESETS.map(p=>'<button type="button" data-food-preset="'+p[0]+'"><div class="food-art-slot">'+foodPresetArt(p)+'</div><div class="food-preset-copy"><span>'+safe(p[1])+'</span><strong>'+p[2]+' <em>kcal</em>'+(p[0]==='soda'?'<small class="food-volume">500ml</small>':'')+'</strong></div></button>').join('')+'</div></section>'}
-function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;if(key==='lightmeal'){const prior=state;state={...state,foodRecords:[...(state.foodRecords||[]),{id:uid(),date:foodDay,name:p[1],kcal:200,time:foodNow(),preset:key}]};if(!persist()){state=prior;return}render();toast('已记录非断轻食 · 本周进度扣减200 kcal');return}foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1]+(p[0]==='soda'?' 500ml':''),kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();}
+function foodPresetList(){return '<section class="food-panel food-presets" aria-label="饮食预设"><div class="food-preset-grid">'+FOOD_PRESETS.map(p=>'<button type="button" data-food-preset="'+p[0]+'"><div class="food-art-slot">'+foodPresetArt(p)+'</div><div class="food-preset-copy"><span>'+safe(p[1])+'</span><strong>'+p[2]+' <em>kcal</em>'+(['soda','salad'].includes(p[0])?'<small class="food-volume">'+safe(p[3])+'</small>':'')+'</strong></div></button>').join('')+'</div></section>'}
+function foodPresetOpen(key){const p=FOOD_PRESETS.find(x=>x[0]===key);if(!p)return;if(key==='lightmeal'){const prior=state;state={...state,foodRecords:[...(state.foodRecords||[]),{id:uid(),date:foodDay,name:p[1],kcal:200,time:foodNow(),preset:key}]};if(!persist()){state=prior;return}render();toast('已记录非断轻食 · 本周进度扣减200 kcal');return}foodHistoryOpen=false;foodRequest++;foodStatus='';foodDraft={id:null,date:foodDay,name:p[1]+(['soda','salad'].includes(p[0])?' '+p[3]:''),kcal:p[2],time:foodNow(),photo:null,busy:false,preset:key};render();}
 function foodPresetFields(d){if(!d?.preset)return '';const p=FOOD_PRESETS.find(x=>x[0]===d.preset);if(!p)return '';return '<p class="food-note">'+safe(p[4])+' · 参考 '+safe(p[5])+' kcal/'+safe(p[3])+'</p>'}
 function renderFoodEditor(d){return (d?'<div class="food-editor-overlay"><section class="food-panel food-editor" role="dialog" aria-modal="true" aria-label="饮食记录编辑"><form id="foodEntryForm"><h2>'+(d.id?'编辑饮食':'添加饮食')+'</h2>'+
  '<p class="food-note">记录日期：'+safe(formatDate(d.date))+'</p><label>食物<input name="name" type="text" maxlength="500" required placeholder="例如：米饭、鸡肉" value="'+safe(d.name||'')+'"></label>'+
