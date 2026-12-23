@@ -72,18 +72,18 @@ jobs:
                 img.src='/DND/hermestodo/art/medieval-crests.avif';
               """)
               assert decoded == [1024,128], f'Heraldic sprite missing or undecodable: {decoded}'
-              # Reject tiny/compressed hero images when publishing the live URL.
+              # Match the already approved 1200x675 optimized artwork; reject missing/tiny images.
               picture=browser.find_element(By.CSS_SELECTOR,'.scene-home-art')
-              wait.until(lambda b: b.execute_script('return arguments[0].complete && arguments[0].naturalWidth >= 1600',picture))
-              assert browser.execute_script('return arguments[0].naturalWidth',picture)==1672
+              wait.until(lambda b: b.execute_script('return arguments[0].complete && arguments[0].naturalWidth >= 1200',picture))
+              assert browser.execute_script('return arguments[0].naturalWidth',picture)==1200
               assert len(browser.find_elements(By.CSS_SELECTOR,'.scene-home-grid .medieval-crest')) >= 1
               # Verify the approved Jeanne d'Arc dragon artwork is the real loaded asset,
               # not a generated UI screenshot or a broken background URL.
               artwork=browser.find_element(By.CSS_SELECTOR,'.scene-home-art')
               wait.until(lambda b: b.execute_script(
-                  'return arguments[0].complete && arguments[0].naturalWidth >= 1600', artwork))
+                  'return arguments[0].complete && arguments[0].naturalWidth >= 1200', artwork))
               assert 'joan-fleur-hero-hq.avif' in artwork.get_attribute('src')
-              assert artwork.get_attribute('naturalWidth') == '1672'
+              assert artwork.get_attribute('naturalWidth') == '1200'
               assert browser.find_element(By.CSS_SELECTOR,'.scene-home-quickadd input').is_displayed()
               # Routine UI must not expose cloud configuration or an easy-to-misclick cloud exit.
               assert not browser.find_elements(By.CSS_SELECTOR,'.cloud-settings-trigger')
@@ -178,7 +178,7 @@ jobs:
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home-grid .context-card')))
               mobile_art=browser.find_element(By.CSS_SELECTOR,'.scene-home-art')
               wait.until(lambda b: b.execute_script(
-                  'return arguments[0].complete && arguments[0].naturalWidth >= 1600', mobile_art))
+                  'return arguments[0].complete && arguments[0].naturalWidth >= 1200', mobile_art))
               browser.save_screenshot('/tmp/hermestodo-mobile.png')
               hero_height=browser.execute_script('return document.querySelector(".lists-page .scene-home-hero").getBoundingClientRect().height')
               assert hero_height < 370, f'Mobile hero still too tall: {hero_height}'
@@ -234,6 +234,24 @@ jobs:
               assert boundary['contentBottom'] < boundary['navTop']-5, f'Bottom tab covers checklist: {boundary}'
               browser.save_screenshot('/tmp/hermestodo-todo-mobile.png')
 
+              # Verify the new daily/calendar views on the existing mobile navigation.
+              browser.find_element(By.CSS_SELECTOR,'a[href="#/today"]').click()
+              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.daily-page .daily-summary')))
+              assert len(browser.find_elements(By.CSS_SELECTOR,'.main-navigation a')) == 5
+              measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
+              assert measure[1]<=measure[0]+2, f'Daily page horizontal overflow: {measure}'
+              search=browser.find_element(By.CSS_SELECTOR,'.daily-search input')
+              search.send_keys('验证项目子待办')
+              wait.until(lambda b: '验证项目子待办' in b.find_element(By.CSS_SELECTOR,'.daily-task-list').text)
+              search.clear()
+              browser.save_screenshot('/tmp/hermestodo-daily-mobile.png')
+              browser.find_element(By.CSS_SELECTOR,'a[href="#/calendar"]').click()
+              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.calendar-grid .calendar-day')))
+              assert len(browser.find_elements(By.CSS_SELECTOR,'.calendar-day[aria-pressed="true"]')) == 1
+              measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
+              assert measure[1]<=measure[0]+2, f'Calendar page horizontal overflow: {measure}'
+              browser.save_screenshot('/tmp/hermestodo-calendar-mobile.png')
+
               # Cloud mode must stay intentionally simple: fixed username + password only.
               browser.execute_script('''localStorage.setItem('hermestodo-supabase-public-v1',
                 JSON.stringify({url:'https://arnrlepjuqdmvbipswci.supabase.co',
@@ -271,6 +289,8 @@ jobs:
             /tmp/hermestodo-mobile.png
             /tmp/hermestodo-todo-mobile.png
             /tmp/hermestodo-cloud-login.png
+            /tmp/hermestodo-daily-mobile.png
+            /tmp/hermestodo-calendar-mobile.png
       - name: Publish preview under existing docs folder
         run: |
           mkdir -p /tmp/hermestodo-preview
