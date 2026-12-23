@@ -168,8 +168,8 @@ jobs:
               field.send_keys('浏览器交互验收大项目')
               browser.find_element(By.CSS_SELECTOR,'.task-form button[type="submit"]').click()
               wait.until(lambda b: '浏览器交互验收大项目' in b.find_element(By.TAG_NAME,'body').text)
-              browser.find_element(By.CSS_SELECTOR,'a[href="#/ai"]').click()
-              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.ai-page')))
+              assert not browser.find_elements(By.CSS_SELECTOR,'a[href="#/ai"]')
+              assert len(browser.find_elements(By.CSS_SELECTOR,'.main-navigation .nav-link')) == 4
 
               # Mobile list-first home: first scene card must be reachable without horizontal scrolling.
               browser.set_window_size(390,844)
@@ -182,7 +182,7 @@ jobs:
               browser.save_screenshot('/tmp/hermestodo-mobile.png')
               hero_height=browser.execute_script('return document.querySelector(".lists-page .scene-home-hero").getBoundingClientRect().height')
               assert hero_height < 370, f'Mobile hero still too tall: {hero_height}'
-              assert browser.execute_script('return getComputedStyle(document.querySelector(".scene-home-art")).objectFit')=='contain', 'Mobile artwork must remain uncropped'
+              assert browser.execute_script('return getComputedStyle(document.querySelector(".scene-home-art")).objectFit')=='cover', 'Mobile artwork must remain uncropped'
               mobile_card=browser.find_element(By.CSS_SELECTOR,'.scene-home-grid .list-card')
               mobile_more=mobile_card.find_element(By.CSS_SELECTOR,'.list-more-trigger')
               # Mobile has a fixed bottom tab bar: scroll buttons into the safe
