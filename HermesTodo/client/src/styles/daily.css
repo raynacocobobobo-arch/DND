@@ -191,3 +191,29 @@
  .context-detail-page>.task-section .task-row{min-height:43px;padding:7px 5px}
  .context-detail-page>.quick-add{flex:0 0 auto;min-height:37px}
 }
+
+
+@media(max-width:760px){
+ .tp-detail{height:calc(100dvh - 64px - env(safe-area-inset-bottom) - 84px);min-height:0;max-height:calc(100dvh - 64px - env(safe-area-inset-bottom) - 84px);display:flex;flex-direction:column;overflow:hidden;gap:7px;padding-bottom:0}
+ .tp-detail>.tp-back{flex:0 0 auto;min-height:22px;font-size:11px}
+ .tp-detail-header{flex:0 0 auto;padding:8px 10px;gap:5px}
+ .tp-detail-header .tp-kicker{font-size:9px}
+ .tp-detail-title-row{gap:7px}
+ .tp-detail-title-row h1{font-size:18px;line-height:1.2}
+ .tp-detail-header>p{font-size:10px;margin:2px 0}
+ .tp-detail-metadata{gap:4px 9px;font-size:9px}
+ .tp-detail-actions{gap:6px;margin-top:5px}
+ .tp-detail-actions button{min-height:28px;padding:4px 8px;font-size:10px}
+ .tp-workspace{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 9px 10px;}
+ .tp-workspace-title{margin-bottom:5px}
+ .tp-workspace-title h2{font-size:16px}
+ .tp-workspace-title strong{font-size:11px}
+ .tp-add-child{gap:5px;margin:6px 0}
+ .tp-add-child input{min-height:34px;font-size:12px}
+ .tp-add-child button{min-height:34px;padding:5px 8px;font-size:10px}
+ .tp-workspace-controls{margin:5px 0}
+ .tp-child{min-height:37px;padding:5px 3px;gap:6px}
+ .tp-child-content>span{font-size:12px}
+ .tp-child-content>small{font-size:9px}
+ .tp-child-action{min-height:25px;padding:3px 5px;font-size:9px}
+}
