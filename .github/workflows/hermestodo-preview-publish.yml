@@ -182,7 +182,7 @@ jobs:
               browser.save_screenshot('/tmp/hermestodo-mobile.png')
               hero_height=browser.execute_script('return document.querySelector(".lists-page .scene-home-hero").getBoundingClientRect().height')
               assert hero_height < 370, f'Mobile hero still too tall: {hero_height}'
-              assert browser.execute_script('return getComputedStyle(document.querySelector(".scene-home-art")).objectFit')=='cover', 'Mobile artwork must remain uncropped'
+              assert browser.execute_script('return getComputedStyle(document.querySelector(".scene-home-art")).objectFit')=='contain', 'Mobile artwork must remain uncropped'
               mobile_card=browser.find_element(By.CSS_SELECTOR,'.scene-home-grid .list-card')
               mobile_more=mobile_card.find_element(By.CSS_SELECTOR,'.list-more-trigger')
               # Mobile has a fixed bottom tab bar: scroll buttons into the safe
