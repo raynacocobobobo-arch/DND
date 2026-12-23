@@ -6,14 +6,12 @@ import { isCloudMode } from "../cloud/config";
 import { FleurDeLis, HeraldicDivider } from "./HeraldicArt";
 import { HeraldicIcon } from "./HeraldicIcon";
 import { MedievalCrest } from "./MedievalCrest";
-import { AILogo } from "./AILogo";
 
 const links = [
   { to: "/today", label: "今日", end: true, glyph: "compass" },
   { to: "/", label: "场景", end: true, glyph: "fleur" },
   { to: "/inbox", label: "待办清单", end: true, glyph: "inbox" },
-  { to: "/calendar", label: "日历", end: true, glyph: "calendar" },
-  { to: "/ai", label: "AI", end: false, glyph: "ai" }
+  { to: "/calendar", label: "日历", end: true, glyph: "calendar" }
 ] satisfies Array<{ to: string; label: string; end: boolean; glyph: string }>;
 
 export function AppShell() {
@@ -31,11 +29,6 @@ export function AppShell() {
       "--art-skyline": `url("${import.meta.env.BASE_URL}art/gothic-architecture.avif")`,
       "--art-figure": `url("${import.meta.env.BASE_URL}art/standard-bearer-foreground.webp")`
     } as React.CSSProperties}>
-      {import.meta.env.VITE_STATIC_PREVIEW === "true" ? (
-        <aside className="preview-banner" role="status">
-          <FleurDeLis size={14}/> {cloudMode ? "云端同步 · 登录状态自动保持" : "演示模式 · 任务仅保存在本浏览器"}
-        </aside>
-      ) : null}
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <aside className="hermes-sidebar">
         <Link to="/" className="hermes-brand" aria-label="HermesTodo · 返回场景首页">
@@ -54,7 +47,7 @@ export function AppShell() {
               <Link key={link.to} to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={`nav-link${active ? " nav-link-active" : ""}`}>
-                {link.glyph === "ai" ? <AILogo size={20}/> : <MedievalCrest name={link.glyph} size={29}/>}
+                <MedievalCrest name={link.glyph} size={25}/>
                 <span>{link.label}</span>
               </Link>
             );
