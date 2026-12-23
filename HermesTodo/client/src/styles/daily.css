@@ -117,7 +117,7 @@
  .nav-link svg{width:21px;height:21px}
  .nav-link-active{background:#873e35;color:#fff0d3}
  .daily-page{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;gap:8px;padding:0 0 8px;}
- .daily-heading{min-height:72px;padding:10px 12px;gap:8px;background:#132a36;border-radius:3px}
+ .daily-heading{min-height:72px;padding:10px 12px;gap:8px;background:linear-gradient(90deg,#132a36ed 0%,#132a36b8 55%,#132a3650 100%),var(--art-skyline) right center/cover no-repeat;border-radius:3px}
  .daily-heading h1{font-size:23px;line-height:1.15;margin:2px 0 0}
  .daily-date{font-size:10px;letter-spacing:.04em}
  .daily-heading button{min-height:35px;padding:6px 9px;font-size:12px}
