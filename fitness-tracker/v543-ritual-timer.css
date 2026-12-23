@@ -258,3 +258,11 @@ body[data-screen="followalong"] .fa-video-block.is-landscape-fullscreen .fa-vide
 @media(prefers-reduced-motion:reduce){
   body[data-screen="followalong"] .fa-rest-ring{transition:none!important}
 }
+
+/* Portrait source: show the fourth film without cropping or shrinking the instruction text. */
+body[data-screen="followalong"] .fa-video-block[data-follow-block="4"]:not(.is-landscape-fullscreen) .fa-player{
+  aspect-ratio:9/16!important;
+  max-width:min(100%,350px)!important;
+  max-height:65dvh!important;
+  align-self:center!important;
+}

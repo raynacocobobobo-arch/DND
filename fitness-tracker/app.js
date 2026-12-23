@@ -751,10 +751,9 @@ function updateExercisePreview(card,source){
 }
 
 
-/* Three H264 films, custom landscape viewer and local media fallback.
-   The former twelve chapter buttons and split-video fallback were removed. */
+/* Four H264 films, custom landscape viewer and verified bundled media. */
 const FOLLOW_MEDIA_CACHE='fitness-follow-user-v536';
-const followLocalUrls={1:null,2:null,3:null};
+const followLocalUrls={1:null,2:null,3:null,4:null};
 const FREESTYLE_CACHE='fitness-freestyle-media-v1';
 const FREESTYLE_SIZE=10713399;
 const FREESTYLE_SHA256='533ec9dbde12ede58d6069468fb4956871e45b3bb0f4f3d34843635465f790ac';
@@ -807,6 +806,58 @@ async function followLoadFreestyle(){
  try{const url=await loadFreestyle();if(view==='followalong')followUseUrl(3,url)}
  catch(e){followVideoStatus(3,'视频加载失败，点击播放重试');}
 }
+const PULLUP_CACHE='fitness-pullup-media-v1';
+const PULLUP_SIZE=4709395;
+const PULLUP_SHA256='0f58da8c0048205e025f863d80a6855ba12b426088eed77a78ef29523a0cf2bd';
+let pullupLoadPromise=null;
+async function verifyPullup(bytes){
+ if(bytes.byteLength!==PULLUP_SIZE)throw Error('视频长度不匹配');
+ if(globalThis.crypto?.subtle){
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(hash!==PULLUP_SHA256)throw Error('视频校验失败');
+ }
+}
+async function loadPullup(){
+ if(followLocalUrls[4])return followLocalUrls[4];
+ if(pullupLoadPromise)return pullupLoadPromise;
+ pullupLoadPromise=(async()=>{
+  const key=new URL('./media/pullup-v1.mp4',location.href).href;
+  let cache,bytes;
+  try{
+   if('caches' in window){
+    cache=await caches.open(PULLUP_CACHE);
+    const saved=await cache.match(key);
+    if(saved){bytes=await saved.arrayBuffer();try{await verifyPullup(bytes)}catch(e){bytes=null;await cache.delete(key)}}
+   }
+  }catch(e){bytes=null}
+  if(!bytes){
+   const parts=new Array(7);let finished=0;
+   for(let i=0;i<7;i+=4){
+    await Promise.all(Array.from({length:Math.min(4,7-i)},(_,k)=>i+k).map(async n=>{
+     const path='./media/pullup-v1/'+String(n).padStart(2,'0')+'.bin';
+     const res=await fetch(path,{cache:'default'});
+     if(!res.ok)throw Error('视频加载失败');
+     const part=await res.arrayBuffer();
+     if(part.byteLength!==(n===6?389395:720000))throw Error('视频分块不完整');
+     parts[n]=new Uint8Array(part);finished++;
+     followVideoStatus(4,'自重引体视频加载中 '+Math.round(finished/7*100)+'%');
+    }));
+   }
+   const all=new Uint8Array(PULLUP_SIZE);let offset=0;
+   for(const part of parts){all.set(part,offset);offset+=part.byteLength}
+   bytes=all.buffer;await verifyPullup(bytes);
+   if(cache)try{await cache.put(key,new Response(bytes,{headers:{'content-type':'video/mp4'}}))}catch(e){}
+  }
+  followLocalUrls[4]=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  return followLocalUrls[4];
+ })();
+ try{return await pullupLoadPromise}finally{pullupLoadPromise=null}
+}
+async function followLoadPullup(){
+ followVideoStatus(4,'正在加载自重引体视频…');
+ try{const url=await loadPullup();if(view==='followalong')followUseUrl(4,url)}
+ catch(e){followVideoStatus(4,'视频加载失败，点击播放重试');}
+}
 let followWakeLock=null,followWakePending=false;
 let followLandNum=0;
 
@@ -820,7 +871,7 @@ function renderFollowalong(){
   return '<div class="fa-video-block" data-follow-block="'+num+'">'+
    '<div class="fa-video-head"><h2>'+name+'</h2><small>'+length+'</small></div>'+ (num===1?'<div class="ritual-back-status" data-ritual-back-status role="status">'+(state.ritualBackDays?.[localDate()]?'今日背部已记录 +60次':'实际播放满 80% 自动记录背部 60 次')+'</div>':'')+
    '<div class="fa-player"><video id="fa-video-'+num+'" playsinline webkit-playsinline preload="metadata"'+
-   (num===3?'':' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+'"')+
+   (num>=3?'':' poster="'+(num===1?'./art/follow-poster-v543.webp?v=5.43.0':'./art/follow-poster-crunch-v537.webp?v=5.37.0')+'"')+
    ' aria-label="'+name+'"></video>'+
    '<div class="fa-video-state" id="fa-video-state-'+num+'" role="status" aria-live="polite">视频检查中…</div></div>'+
    '<div class="fa-video-controls" aria-label="'+name+'播放控制">'+
@@ -830,7 +881,7 @@ function renderFollowalong(){
      '<span class="fa-duration" data-ritual-duration="'+num+'">'+length.split(' ')[0]+'</span>'+
      '<button type="button" class="fa-land-btn" data-ritual-landscape="'+num+'" aria-label="横屏全屏播放 '+name+'">横屏全屏</button>'+
    '</div>'+
-   (num===3?'':'<div class="fa-local-video-tools" id="fa-local-tools-'+num+'" hidden>'+
+   (num>=3?'':'<div class="fa-local-video-tools" id="fa-local-tools-'+num+'" hidden>'+
     '<button type="button" data-follow-import="'+num+'">选择本机 '+num+'.mp4</button>'+
     '<input type="file" hidden accept="video/mp4,.mp4" data-follow-file="'+num+'" aria-label="从本机选择视频"/>'+
    '</div>')+'</div>';
@@ -841,6 +892,7 @@ function renderFollowalong(){
    section(1,'第一段 · 肩臂舒展','06:16')+
    section(2,'第二段 · 卷腹示范','03:08')+
    section(3,'第三段 · 自由泳','03:07')+
+   section(4,'第四段 · 自重引体向上','00:57')+
   '</section></div>';
 }
 function followVideoStatus(num,msg){
@@ -876,6 +928,7 @@ function followUseUrl(num,url){
 async function followMediaCheck(num){
  if(view!=='followalong'||!document.getElementById('fa-video-'+num))return;
  if(num===3){await followLoadFreestyle();return}
+ if(num===4){await followLoadPullup();return}
  const path='./media/'+num+'.mp4?v=5.43.0';
  // Always prefer the currently deployed film; old imported caches must not
  // override the user's new 1_优化.mp4 with the retired first film.
@@ -908,10 +961,10 @@ async function followMediaCheck(num){
 }
 function hydrateFollowVideo(){
  if(view!=='followalong')return;
- followMediaCheck(1);followMediaCheck(2);followMediaCheck(3);
+ followMediaCheck(1);followMediaCheck(2);followMediaCheck(3);followMediaCheck(4);
 }
 function followHasPlayingVideo(){
- return view==='followalong'&&[1,2,3].some(i=>{
+ return view==='followalong'&&[1,2,3,4].some(i=>{
   const v=document.getElementById('fa-video-'+i);
   return v&&!v.paused&&!v.ended;
  });
@@ -940,7 +993,7 @@ function followReleaseWake(){
  if(current&&!current.released)current.release().catch(()=>{});
 }
 function followEnterLandscape(num){
- if(view!=='followalong'||![1,2,3].includes(num))return;
+ if(view!=='followalong'||![1,2,3,4].includes(num))return;
  if(followLandNum&&followLandNum!==num)followExitLandscape();
  const block=document.querySelector('[data-follow-block="'+num+'"]');if(!block)return;
  followLandNum=num;
@@ -964,7 +1017,7 @@ function followExitLandscape(){
 }
 function followTogglePlayback(num){
  const video=document.getElementById('fa-video-'+num);
- if(!video||!video.src){if(num===3){followLoadFreestyle();return}toast('视频尚未加载');return}
+ if(!video||!video.src){if(num===3){followLoadFreestyle();return}if(num===4){followLoadPullup();return}toast('视频尚未加载');return}
  if(video.paused){
   const result=video.play();
   if(result?.catch)result.catch(()=>toast('播放失败，请重试'));
@@ -2098,7 +2151,7 @@ function isNewerFitnessRelease(candidate,current){
  return false;
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- const currentRelease='fitness-tracker-v5.64.15-home-layout';
+ const currentRelease='fitness-tracker-v5.64.16-ritual-pullup';
  const askRelease=()=>navigator.serviceWorker.controller?.postMessage({type:'FITNESS_GET_RELEASE'});
  const checkRelease=()=>navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).then(askRelease).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',askRelease);
