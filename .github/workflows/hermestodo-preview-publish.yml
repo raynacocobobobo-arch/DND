@@ -3,7 +3,7 @@ name: Publish HermesTodo latest preview
 on:
   push:
     branches:
-      - feature/hermestodo-dashboard-subtasks-20261025
+      - feature/hermestodo-dashboard-subtasks-20261025\n      - feature/hermestodo-daily-calendar-20261223
     paths:
       - "HermesTodo/**"
       - ".github/workflows/hermestodo-preview-publish.yml"
@@ -59,7 +59,7 @@ jobs:
               browser.get('http://127.0.0.1:8090/DND/hermestodo/#/')
               wait=WebDriverWait(browser,25)
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home')))
-              assert '演示模式 · 任务仅保存在本浏览器' in browser.find_element(By.TAG_NAME,'body').text
+              assert not browser.find_elements(By.CSS_SELECTOR,'.preview-banner')
               assert '我的场景' in browser.find_element(By.TAG_NAME,'body').text
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home-grid .context-card')))
               assert browser.find_element(By.CSS_SELECTOR,'.scene-home-hero').is_displayed()
@@ -254,7 +254,7 @@ jobs:
               browser.save_screenshot('/tmp/hermestodo-cloud-login.png')
               browser.execute_script("localStorage.removeItem('hermestodo-supabase-public-v1')")
               print('CLOUD LOGIN BOOT PASSED: fixed single-user password screen renders normally',flush=True)
-              print('BROWSER SMOKE PASSED: scenes, independent project checklist, AI, mobile',flush=True)
+              print('BROWSER SMOKE PASSED: scenes, independent project checklist, compact four-tab mobile UI',flush=True)
           finally:
               try: print('VISIBLE URL',browser.current_url,flush=True)
               except Exception: pass
