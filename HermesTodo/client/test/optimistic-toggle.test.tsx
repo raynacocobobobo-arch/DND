@@ -94,3 +94,17 @@ describe("instant optimistic completion",()=>{
     await waitFor(()=>expect(result.current.isPending).toBe(false));
   });
 });
+
+it('updates recurring daily history immediately and rolls it back on failure',async()=>{
+ const {client,key,Wrapper}=harness();
+ const cycle='2026-12-23T01:00:00.000Z';
+ client.setQueryData<TaskRecord[]>(key,[{...baseTask('repeat'),repeatInterval:'daily',dueAt:cycle,cycleAt:cycle,checkins:[]}]);
+ let finish!:(response:Response)=>void;
+ vi.stubGlobal('fetch',vi.fn(async()=>new Promise<Response>(resolve=>{finish=resolve;})));
+ const {result}=renderHook(()=>useToggleTask(),{wrapper:Wrapper});
+ act(()=>result.current.mutate('repeat'));
+ await waitFor(()=>expect(current(client,key,'repeat').checkins).toHaveLength(1));
+ expect(current(client,key,'repeat').checkins?.[0].cycleAt).toBe(cycle);
+ finish(new Response(JSON.stringify({error:{message:'保存失败'}}),{status:503,headers:{'content-type':'application/json'}}));
+ await waitFor(()=>expect(current(client,key,'repeat').checkins).toEqual([]));
+});

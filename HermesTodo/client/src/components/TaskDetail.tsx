@@ -1,3 +1,4 @@
+import { TaskExecutionTools } from "../daily/TaskExecutionTools";
 import { useState, type FormEvent } from "react";
 
 import type { ContextRecord } from "../hooks/useContexts";
@@ -10,6 +11,8 @@ export function TaskDetail({ task, contexts, onClose }: { task: TaskRecord; cont
   const create = useCreateTask();
   const remove = useDeleteTask();
   const toggleSubtask = useToggleTask();
+  const [editingChildId,setEditingChildId]=useState<string>();
+  const editingChild=task.subtasks.find(x=>x.id===editingChildId);
   const [subtaskTitle, setSubtaskTitle] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState("");
@@ -49,14 +52,16 @@ export function TaskDetail({ task, contexts, onClose }: { task: TaskRecord; cont
     });
   }
 
+  if(editingChild)return <TaskDetail key={editingChild.id} task={editingChild} contexts={contexts} onClose={()=>setEditingChildId(undefined)}/>;
+
   return (
     <div className="dialog-backdrop task-detail-backdrop" role="presentation">
       <section className="form-dialog task-detail" role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
         <div className="dialog-heading"><h2 id="task-detail-title">任务详情</h2><button type="button" aria-label="关闭" onClick={onClose}>×</button></div>
-        <TaskForm task={task} contexts={contexts} pending={update.isPending} onSave={save} />
+        <TaskForm task={task} contexts={contexts} pending={update.isPending} onSave={save} allowContextSelection={!task.parentTaskId} />
         {error ? <p className="form-error action-error" role="alert">{error}</p> : null}
-        <section className="subtasks-section" aria-labelledby="subtasks-title">
-          <h3 id="subtasks-title">子任务</h3>
+        {!task.parentTaskId ? <section className="subtasks-section" aria-labelledby="subtasks-title">
+          <h3 id="subtasks-title">子任务 {task.subtasks.length ? `${task.subtasks.filter(x=>x.isCompleted).length}/${task.subtasks.length}` : ""}</h3>
           {task.subtasks.length ? (
             <ul className="subtask-list" aria-label="子任务清单">
               {task.subtasks.map((subtask) => (
@@ -66,7 +71,7 @@ export function TaskDetail({ task, contexts, onClose }: { task: TaskRecord; cont
                     aria-pressed={subtask.isCompleted} onClick={() => setSubtaskCompleted(subtask.id)}>
                     <span aria-hidden="true">{subtask.isCompleted ? "✓" : ""}</span>
                   </button>
-                  <span>{subtask.title}</span>
+                  <button className="daily-task-title" type="button" onClick={()=>setEditingChildId(subtask.id)}>{subtask.title}</button>
                 </li>
               ))}
             </ul>
@@ -76,7 +81,8 @@ export function TaskDetail({ task, contexts, onClose }: { task: TaskRecord; cont
             <input id="new-subtask" value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder="拆成更小的一步…" />
             <button type="submit" disabled={!subtaskTitle.trim() || create.isPending}>添加子任务</button>
           </form>
-        </section>
+        </section> : null}
+        <TaskExecutionTools task={task}/>
         <button type="button" className="text-danger-button" onClick={() => setConfirmDelete(true)}>删除任务</button>
       </section>
       {confirmDelete ? <ConfirmDialog title="删除任务？" message={task.subtasks.length ? "这个任务和它的子任务也会一并删除。" : "这个任务删除后无法恢复。"} pending={remove.isPending} onCancel={() => setConfirmDelete(false)} onConfirm={deleteTask} /> : null}

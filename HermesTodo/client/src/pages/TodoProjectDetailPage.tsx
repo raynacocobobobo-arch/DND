@@ -5,7 +5,7 @@ import { RefreshCcw } from "lucide-react";
 
 import { TaskDetail } from "../components/TaskDetail";
 import { ProjectRepeatDialog } from "../components/ProjectRepeatDialog";
-import { useCreateTask, useDeleteTask, useTasks, useToggleTask, useUpdateTask } from "../hooks/useTasks";
+import { useCreateTask, useDeleteTask, useTasks, useToggleTask } from "../hooks/useTasks";
 import type { TaskRecord } from "../hooks/useTasks";
 
 const zone = "Asia/Shanghai";
@@ -25,14 +25,12 @@ export function TodoProjectDetailPage() {
   const query = useTasks({ scope:"inbox", sort:"createdAt" });
   const create = useCreateTask();
   const toggle = useToggleTask();
-  const update = useUpdateTask();
   const remove = useDeleteTask();
   const [filter,setFilter] = useState<StatusFilter>("active");
   const [newTitle,setNewTitle] = useState("");
   const [editing,setEditing] = useState(false);
   const [repeatTask,setRepeatTask] = useState<TaskRecord|null>(null);
   const [editingChild,setEditingChild] = useState<string|null>(null);
-  const [editingTitle,setEditingTitle] = useState("");
   const [deletingChild,setDeletingChild] = useState<string|null>(null);
   const [deletingProject,setDeletingProject] = useState(false);
   const [error,setError] = useState("");
@@ -63,16 +61,6 @@ export function TodoProjectDetailPage() {
     setError("");
     try { await toggle.mutateAsync(project.id); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "更新项目失败"); }
-  }
-  async function saveChild(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!editingChild || !editingTitle.trim()) return;
-    setError("");
-    try {
-      await update.mutateAsync({id:editingChild,title:editingTitle.trim()});
-      setEditingChild(null);
-      setEditingTitle("");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "修改子待办失败"); }
   }
   async function deleteChild() {
     if (!deletingChild) return;
@@ -157,7 +145,7 @@ export function TodoProjectDetailPage() {
                 aria-label={"设置循环 " + child.title} title="按时间循环"
                 onClick={() => setRepeatTask(child)}><RefreshCcw size={17} strokeWidth={1.6} aria-hidden="true" /></button> : null}
               <button type="button" className="tp-child-action"
-                aria-label={"编辑子待办 " + child.title} onClick={() => {setEditingChild(child.id);setEditingTitle(child.title);}}>编辑</button>
+                aria-label={"编辑子待办 " + child.title} onClick={() => setEditingChild(child.id)}>编辑</button>
               <button type="button" className="tp-child-action tp-danger-text"
                 aria-label={"删除子待办 " + child.title} onClick={() => setDeletingChild(child.id)}>删除</button>
             </li>
@@ -170,16 +158,7 @@ export function TodoProjectDetailPage() {
       {editing ? <TaskDetail task={project} contexts={[]} onClose={() => setEditing(false)}/> : null}
       {repeatTask ? <ProjectRepeatDialog task={repeatTask} onClose={() => setRepeatTask(null)}/> : null}
 
-      {editingChild ? <div className="tp-confirm-overlay" role="presentation">
-        <section className="tp-confirm-box" role="dialog" aria-modal="true" aria-label="编辑子待办">
-          <h2>编辑子待办</h2>
-          <form onSubmit={event => void saveChild(event)}>
-            <label>名称<input value={editingTitle} onChange={event => setEditingTitle(event.target.value)} maxLength={200} required /></label>
-            <div><button type="button" onClick={() => setEditingChild(null)}>取消</button>
-              <button type="submit" disabled={update.isPending || !editingTitle.trim()}>保存</button></div>
-          </form>
-        </section>
-      </div> : null}
+      {editingChild && children.find(x=>x.id===editingChild) ? <TaskDetail task={children.find(x=>x.id===editingChild)!} contexts={[]} onClose={()=>setEditingChild(null)}/> : null}
 
       {deletingChild ? <div className="tp-confirm-overlay" role="presentation">
         <section className="tp-confirm-box" role="dialog" aria-modal="true" aria-label="删除子待办">

@@ -1,0 +1,91 @@
+/* Daily tools follow the existing navy, parchment and heraldic artwork. */
+.daily-page { max-width:1100px; margin:0 auto; color:var(--ink-900); padding-bottom:32px; }
+.daily-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:148px; padding:28px 32px; border:1px solid #b99761; background:linear-gradient(90deg,#132530f5,#142630b8),var(--art-skyline) right center/cover; color:#f2dfbb; }
+.daily-heading h1 { margin:4px 0 0; font-size:clamp(27px,3.2vw,38px); font-weight:650; letter-spacing:.07em; }
+.daily-date { margin:0; color:#d9bb87; font-size:13px; letter-spacing:.12em; }
+.daily-heading button { padding:10px 16px; min-height:44px; border:1px solid #b39567; border-radius:4px; color:#f4dfb7; background:#7a302d; white-space:nowrap; }
+.daily-toolbar { display:flex; gap:16px; align-items:center; margin:22px 0; }
+.daily-tabs { display:flex; gap:4px; background:#e5d6bb; padding:4px; border-radius:5px; }
+.daily-tabs button { min-width:72px; min-height:40px; padding:8px 14px; border:0; border-radius:3px; background:transparent; color:#3c4a50; }
+.daily-tabs button[aria-pressed=true] { background:#15303c; color:#f3e1bb; }
+.daily-search { flex:1; min-width:0; }
+.daily-search input { width:100%; min-height:48px; padding:10px 14px; border:1px solid #bfaa86; border-radius:4px; background:#fff9ee; color:#23323b; font-size:16px; }
+.daily-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#f4ead7; border:1px solid #d0bc98; }
+.daily-summary>div { padding:20px 24px; display:flex; flex-direction:column; gap:8px; }
+.daily-summary>div+div { border-left:1px solid #d0bc98; }
+.daily-summary span { color:#64716d; font-size:13px; }
+.daily-summary strong { font-size:32px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.daily-summary small { font-size:14px; font-weight:400; color:#68746d; }
+.daily-progress { display:grid; grid-template-columns:1fr auto; gap:9px; margin:18px 0 24px; color:#4d5d60; font-size:13px; }
+.daily-progress progress { grid-column:1/-1; width:100%; height:7px; border:0; border-radius:10px; accent-color:#5e7b68; overflow:hidden; background:#dfd0b7; }
+.daily-progress progress::-webkit-progress-bar { background:#dfd0b7; }
+.daily-progress progress::-webkit-progress-value { background:#5e7b68; }
+.daily-task-list { list-style:none; padding:0; margin:0; }
+.daily-task { display:flex; align-items:flex-start; gap:14px; padding:20px 18px; border-bottom:1px solid #d0bea0; background:#f8f0e1; }
+.daily-task:first-child { border-top:1px solid #d0bea0; }
+.daily-task .task-check { margin-top:3px; flex:0 0 25px; }
+.daily-task-content { display:flex; flex-direction:column; gap:7px; flex:1; min-width:0; }
+.daily-task-title { text-align:left; padding:0; margin:0; border:0; border-radius:0; background:none; color:#243b46; font:inherit; font-weight:650; overflow-wrap:anywhere; line-height:1.5; }
+.daily-task-title:hover { color:#8b3c35; }
+.daily-task-done .daily-task-title { color:#6a796e; }
+.daily-task-path { font-size:12px; color:#6b7879; text-decoration:none; overflow-wrap:anywhere; }
+.daily-task-content small { font-size:12px; color:#607369; }
+.daily-task-content small.daily-waiting { color:#974b34; }
+.daily-repeat { font-size:11px; color:#657971; border:1px solid #c4c9b4; padding:2px 5px; white-space:nowrap; }
+.daily-history-status { width:25px; color:#66816b; font-size:22px; line-height:1.4; flex-shrink:0; }
+.daily-empty { padding:28px 20px; color:#6d776f; background:#f4ead7; border:1px dashed #c8b38e; font-size:14px; }
+.daily-result-count,.daily-record-note { color:#69746c; font-size:13px; }
+.calendar-month { display:flex; align-items:center; justify-content:space-between; padding:22px 0 16px; }
+.calendar-month h2 { font-size:21px; margin:0; }
+.calendar-month button { border:1px solid #c7b28b; background:#f4ead7; color:#2a4049; min-width:44px; min-height:40px; font-size:25px; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.calendar-weekday { text-align:center; font-size:12px; padding:8px; color:#7a8177; }
+.calendar-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-width:0; min-height:78px; border:1px solid #d1c2a6; background:#f5ead5; color:#34474d; border-radius:3px; }
+.calendar-day strong { font-size:19px; font-variant-numeric:tabular-nums; font-weight:500; }
+.calendar-day small { font-size:11px; color:#718078; white-space:nowrap; }
+.calendar-day-completed { background:#d2dfca; border-color:#9aac90; }
+.calendar-day-today strong { text-decoration:underline; text-underline-offset:5px; }
+.calendar-day[aria-pressed=true] { background:#253f48; border-color:#253f48; color:#fff2d7; }
+.calendar-day[aria-pressed=true] small { color:#e2d3b6; }
+.calendar-records { margin-top:28px; }
+.calendar-records-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.calendar-records-heading h2 { font-size:19px; margin:0; }
+.calendar-records-heading span { font-size:13px; color:#5b7166; }
+.calendar-records h3 { font-size:15px; margin:24px 0 10px; }
+.execution-tools { border-top:1px solid #ccb995; padding-top:15px; margin-top:18px; }
+.execution-tools h3 { font-size:16px; margin:18px 0 12px; color:#29434a; }
+.execution-hint { font-size:12px; color:#6d776b; line-height:1.7; margin:9px 0; }
+.execution-log-form { display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,.7fr) auto; gap:8px; align-items:end; }
+.execution-log-form label { display:flex; flex-direction:column; gap:6px; font-size:12px; min-width:0; }
+.execution-log-form input { width:100%; min-width:0; min-height:42px; padding:7px; font-size:16px; border:1px solid #c5af88; background:#fff9ef; border-radius:4px; box-sizing:border-box; }
+.execution-tools button { padding:8px 12px; border:1px solid #b5a180; border-radius:3px; background:#ebe0c9; color:#30464d; min-height:42px; }
+.execution-log-list,.execution-dependencies { list-style:none; padding:0; margin:12px 0; max-height:220px; overflow:auto; }
+.execution-log-list li,.execution-dependencies li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #d7c8ab; font-size:13px; }
+.execution-log-list li span,.execution-dependencies li span { min-width:0; overflow-wrap:anywhere; }
+.execution-log-list button,.execution-dependencies button { font-size:12px; flex-shrink:0; }
+.execution-add-dependency { display:flex; gap:8px; }
+.execution-add-dependency label { flex:1; min-width:0; }
+.execution-add-dependency select { width:100%; height:42px; min-width:0; padding:8px; border:1px solid #c5af88; background:#fff9ef; border-radius:4px; }
+.execution-reuse { padding-top:4px; margin-top:18px; border-top:1px solid #d7c8ab; }
+@media(max-width:760px) {
+ .app-shell .main-navigation.floating-tab-bar { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
+ .app-shell .nav-link { padding:4px 1px; font-size:11px; min-width:0; }
+ .app-shell .nav-link>span:last-child { white-space:nowrap; }
+ .daily-heading { min-height:112px; padding:20px 18px; gap:10px; }
+ .daily-heading h1 { font-size:27px; }
+ .daily-heading button { padding:8px 10px; font-size:12px; }
+ .daily-date { font-size:11px; letter-spacing:.06em; }
+ .daily-toolbar { flex-direction:column; align-items:stretch; gap:12px; margin:16px 0; }
+ .daily-tabs { align-self:flex-start; }
+ .daily-summary>div { padding:16px 11px; }
+ .daily-summary strong { font-size:26px; }
+ .daily-summary small { font-size:11px; }
+ .daily-task { padding:16px 11px; gap:11px; }
+ .calendar-grid { gap:3px; }
+ .calendar-day { min-height:60px; gap:4px; padding:5px 1px; }
+ .calendar-day strong { font-size:16px; }
+ .calendar-day small { font-size:9px; }
+ .calendar-records-heading { align-items:flex-start; flex-wrap:wrap; }
+ .execution-log-form { grid-template-columns:minmax(0,1fr) minmax(65px,.65fr) auto; gap:6px; }
+ .execution-tools button { padding:8px; }
+}

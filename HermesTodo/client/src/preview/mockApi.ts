@@ -1,3 +1,4 @@
+import type { Execution } from "../../../shared/execution";
 import { repeatProgress, type Checkin } from "../cloud/checkins";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
 /**
@@ -15,6 +16,7 @@ type ContextItem = {
   createdAt: string; updatedAt: string;
 };
 type TaskItem = {
+  execution?: Execution;
   id: string; title: string; notes: string; priority: "high" | "medium" | "low";
   dueAt: string | null; isCompleted: boolean; completedAt: string | null;
   contextId: string | null; parentTaskId: string | null;
@@ -129,6 +131,7 @@ function taskRecord(task: TaskItem) {
     return {...item,
       isCompleted:recurring?progress.cycleCompleted:item.isCompleted,
       completedAt:recurring?history.find(x=>x.cycleAt===progress.cycleAt)?.completedAt??null:item.completedAt,
+      checkins:history,
       inheritsRepeat:schedule!==item,
       checkinCount:progress.checkinCount,scheduledCount:progress.scheduledCount,
       completionRate:progress.completionRate,cycleAt:progress.cycleAt

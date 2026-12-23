@@ -9,8 +9,10 @@ import { MedievalCrest } from "./MedievalCrest";
 import { AILogo } from "./AILogo";
 
 const links = [
+  { to: "/today", label: "今日", end: true, glyph: "compass" },
   { to: "/", label: "场景", end: true, glyph: "fleur" },
   { to: "/inbox", label: "待办清单", end: true, glyph: "inbox" },
+  { to: "/calendar", label: "日历", end: true, glyph: "calendar" },
   { to: "/ai", label: "AI", end: false, glyph: "ai" }
 ] satisfies Array<{ to: string; label: string; end: boolean; glyph: string }>;
 
@@ -46,7 +48,7 @@ export function AppShell() {
         <nav className="main-navigation floating-tab-bar" aria-label="主导航">
           {links.map((link) => {
             const active = link.to === "/"
-              ? pathname === "/" || pathname === "/contexts" || pathname.startsWith("/contexts/")
+              ? pathname === "/" || pathname === "/contexts" || pathname.startsWith("/contexts/") || pathname.startsWith("/lists/")
               : pathname === link.to || (link.to === "/inbox" && pathname.startsWith("/inbox/"));
             return (
               <Link key={link.to} to={link.to}
@@ -65,7 +67,8 @@ export function AppShell() {
         <div className="mobile-brand"><FleurDeLis size={22}/><span>HermesTodo</span></div>
         <main className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
-            <span className="app-edition"><span className="edition-dot"/> MANUSCRIPT EDITION <span className="edition-separator">/</span> 一册属于你的行动手稿</span>\n            {!cloudMode ? (
+            <span className="app-edition"><span className="edition-dot"/> MANUSCRIPT EDITION <span className="edition-separator">/</span> 一册属于你的行动手稿</span>
+            {!cloudMode ? (
               <button type="button" className="logout-button" aria-label="退出登录" title="退出登录"
                 onClick={() => void logout()}><HeraldicIcon name="logout" size={19}/></button>
             ) : null}

@@ -1,3 +1,4 @@
+import { executionSchema } from "../../../shared/execution";
 import { SqliteError } from "better-sqlite3";
 import { Router } from "express";
 import { z } from "zod";
@@ -10,6 +11,7 @@ import { createTaskRepository, SubtaskDepthError } from "../repositories/taskRep
 const nullableId = z.string().min(1).nullable();
 const createSchema = z.object({
   title: z.string().trim().min(1).max(200),
+  execution: executionSchema.optional(),
   notes: z.string().max(4000).default(""),
   priority: prioritySchema.default("medium"),
   dueAt: z.string().datetime({ offset: true }).nullable().default(null),

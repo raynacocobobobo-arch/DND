@@ -1,3 +1,4 @@
+import { readExecution, type Execution } from "../../../shared/execution";
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 
@@ -7,6 +8,7 @@ import { repeatProgress, type Checkin } from "../domain/checkins";
 interface TaskRow {
   id: string;
   title: string;
+  execution: string;
   notes: string;
   priority: Priority;
   due_at: string | null;
@@ -21,6 +23,8 @@ interface TaskRow {
 }
 
 export interface TaskRecord {
+  execution: Execution;
+  checkins: Checkin[];
   id: string;
   title: string;
   notes: string;
@@ -42,6 +46,7 @@ export interface TaskRecord {
 }
 
 export interface CreateTaskInput {
+  execution?: Execution;
   title: string;
   notes?: string;
   priority?: Priority;
@@ -65,6 +70,8 @@ function mapRow(row: TaskRow, subtasks: TaskRecord[] = [], records: Checkin[] = 
     dueAt:schedule.due_at,createdAt:schedule.created_at
   },records,now);
   return {
+    execution: readExecution(JSON.parse(row.execution || "{}")),
+    checkins: records,
     id: row.id,
     title: row.title,
     notes: row.notes,
@@ -170,6 +177,7 @@ export function createTaskRepository(db: Database.Database, clock:()=>Date = ()=
       timestamp,
       timestamp
     );
+    if(input.execution)db.prepare("UPDATE tasks SET execution = ? WHERE id = ?").run(JSON.stringify(input.execution),id);
     return find(id)!;
   }
 
@@ -195,6 +203,7 @@ export function createTaskRepository(db: Database.Database, clock:()=>Date = ()=
       now.toISOString(),
       id
     );
+    if(input.execution)db.prepare("UPDATE tasks SET execution = ? WHERE id = ?").run(JSON.stringify(input.execution),id);
     return find(id);
   }
 

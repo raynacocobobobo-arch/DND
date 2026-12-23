@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
+import type { Execution } from "../../../shared/execution";
+import type { Checkin } from "../cloud/checkins";
 import type { Priority, RepeatInterval, Task } from "../../../shared/contracts";
 import { apiRequest } from "../api/client";
 
-export type TaskRecord = Task & { subtasks: TaskRecord[]; checkinCount?:number; scheduledCount?:number; completionRate?:number;cycleAt?:string|null;inheritsRepeat?:boolean };
+export type TaskRecord = Task & { execution?:Execution; checkins?:Checkin[]; subtasks: TaskRecord[]; checkinCount?:number; scheduledCount?:number; completionRate?:number;cycleAt?:string|null;inheritsRepeat?:boolean };
 export type TaskSort = "priority" | "dueDate" | "createdAt";
 
 export interface TaskInput {
   title: string;
+  execution?: Execution;
   notes?: string;
   priority?: Priority;
   dueAt?: string | null;
@@ -73,7 +76,7 @@ function reconcileAfterQuietPeriod(client: ReturnType<typeof useQueryClient>) {
   },1200);
 }
 
-type CompletionState = Pick<TaskRecord, "isCompleted" | "completedAt" | "checkinCount" | "completionRate">;
+type CompletionState = Pick<TaskRecord, "isCompleted" | "completedAt" | "checkinCount" | "completionRate" | "checkins">;
 type ToggleContext = {
   duplicate: boolean;
   snapshots: Array<{ key: QueryKey; state: CompletionState }>;
@@ -101,6 +104,11 @@ function optimisticCompletion(task: TaskRecord): TaskRecord {
   const next: TaskRecord = {...task,isCompleted,
     completedAt:isCompleted?new Date().toISOString():null};
   if (isRepeating(task)) {
+    if(task.cycleAt){
+      const cycle=new Date(task.cycleAt).getTime();
+      const history=(task.checkins??[]).filter(x=>Date.parse(x.cycleAt)!==cycle);
+      next.checkins=isCompleted?[...history,{taskId:task.id,cycleAt:task.cycleAt,completedAt:next.completedAt!}]:history;
+    }
     next.checkinCount = Math.max(0,(task.checkinCount??0)+(isCompleted?1:-1));
     if ((task.scheduledCount??0)>0) {
       next.completionRate = Math.round(next.checkinCount/task.scheduledCount!*100);
@@ -110,6 +118,7 @@ function optimisticCompletion(task: TaskRecord): TaskRecord {
 }
 function mergeServerCompletion(task:TaskRecord, server:TaskRecord):TaskRecord {
   return {...task,isCompleted:server.isCompleted,completedAt:server.completedAt,
+    checkins:server.checkins??task.checkins,
     checkinCount:server.checkinCount??task.checkinCount,
     completionRate:server.completionRate??task.completionRate,
     scheduledCount:server.scheduledCount??task.scheduledCount,
@@ -157,7 +166,7 @@ export function useToggleTask() {
         if(!record)continue;
         snapshots.push({key,state:{
           isCompleted:record.isCompleted,completedAt:record.completedAt,
-          checkinCount:record.checkinCount,completionRate:record.completionRate
+          checkinCount:record.checkinCount,completionRate:record.completionRate,checkins:record.checkins
         }});
         queryClient.setQueryData<TaskRecord[]>(key,current=>
           current?.map(item=>visitTask(item,id,optimisticCompletion)));

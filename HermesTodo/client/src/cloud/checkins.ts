@@ -30,7 +30,7 @@ function localParts(iso:string) {
 function localIso(y:number,m:number,d:number,h:number,min:number) {
   return new Date(Date.UTC(y,m-1,d,h-8,min)).toISOString();
 }
-function initialOccurrence(task:RecurringInput):Date {
+export function initialOccurrence(task:RecurringInput):Date {
   const anchor = task.dueAt || task.createdAt;
   const custom = /^每周([一二三四五六日])$/.exec(task.repeatRule);
   const monthly = /^每月(\d{1,2})日$/.exec(task.repeatRule);

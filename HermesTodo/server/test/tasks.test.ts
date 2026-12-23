@@ -205,3 +205,12 @@ describe("task API", () => {
     expect(response.body).toHaveLength(2);
   });
 });
+
+test('persists dependencies and dated actual time while rejecting invalid work logs',async()=>{
+  const execution={dependencyIds:['prerequisite'],workLog:[{id:'entry',day:'2026-12-23',minutes:45}]};
+  const created=await agent.post('/api/tasks').send({title:'执行记录',execution}).expect(201);
+  expect(created.body.execution).toEqual(execution);
+  const patched=await agent.patch('/api/tasks/'+created.body.id).send({execution:{dependencyIds:[],workLog:[]}}).expect(200);
+  expect(patched.body.execution).toEqual({dependencyIds:[],workLog:[]});
+  await agent.patch('/api/tasks/'+created.body.id).send({execution:{dependencyIds:[],workLog:[{id:'bad',day:'2026-12-23',minutes:-2}]}}).expect(400);
+});
