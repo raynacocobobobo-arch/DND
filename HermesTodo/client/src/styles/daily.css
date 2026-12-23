@@ -155,3 +155,39 @@
  .execution-log-form input,.execution-add-dependency select{min-height:34px;font-size:13px}
  .execution-tools button{min-height:34px;font-size:11px}
 }
+
+@media(max-width:760px){
+ .tp-page{height:calc(100dvh - 64px - env(safe-area-inset-bottom));min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 10px}
+ .tp-page .tp-header{padding-bottom:7px}
+ .tp-page .tp-header h1{font-size:20px}
+ .tp-page .tp-header-caption{font-size:10px;margin-top:2px}
+ .tp-page .tp-primary-action{min-height:32px;padding:6px 8px;font-size:10px}
+ .tp-page .tp-toolbar{margin:7px 0 4px}
+ .tp-page .tp-switch button{min-height:30px;padding:5px 10px;font-size:11px}
+ .tp-page .tp-toolbar-count{font-size:10px}
+ .tp-page .tp-date-group{padding-bottom:9px}
+ .tp-page .tp-date-head{min-height:35px}
+ .tp-page .tp-date-head h2{top:8px}
+ .tp-page .tp-date-glyph{top:2px;width:27px;height:27px;min-width:27px;font-size:14px}
+ .tp-page .tp-project{padding:2px 0 7px}
+ .tp-page .tp-project-time{top:7px;font-size:9px}
+ .tp-page .tp-project-card{min-height:28px}
+ .tp-page .tp-project-link>strong{font-size:13px}
+ .tp-page .tp-project-meta{font-size:9px}
+ .tp-page .tp-check{width:18px;height:18px;min-height:18px;flex-basis:18px}
+ .tp-page .tp-repeat-trigger,.tp-page .tp-collapse-trigger{width:25px;min-width:25px;height:26px;min-height:26px;font-size:17px}
+ .tp-page .tp-inline-children{margin-top:2px;padding-left:15px}
+ .tp-page .tp-inline-child{min-height:27px;padding:3px 0;gap:6px}
+ .tp-page .tp-inline-child-detail>span{font-size:12px}
+ .tp-page .tp-inline-child-detail>small{font-size:9px}
+ .context-detail-page{height:calc(100dvh - 64px - env(safe-area-inset-bottom));min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+ .context-detail-header{min-height:38px;flex:0 0 auto}
+ .context-detail-header h1{font-size:17px}
+ .context-detail-header p{font-size:10px;margin:1px 0}
+ .context-detail-page>.search-control{flex:0 0 auto}
+ .context-detail-page>.search-control input{min-height:35px;font-size:13px}
+ .context-detail-page>.task-section{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:5px}
+ .context-detail-page>.task-section .section-heading{padding:5px 0}
+ .context-detail-page>.task-section .task-row{min-height:43px;padding:7px 5px}
+ .context-detail-page>.quick-add{flex:0 0 auto;min-height:37px}
+}
