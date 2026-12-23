@@ -5,6 +5,8 @@ import { queryClient } from "./api/queryClient";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { AppShell } from "./components/AppShell";
 import { LoginPage } from "./pages/LoginPage";
+import { DailyPage } from "./pages/DailyPage";
+import { CalendarPage } from "./pages/CalendarPage";
 import { HomePage } from "./pages/HomePage";
 import { TodoProjectsPage } from "./pages/TodoProjectsPage";
 import { TodoProjectDetailPage } from "./pages/TodoProjectDetailPage";
@@ -25,6 +27,8 @@ function AuthenticatedApp() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<ListsPage />} />
+        <Route path="today" element={<DailyPage />} />
+        <Route path="calendar" element={<CalendarPage />} />
         <Route path="inbox" element={<TodoProjectsPage />} />
         <Route path="inbox/:id" element={<TodoProjectDetailPage />} />
         <Route path="contexts" element={<Navigate to="/" replace />} />

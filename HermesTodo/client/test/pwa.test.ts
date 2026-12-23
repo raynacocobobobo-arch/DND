@@ -19,22 +19,40 @@ describe("PWA package", () => {
       theme_color: "#F7F1E7"
     });
     expect(manifest.icons).toEqual(expect.arrayContaining([
-      expect.objectContaining({ src: "./icons/icon-192.png", sizes: "192x192", type: "image/png" }),
-      expect.objectContaining({ src: "./icons/icon-512.png", sizes: "512x512", type: "image/png" })
+      expect.objectContaining({ src: expect.stringMatching(/^\.\/icons\/icon-192\.png(?:\?.*)?$/), sizes: "192x192", type: "image/png" }),
+      expect.objectContaining({ src: expect.stringMatching(/^\.\/icons\/icon-512\.webp(?:\?.*)?$/), sizes: "512x512", type: "image/webp" })
     ]));
     const html = readFileSync(resolve(clientRoot, "index.html"), "utf8");
     expect(html).toContain('rel="manifest" href="./manifest.webmanifest"');
-    expect(html).toContain('rel="apple-touch-icon" href="./icons/icon-192.png"');
+    expect(html).toMatch(/rel="apple-touch-icon" href="\.\/icons\/icon-192\.png(?:\?[^" ]*)?"/);
   });
 
   test.each([
     ["icon-192.png", 192],
-    ["icon-512.png", 512]
+    ["icon-512.webp", 512]
   ])("ships a real %s with the declared dimensions", (filename, size) => {
     const image = readFileSync(resolve(clientRoot, "public/icons", filename));
-    expect(image.subarray(1, 4).toString()).toBe("PNG");
-    expect(image.readUInt32BE(16)).toBe(size);
-    expect(image.readUInt32BE(20)).toBe(size);
+    if(filename.endsWith('.png')){
+      expect(image.subarray(1,4).toString()).toBe('PNG');
+      expect(image.readUInt32BE(16)).toBe(size);
+      expect(image.readUInt32BE(20)).toBe(size);
+    }else{
+      expect(image.subarray(0,4).toString()).toBe('RIFF');
+      expect(image.subarray(8,12).toString()).toBe('WEBP');
+      const kind=image.subarray(12,16).toString();
+      if(kind==='VP8X'){
+        expect(image.readUIntLE(24,3)+1).toBe(size);
+        expect(image.readUIntLE(27,3)+1).toBe(size);
+      }else if(kind==='VP8 '){
+        expect(image.readUInt16LE(26)&0x3fff).toBe(size);
+        expect(image.readUInt16LE(28)&0x3fff).toBe(size);
+      }else{
+        expect(kind).toBe('VP8L');
+        const dimensions=image.readUInt32LE(21);
+        expect((dimensions&0x3fff)+1).toBe(size);
+        expect(((dimensions>>>14)&0x3fff)+1).toBe(size);
+      }
+    }
   });
 
   test("registers the worker only in a secure context", async () => {

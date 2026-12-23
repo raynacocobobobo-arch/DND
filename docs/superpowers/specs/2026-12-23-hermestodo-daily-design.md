@@ -1,0 +1,6 @@
+# HermesTodo daily execution
+Approved scope: today and tomorrow lists, day-specific progress, global search, subtask progress, task dependencies, calendar and completion history, manual task time logging, reusable project checklists, existing fixed navigation and artwork.
+Excluded: collection inbox, postponement shortcuts, scene preparation cards, theme replacement, XP and badges.
+Keep the scene homepage at /. Add /today and /calendar. All dates use Asia/Shanghai. Count actionable leaf tasks, not both parents and children. Unscheduled tasks remain searchable. Repeating schedules and check-in history must survive day changes.
+Use the existing execution date (dueAt), with children inheriting their parent's schedule when their own is absent. Dependencies are advisory and visibly identify unfinished prerequisites; do not silently mark other tasks complete. Time is entered as actual minutes per day, not inferred from elapsed calendar time. Reuse creates an unchecked independent copy, resets dates and time logs, and remaps dependencies within the copied tree.
+Add optional execution JSON to tasks (dependencies and dated work log), keeping all existing fields and IDs. Prepare additive cloud SQL; publishing and applying production migration occur after review. Preserve current artwork and reuse it on the new pages. No new image generation is required.

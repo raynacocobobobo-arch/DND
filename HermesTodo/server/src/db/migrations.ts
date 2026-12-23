@@ -68,6 +68,10 @@ const migrations: Migration[] = [
       );
       CREATE INDEX IF NOT EXISTS task_checkins_task_cycle_idx ON task_checkins (task_id, cycle_at);
     `
+  },
+  {
+    version: 3,
+    sql: `ALTER TABLE tasks ADD COLUMN execution TEXT NOT NULL DEFAULT '{"dependencyIds":[],"workLog":[]}';`
   }
 ];
 

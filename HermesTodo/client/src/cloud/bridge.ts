@@ -1,3 +1,4 @@
+import { executionSchema, readExecution } from "../../../shared/execution";
 import { canonicalCycleAt, repeatProgress, type Checkin } from "./checkins";
 /**
  * Browser-only Supabase adapter for the public GitHub Pages build.
@@ -25,6 +26,7 @@ type DbContext = {
   created_at: string; updated_at: string;
 };
 type DbTask = {
+  execution?: unknown;
   id: string; title: string; notes: string; priority: string;
   due_at: string | null; is_completed: boolean; completed_at: string | null;
   context_id: string | null; parent_task_id: string | null;
@@ -176,6 +178,7 @@ function toTask(t: DbTask, all: DbTask[], includeChildren = true, checkins: DbCh
     repeatRule:schedule.repeat_rule,dueAt:schedule.due_at,createdAt:schedule.created_at
   },records);
   return {
+    execution: readExecution(t.execution), checkins: records,
     id: t.id, title: t.title, notes: t.notes, priority: t.priority,
     dueAt: t.due_at, isCompleted: recurring ? progress.cycleCompleted : t.is_completed,
     completedAt: recurring
@@ -191,6 +194,7 @@ function toTask(t: DbTask, all: DbTask[], includeChildren = true, checkins: DbCh
   };
 }
 const taskFields = {
+  execution: "execution",
   title: "title", notes: "notes", priority: "priority", dueAt: "due_at",
   isCompleted: "is_completed", completedAt: "completed_at",
   contextId: "context_id", parentTaskId: "parent_task_id",
@@ -431,6 +435,7 @@ async function createContext(config: CloudConfig, value: JsonObject): Promise<Js
 async function createTask(config: CloudConfig, value: JsonObject): Promise<JsonObject> {
   const session = await accessToken(config);
   const row = {
+    ...(value.execution ? {execution:executionSchema.parse(value.execution)} : {}),
     user_id: session.user_id,
     title: String(value.title ?? "").trim(),
     notes: value.notes ?? "",
@@ -784,6 +789,7 @@ async function api(config: CloudConfig, endpoint: string, method: string, data: 
     }
     if (method === "PATCH") {
       const previous=await oneTask(config,tm[1]!);
+      if(data.execution) data.execution = executionSchema.parse(data.execution);
       const updates=fields(data,taskFields);
       // Switching to a recurring check-in must not inherit the prior permanent tick.
       if (previous.repeat_interval === "none" && data.repeatInterval && data.repeatInterval !== "none") {

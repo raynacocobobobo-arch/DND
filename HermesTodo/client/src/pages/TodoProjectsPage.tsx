@@ -116,7 +116,7 @@ export function TodoProjectsPage() {
                         <Link className="tp-project-link" to={"/inbox/" + encodeURIComponent(task.id)}>
                           <strong>{task.title}</strong>
                           <span className="tp-project-meta">
-                            {total === 0 ? <span>点击添加子待办</span> : null}
+                            {total === 0 ? <span>点击添加子待办</span> : <span>{task.subtasks.filter(child=>child.isCompleted).length}/{total} 已完成</span>}
                             {repeat ? <span className="tp-repeat">↻ {repeat}</span> : null}
                             {task.isCompleted ? <span>已完成</span> : null}
                           </span>
