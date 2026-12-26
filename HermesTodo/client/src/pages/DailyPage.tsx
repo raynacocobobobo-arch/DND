@@ -1,7 +1,7 @@
 import { useLiveTaskClock } from "../daily/useLiveTaskClock";
 import { useState } from 'react';
 import { fromZonedTime } from 'date-fns-tz';
-import { useTasks } from '../hooks/useTasks';
+import { useTasks, useUpdateTask } from '../hooks/useTasks';
 import { useContexts } from '../hooks/useContexts';
 import { TaskDetail } from '../components/TaskDetail';
 import { TaskCreateDialog } from '../components/TaskCreateDialog';
@@ -12,6 +12,8 @@ export function DailyPage(){
  const tasks=useTasks({sort:'dueDate'}),contexts=useContexts();
  const now=useLiveTaskClock(tasks),today=dayKey(now);
  const [offset,setOffset]=useState(0),[search,setSearch]=useState(''),[selected,setSelected]=useState<string>(),[creating,setCreating]=useState(false);
+ const [choosing,setChoosing]=useState(false),[chooseSearch,setChooseSearch]=useState(''),[chooseError,setChooseError]=useState('');
+ const updateTask=useUpdateTask();
  const date=shiftDay(today,offset),all=tasks.data??[],entries=flattenTasks(all,contexts.data??[]);
  const rows=dayRows(all,date,contexts.data??[]),done=rows.filter(x=>x.completed).length;
  const visible=search.trim()?searchTasks(entries,search):rows;
@@ -21,6 +23,7 @@ export function DailyPage(){
   <div className="daily-toolbar"><div className="daily-tabs" role="group" aria-label="执行日期">
    <button aria-pressed={offset===0} onClick={()=>setOffset(0)}>今日</button><button aria-pressed={offset===1} onClick={()=>setOffset(1)}>明日</button>
   </div><label className="daily-search"><span className="sr-only">搜索全部任务</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="搜索全部任务、备注或分类…"/></label></div>
+  <button type="button" className="daily-choose-button" onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从已有待办选择到{offset===1?'明日':'今日'}</button>
   {tasks.isError||contexts.isError?<p role="alert">读取失败，请检查网络。<button onClick={()=>{void tasks.refetch();void contexts.refetch();}}>重试</button></p>:tasks.isLoading||contexts.isLoading?<p>正在读取任务…</p>:<>
    {!search.trim()?<><section className="daily-summary" aria-label="每日进度">
     <div><span>已完成</span><strong>{done}<small> / {rows.length}</small></strong></div><div><span>待完成</span><strong>{rows.length-done}</strong></div><div><span>实际投入</span><strong>{minutesForDay(all,date)}<small> 分钟</small></strong></div>
@@ -29,5 +32,17 @@ export function DailyPage(){
   </>}
   {task?<TaskDetail key={task.id} task={task} contexts={contexts.data??[]} onClose={()=>setSelected(undefined)}/>:null}
   {creating?<TaskCreateDialog contexts={contexts.data??[]} initialDueAt={fromZonedTime(date+'T09:00:00','Asia/Shanghai').toISOString()} onClose={()=>setCreating(false)}/>:null}
+  {choosing?<div className="dialog-backdrop"><section className="form-dialog daily-choose-dialog" role="dialog" aria-modal="true" aria-labelledby="choose-title">
+    <div className="dialog-heading"><h2 id="choose-title">选择已有待办</h2><button type="button" aria-label="关闭" onClick={()=>setChoosing(false)}>×</button></div>
+    <p>选择后设为{offset===1?'明日':'今日'}任务。这里只显示未设日期的未完成任务。</p>
+    <input type="search" value={chooseSearch} onChange={e=>setChooseSearch(e.target.value)} placeholder="搜索任务或分类" aria-label="搜索可安排的待办"/>
+    {chooseError?<p role="alert" className="form-error">{chooseError}</p>:null}
+    <ul className="daily-choose-list">{searchTasks(entries,chooseSearch).filter(({task,parent})=>!parent&&!task.isCompleted&&!task.dueAt&&task.repeatInterval==='none').map(({task,path})=><li key={task.id}>
+      <span><strong>{task.title}</strong><small>{path}</small></span>
+      <button type="button" disabled={updateTask.isPending} onClick={()=>{setChooseError('');void updateTask.mutateAsync({id:task.id,dueAt:fromZonedTime(date+'T09:00:00','Asia/Shanghai').toISOString()}).then(()=>setChoosing(false)).catch(e=>setChooseError(e instanceof Error?e.message:'安排失败，请重试'));}}>添加</button>
+    </li>)}</ul>
+    {!searchTasks(entries,chooseSearch).some(({task,parent})=>!parent&&!task.isCompleted&&!task.dueAt&&task.repeatInterval==='none')?<p>没有符合条件的待办。</p>:null}
+  </section></div>:null}
  </section>;
 }
+

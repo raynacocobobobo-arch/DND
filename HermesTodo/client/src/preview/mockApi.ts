@@ -164,6 +164,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     status, headers: status === 204 ? undefined : { "content-type": "application/json" }
   });
   const error = (message: string, status = 400) => reply({ error: { code: "DEMO_ERROR", message } }, status);
+  if (path === "/api/data/export" && method === "GET") return reply({format:"hermestodo-backup-v2",exportedAt:nowISO(),source:"browser",...store});
   if (path === "/api/session") return reply({ authenticated: true });
   if (path === "/api/auth/login") return reply({ authenticated: true });
   if (path === "/api/auth/logout") return reply(null, 204);
@@ -328,3 +329,4 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
 };
 
 export {};
+
