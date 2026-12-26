@@ -1,0 +1,73 @@
+name: HermesTodo mobile backup validation
+on:
+  pull_request:
+    paths:
+      - "HermesTodo/**"
+      - ".github/workflows/hermestodo-mobile-backup-check.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: HermesTodo/package-lock.json
+      - run: npm ci
+        working-directory: HermesTodo
+      - run: npm run typecheck
+        working-directory: HermesTodo
+      - run: npx vite build
+        working-directory: HermesTodo
+        env:
+          VITE_STATIC_PREVIEW: "true"
+          HERMESTODO_PREVIEW: "true"
+      - name: Mobile layout and backup test
+        run: |
+          python3 -m pip install --quiet selenium
+          mkdir -p /tmp/testsite/DND/hermestodo
+          cp -a HermesTodo/dist/client/. /tmp/testsite/DND/hermestodo/
+          nohup python3 -m http.server 8090 --bind 127.0.0.1 --directory /tmp/testsite >/tmp/http.log 2>&1 &
+          cat > /tmp/check.py <<'PY'
+          import json
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.chrome.options import Options
+          from selenium.webdriver.support.ui import WebDriverWait
+          opts=Options()
+          for arg in ['--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=390,844']:
+              opts.add_argument(arg)
+          b=webdriver.Chrome(options=opts)
+          try:
+              b.get('http://127.0.0.1:8090/DND/hermestodo/#/')
+              wait=WebDriverWait(b,25)
+              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,'.backup-section button'))
+              data=b.execute_async_script("""
+                const done=arguments[0]; fetch('/api/data/export').then(r=>r.json()).then(done).catch(e=>done({error:String(e)}))
+              """)
+              assert data['format']=='hermestodo-backup-v2',data
+              assert len(data['lists']) and len(data['contexts']) and len(data['tasks']) and isinstance(data['checkins'],list),data
+              b.get('http://127.0.0.1:8090/DND/hermestodo/#/contexts/work')
+              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,'.context-detail-page .task-row'))
+              positions=b.execute_script("""
+                const q=document.querySelector('.context-detail-page > .quick-add').getBoundingClientRect();
+                const s=document.querySelector('.context-detail-page > .task-section').getBoundingClientRect();
+                return [q.bottom,s.top,getComputedStyle(document.querySelector('.context-detail-page > .quick-add')).position]
+              """)
+              assert positions[0]<=positions[1]+1 and positions[2]=='relative',positions
+              b.get('http://127.0.0.1:8090/DND/hermestodo/#/today')
+              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,'.daily-choose-button'))
+              b.find_element(By.CSS_SELECTOR,'.daily-choose-button').click()
+              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,'.daily-choose-list button'))
+              b.find_element(By.CSS_SELECTOR,'.daily-choose-list button').click()
+              wait.until(lambda d: not d.find_elements(By.CSS_SELECTOR,'.daily-choose-dialog'))
+              b.get('http://127.0.0.1:8090/DND/hermestodo/#/today')
+              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,'.daily-task'))
+              print('Mobile layout, JSON data and scheduling checks passed')
+          finally:
+              b.quit()
+          PY
+          python3 /tmp/check.py
