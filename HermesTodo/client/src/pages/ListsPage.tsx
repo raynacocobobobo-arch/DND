@@ -8,6 +8,7 @@ import { HeraldicIcon } from "../components/HeraldicIcon";
 import { ListCard } from "../components/ListCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ListForm } from "../components/ListForm";
+import { ExportData } from "../components/ExportData";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
 import { useCompleteList, useCreateList, useDeleteList, useLists, useReorderLists, useUpdateList, type ListRecord } from "../hooks/useLists";
 
@@ -130,6 +131,7 @@ export function ListsPage() {
           onDragEnd={()=>setDraggingId(undefined)}/>)}
       </ul>:<p className="empty-state dashboard-empty">还没有场景。先创建第一份场景。</p>}
       <p className="list-order-help">按住“移动”拖动调整场景顺序。</p>
+      <ExportData />
       {actionMessage?<p className="copy-toast list-action-toast" role="status">{actionMessage}</p>:null}
     </section>
 
@@ -155,3 +157,4 @@ export function ListsPage() {
       }}/>:null}
   </section>;
 }
+

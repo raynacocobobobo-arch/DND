@@ -30,7 +30,9 @@ export function TaskRow({ task, contexts, onOpen }: TaskRowProps) {
           {task.dueAt ? <time dateTime={task.dueAt}>{formatInTimeZone(task.dueAt, "Asia/Shanghai", "M月d日 HH:mm")}</time> : null}
           {context ? <Link to={`/contexts/${context.id}`}>{context.name}</Link> : null}
         </div> : null}
+        {toggle.isError ? <small role="alert" className="form-error">保存失败，请重试</small> : null}
       </div>
     </li>
   );
 }
+

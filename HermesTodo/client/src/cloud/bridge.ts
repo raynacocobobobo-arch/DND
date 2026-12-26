@@ -814,7 +814,23 @@ async function api(config: CloudConfig, endpoint: string, method: string, data: 
     }));
   }
   if (endpoint === "/api/data/export" && method === "GET") {
-    return jsonResponse(await edgeCall<JsonObject>(config, "hermestodo-data", { action: "export" }));
+    // Fetch all rows, including completed tasks and recurrence history. A
+    // bounded page avoids PostgREST's per-request row limit truncating backups.
+    async function allRows(table: string, order: string): Promise<JsonObject[]> {
+      const rows: JsonObject[] = [];
+      const size = 500;
+      for (let offset = 0; ; offset += size) {
+        const page = await rest<JsonObject[]>(config, `${table}?select=*&order=${order}&limit=${size}&offset=${offset}`);
+        if (!Array.isArray(page)) throw new Error("导出数据格式异常，请重试");
+        rows.push(...page);
+        if (page.length < size) return rows;
+      }
+    }
+    const [lists, contexts, tasks, checkins] = await Promise.all([
+      allRows("hermes_lists", "id.asc"), allRows("hermes_contexts", "id.asc"),
+      allRows("hermes_tasks", "id.asc"), allRows("hermes_task_checkins", "task_id.asc,cycle_at.asc")
+    ]);
+    return jsonResponse({format:"hermestodo-backup-v2", exportedAt:new Date().toISOString(), source:"cloud", lists, contexts, tasks, checkins});
   }
   if (endpoint === "/api/data/import" && method === "POST") {
     return jsonResponse(await edgeCall<JsonObject>(config, "hermestodo-data", { action: "import", payload: data.payload }));
@@ -848,3 +864,4 @@ export function installCloudBridge(): boolean {
   };
   return true;
 }
+
