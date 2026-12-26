@@ -1866,7 +1866,7 @@ function renderQuickHome(){
  '<div class="if6-stat-week"><div class="if6-week-upper"><span class="if6-stat-label">本周进度</span><strong class="if6-week-percent" style="--week-fit:'+percentFont+'px">'+percentText+'</strong></div>'+
  '<span class="if6-week-cal">'+weekly.toLocaleString('zh-CN')+' / '+target.toLocaleString('zh-CN')+' kcal</span>'+
  '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div>'+
- '<span class="if6-recent-divider" aria-hidden="true"></span><div class="if6-recent" aria-label="最近七天运动估算消耗 '+recentTotal+' 千卡，包含今天"><span class="if6-recent-label">最近7天</span><span class="if6-recent-value">'+recentTotal.toLocaleString('zh-CN')+' <small>kcal</small></span><span class="if6-recent-note">运动估算 · 含今天</span></div></section>'+
+ '<span class="if6-recent-divider" aria-hidden="true"></span><div class="if6-recent" aria-label="最近七天运动估算消耗 '+recentTotal+' 千卡，包含今天"><span class="if6-recent-label">最近7天</span><span class="if6-recent-value'+(recentTotal<1750?' is-below-target':'')+'">'+recentTotal.toLocaleString('zh-CN')+' <small>kcal</small></span><span class="if6-recent-note">运动估算 · 含今天</span></div></section>'+
  renderEatStrip()+
  '<section class="if6-grid" aria-label="今日十项运动、一项饮食记录及龙场悟道">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+
  renderDietCard(today)+renderZenCard(today)+'</section></div>'+
