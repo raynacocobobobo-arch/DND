@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest?v=5.23.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=5.23.0" />
   <link rel="icon" href="./icon-180.png?v=5.23.0" type="image/png" />
-  <title>健身记录 · V5.64.17</title>
+  <title>健身记录 · V5.64.18</title>
     <link rel="stylesheet" href="./app.css?v=5.13.3" />
   <link rel="stylesheet" href="./v519-one-screen.css?v=5.31.3" />
   <link rel="stylesheet" href="./v520-comic-sections.css?v=5.20.3" />
@@ -167,6 +167,19 @@ body[data-screen="overview"] .gym-empty{font-size:10px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="./v557-gym-food.css?v=5.64.15">
 <link rel="stylesheet" href="./v558-stat-details.css?v=5.64.6">
+<style id="rolling-seven-day-v56418">
+body[data-screen="overview"] .if6-stats{grid-template-columns:minmax(0,29fr) 1px minmax(0,39fr) 1px minmax(0,32fr)!important}
+body[data-screen="overview"] .if6-stat-week{padding:0 5px!important;grid-template-rows:minmax(25px,auto) minmax(14px,auto) 8px!important;row-gap:2px!important}
+body[data-screen="overview"] .if6-week-upper{min-height:25px!important}
+body[data-screen="overview"] .if6-week-cal{font-size:clamp(9px,2.4vw,12px)!important;white-space:nowrap!important;overflow:hidden!important}
+body[data-screen="overview"] .if6-week-percent{font-size:clamp(16px,4.3vw,23px)!important}
+body[data-screen="overview"] .if6-recent-divider{width:1px;margin:6px 0;background:#4d2e19;opacity:.55}
+body[data-screen="overview"] .if6-recent{min-width:0;padding:0 2px 0 6px;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#17100b;overflow:hidden}
+body[data-screen="overview"] .if6-recent-label{font:900 clamp(11px,3vw,15px)/1.1 "Songti SC","STSong",serif;white-space:nowrap}
+body[data-screen="overview"] .if6-recent-value{font:900 clamp(16px,4.4vw,25px)/1.05 Georgia,serif;color:#a12f21;white-space:nowrap;font-variant-numeric:tabular-nums}
+body[data-screen="overview"] .if6-recent-value small{font:700 9px Georgia,serif;color:#29170e}
+body[data-screen="overview"] .if6-recent-note{font:700 clamp(8px,2.2vw,10px)/1.1 "Songti SC",serif;white-space:nowrap}
+</style>
 </head>
 <body data-screen="overview">
 <div class="app">
@@ -176,6 +189,6 @@ body[data-screen="overview"] .gym-empty{font-size:10px;white-space:nowrap}
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden />
-<script src="./app.js?v=5.64.17"></script>
+<script src="./app.js?v=5.64.18"></script>
 </body>
 </html>

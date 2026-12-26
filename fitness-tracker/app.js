@@ -1843,6 +1843,8 @@ function renderQuickHome(){
   return {item,info,calories};
  }).sort((a,b)=>b.calories-a.calories);
  const weeklyDays=new Set(getWeekDates()),weekly=totalRecs(state.records.filter(r=>weeklyDays.has(r.date)))-weeklyLightDeduction(weeklyDays);
+ const recentDays=new Set(Array.from({length:7},(_,i)=>localDate(addDays(dateFromISO(today),-i))));
+ const recentTotal=totalRecs(state.records.filter(r=>recentDays.has(r.date)));
  const target=Number(state.settings.weeklyGoal)>0?Number(state.settings.weeklyGoal):1500;
  const percentage=Math.round(100*weekly/target);
  const fill=Math.max(0,Math.min(100,100*weekly/target));
@@ -1857,13 +1859,14 @@ function renderQuickHome(){
  '<img class="if6-header-art" src="./art/banner-crisp.webp?v=5.56.11" alt="" loading="eager" fetchpriority="high" aria-hidden="true">'+
  '<div class="if6-brand"><h1>外勤日志</h1><span class="if6-brand-date">'+safe(formatDate(today).replace(/-/g,'.'))+'</span>'+
  '<span class="if6-legion" lang="la">PRO IMPERATORE</span></div></header>'+
- '<section class="if6-stats" aria-label="今日消耗与本周进度"><span class="if6-stat-crest">'+IF6_CREST+'</span>'+
+ '<section class="if6-stats" aria-label="今日消耗、本周进度与最近七天运动消耗"><span class="if6-stat-crest">'+IF6_CREST+'</span>'+
  '<button type="button" class="if6-stat-today" data-wb-cal-open aria-label="今日消耗 '+dayTotal+' 千卡，查看明细">'+
  '<span class="if6-stat-label">今日消耗</span><span class="if6-stat-amount" style="--today-fit:'+todayFont+'px"><strong>'+todayText+'</strong><small>kcal</small></span></button>'+
  '<span class="if6-stat-divider" aria-hidden="true"></span>'+
  '<div class="if6-stat-week"><div class="if6-week-upper"><span class="if6-stat-label">本周进度</span><strong class="if6-week-percent" style="--week-fit:'+percentFont+'px">'+percentText+'</strong></div>'+
  '<span class="if6-week-cal">'+weekly.toLocaleString('zh-CN')+' / '+target.toLocaleString('zh-CN')+' kcal</span>'+
- '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div></section>'+
+ '<div class="if6-track" role="progressbar" aria-label="本周热量目标完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.max(0,percentage))+'"><span class="if6-track-fill" style="width:'+fill.toFixed(1)+'%"></span></div></div>'+
+ '<span class="if6-recent-divider" aria-hidden="true"></span><div class="if6-recent" aria-label="最近七天运动估算消耗 '+recentTotal+' 千卡，包含今天"><span class="if6-recent-label">最近7天</span><span class="if6-recent-value">'+recentTotal.toLocaleString('zh-CN')+' <small>kcal</small></span><span class="if6-recent-note">运动估算 · 含今天</span></div></section>'+
  renderEatStrip()+
  '<section class="if6-grid" aria-label="今日十项运动、一项饮食记录及龙场悟道">'+tiles.map(({item,info,calories})=>if6Tile(item,info,calories)).join('')+
  renderDietCard(today)+renderZenCard(today)+'</section></div>'+
