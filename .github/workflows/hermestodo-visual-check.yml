@@ -60,6 +60,8 @@ jobs:
               for page in ['#/','#/lists/l2','#/contexts/c','#/today','#/inbox','#/calendar']:
                 b.get(url+page)
                 w.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.main-navigation .nav-link'))
+                # Simulate iPhone standalone safe areas.
+                b.execute_script("document.documentElement.style.setProperty('--device-top','59px');document.documentElement.style.setProperty('--device-bottom','34px')")
                 measured=b.execute_script("""
                   const nav=document.querySelector('.main-navigation'), links=[...nav.querySelectorAll('.nav-link')], n=nav.getBoundingClientRect();
                   const visible=links.map(x=>x.getBoundingClientRect());
@@ -67,13 +69,20 @@ jobs:
                 """)
                 assert measured['overflow']<=2,(width,page,measured)
                 assert len(measured['widths'])==4 and max(measured['widths'])-min(measured['widths'])<2,(width,page,measured)
-                assert measured['navBottom']<=measured['viewport']+1,(width,page,measured)
+                assert abs(measured['navBottom']-measured['viewport'])<=1,(width,page,measured)
+                inset=b.execute_script("return parseFloat(getComputedStyle(document.querySelector('.app-content')).paddingTop)")
+                assert inset>=69,(width,page,inset)
+                if page in ['#/today','#/calendar']:
+                  art=b.execute_script("return getComputedStyle(document.querySelector('.daily-heading')).backgroundImage")
+                  assert 'hero-desktop.avif' in art,(width,page,art)
                 if page=='#/':
                   w.until(lambda d:len(d.find_elements(By.CSS_SELECTOR,'.list-card'))==2)
                   bounds=b.execute_script("""
                     return [...document.querySelectorAll('.list-card')].map(card=>{const c=card.getBoundingClientRect();return [...card.querySelectorAll('.list-card-actions > button,.list-more-trigger')].map(btn=>{const r=btn.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1})})
                   """)
                   assert all(all(row) for row in bounds),(width,bounds)
+                  art=b.execute_script("const a=document.querySelector('.scene-home-art');return [a.getBoundingClientRect().width,a.getBoundingClientRect().height,a.naturalWidth]")
+                  assert art[2]>=1200 and art[1]>=art[0]*.5,(width,art)
                 if page=='#/lists/l2':
                   w.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.context-card-actions button'))
                   assert [x.text for x in b.find_elements(By.CSS_SELECTOR,'.context-card-actions button')]==['编辑','复制','删除']
