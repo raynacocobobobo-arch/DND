@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe,expect,it } from "vitest";
 import { LOCAL_DATA_KEY, LOCAL_MODE_KEY, parseBackup, saveLocal } from "../src/local/backup";
 
