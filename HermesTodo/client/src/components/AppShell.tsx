@@ -5,7 +5,6 @@ import { useAuth } from "../auth/AuthProvider";
 import { isCloudMode } from "../cloud/config";
 import { FleurDeLis, HeraldicDivider } from "./HeraldicArt";
 import { HeraldicIcon } from "./HeraldicIcon";
-import { MedievalCrest } from "./MedievalCrest";
 
 const links = [
   { to: "/today", label: "今日", end: true, glyph: "compass" },
@@ -40,7 +39,7 @@ export function AppShell() {
         <HeraldicDivider className="sidebar-divider"/>
         <span className="sidebar-nav-caption">目录 / INDEX</span>
         <nav className="main-navigation floating-tab-bar" aria-label="主导航">
-          {links.map((link) => {
+          {links.map((link, index) => {
             const active = link.to === "/"
               ? pathname === "/" || pathname === "/contexts" || pathname.startsWith("/contexts/") || pathname.startsWith("/lists/")
               : pathname === link.to || (link.to === "/inbox" && pathname.startsWith("/inbox/"));
@@ -48,7 +47,7 @@ export function AppShell() {
               <Link key={link.to} to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={`nav-link${active ? " nav-link-active" : ""}`}>
-                <MedievalCrest name={link.glyph} size={25}/>
+                <span aria-hidden="true" className="chronicle-nav-icon" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}art/chronicle-navigation.png")`, backgroundPosition: `${index * 100 / 3}% center` }}/>
                 <span>{link.label}</span>
               </Link>
             );
