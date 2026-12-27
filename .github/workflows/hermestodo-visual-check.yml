@@ -28,6 +28,9 @@ jobs:
       - name: Check mobile pages
         run: |
           python3 -m pip install --quiet selenium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-microhei
+          fc-cache -f
           mkdir -p /tmp/site/DND/hermestodo /tmp/visual
           cp -a HermesTodo/dist/client/. /tmp/site/DND/hermestodo/
           nohup python3 -m http.server 8090 --bind 127.0.0.1 --directory /tmp/site >/tmp/http.log 2>&1 &
@@ -81,7 +84,7 @@ jobs:
                     return [a.bottom,s.top,s.bottom,n.top]
                   """)
                   assert rect[0]<=rect[1]+1 and rect[2]<=rect[3]+1,(width,rect)
-                if width==390: b.save_screenshot('/tmp/visual/'+page.replace('#/','').replace('/','-')+'.png')
+                if width==390: b.save_screenshot('/tmp/visual/'+(page.replace('#/','').replace('/','-') or 'home')+'.png')
             print('Responsive layout checks passed for 320, 375, 390, and 430px')
           finally:b.quit()
           PY
