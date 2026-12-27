@@ -37,3 +37,16 @@ it('opens calendar selected date with daily records',async()=>{
  expect(await screen.findByRole('button',{name:'检查相机'})).toBeInTheDocument();
  expect(screen.getByRole('button',{name:new RegExp('^'+today)})).toHaveAttribute('aria-pressed','true');
 });
+it('keeps the selected date and records in the displayed month',async()=>{
+ window.history.replaceState({},'','/calendar');render(<App/>);
+ await screen.findByRole('button',{name:new RegExp('^'+today)});
+ const next=new Date(today.slice(0,7)+'-01T12:00Z');
+ next.setUTCMonth(next.getUTCMonth()+2,0);
+ next.setUTCDate(Math.min(next.getUTCDate(),Number(today.slice(-2))));
+ const expected=next.toISOString().slice(0,10);
+ await userEvent.click(screen.getByRole('button',{name:'下个月'}));
+ expect(screen.getByRole('button',{name:new RegExp('^'+expected)})).toHaveAttribute('aria-pressed','true');
+ expect(screen.getByRole('heading',{name:expected})).toBeInTheDocument();
+ await userEvent.click(screen.getByRole('button',{name:'今天'}));
+ expect(screen.getByRole('heading',{name:today})).toBeInTheDocument();
+});

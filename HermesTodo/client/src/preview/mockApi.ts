@@ -47,29 +47,19 @@ const makeTask = (title: string, contextId: string | null, dueAt: string | null,
   contextId, parentTaskId: null, repeatInterval: "none", repeatRule: "",
   createdAt: nowISO(), updatedAt: nowISO()
 });
-const seed: DemoStore = { lists: [], contexts: [], checkins: [], tasks: [] };
+// Each synchronous request starts from the last saved snapshot. A failed
+// write must never become the basis for a later edit.
 function read(): DemoStore {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<DemoStore>;
-      if (Array.isArray(parsed.contexts) && Array.isArray(parsed.tasks)) {
-        const lists = Array.isArray(parsed.lists) ? parsed.lists : [];
-        const contexts = parsed.contexts;
-        return { lists, contexts, tasks: parsed.tasks,checkins:Array.isArray(parsed.checkins)?parsed.checkins:[] };
-      }
-    }
-  } catch {
-    // Private browsing can deny localStorage. The demo still works in memory.
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) return { lists: [], contexts: [], tasks: [], checkins: [] };
+  const data = JSON.parse(raw);
+  const { lists = [], contexts, tasks, checkins = [] } = data;
+  if (![lists, contexts, tasks, checkins].every(Array.isArray)) {
+    throw new Error("Invalid local task data");
   }
-  return seed;
+  return { ...data, lists, checkins };
 }
-let store = read();
-function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* nonpersistent demo */ }
-}
-persist();
-function getTasks(search: URLSearchParams) {
+function getTasks(store: DemoStore, search: URLSearchParams) {
   let records = store.tasks.filter(t => t.parentTaskId === null);
   if (search.has("contextId")) records = records.filter(t => t.contextId === search.get("contextId"));
   if (search.get("scope") === "inbox") records = records.filter(t => t.contextId === null);
@@ -82,9 +72,9 @@ function getTasks(search: URLSearchParams) {
     if (sort === "dueDate") return (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999") || weight[a.priority] - weight[b.priority];
     return weight[a.priority] - weight[b.priority] || (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999");
   });
-  return records.map(taskRecord);
+  return records.map(task => taskRecord(store, task));
 }
-function getContexts(search = new URLSearchParams()) {
+function getContexts(store: DemoStore, search = new URLSearchParams()) {
   const listId = search.get("listId");
   return store.contexts.filter(c => !listId || c.listId === listId)
     .sort((a, b) => a.sortOrder - b.sortOrder).map(c => ({
@@ -92,7 +82,7 @@ function getContexts(search = new URLSearchParams()) {
       incompleteCount: store.tasks.filter(t => t.contextId === c.id && !t.isCompleted).length
     }));
 }
-function getLists() {
+function getLists(store: DemoStore) {
   return [...store.lists].sort((a,b)=>a.sortOrder-b.sortOrder).map(list => {
     const scenes=store.contexts.filter(c=>c.listId===list.id);
     const sceneIds=new Set(scenes.map(c=>c.id));
@@ -109,7 +99,7 @@ function getLists() {
     };
   });
 }
-function taskRecord(task: TaskItem) {
+function taskRecord(store: DemoStore, task: TaskItem) {
   const decorate=(item:TaskItem) => {
     const history=store.checkins.filter(x=>x.taskId===item.id);
     const parent=item.parentTaskId ? store.tasks.find(x=>x.id===item.parentTaskId) : null;
@@ -127,7 +117,7 @@ function taskRecord(task: TaskItem) {
   };
   return {...decorate(task),subtasks:store.tasks.filter(t=>t.parentTaskId===task.id).map(t=>({...decorate(t),subtasks:[]}))};
 }
-function createTask(data: Partial<TaskItem>) {
+function createTask(store: DemoStore, data: Partial<TaskItem>) {
   const task = { ...makeTask(String(data.title ?? "").trim(), data.contextId ?? null, data.dueAt ?? null), ...data };
   if (task.parentTaskId) {
     task.contextId = null;
@@ -135,12 +125,15 @@ function createTask(data: Partial<TaskItem>) {
 
   }
   store.tasks.push(task);
-  persist();
-  return taskRecord(task);
+  return taskRecord(store, task);
 }
 function bodyOf(init?: RequestInit): Record<string, any> {
   try { return JSON.parse(String(init?.body ?? "{}")) as Record<string, any>; } catch { return {}; }
 }
+const reply = (payload: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(payload), {
+  status, headers: status === 204 ? undefined : { "content-type": "application/json" }
+});
+const error = (message: string, status = 400) => reply({ error: { code: "DEMO_ERROR", message } }, status);
 const originalFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const url = new URL(input instanceof Request ? input.url : String(input), location.href);
@@ -148,28 +141,46 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
   const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
   const path = url.pathname;
   const data = bodyOf(init);
-  const reply = (payload: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(payload), {
-    status, headers: status === 204 ? undefined : { "content-type": "application/json" }
-  });
-  const error = (message: string, status = 400) => reply({ error: { code: "DEMO_ERROR", message } }, status);
-  if (path === "/api/data/export" && method === "GET") return reply({format:"hermestodo-backup-v2",exportedAt:nowISO(),source:"browser",...store});
   if (path === "/api/session") return reply({ authenticated: true });
   if (path === "/api/auth/login") return reply({ authenticated: true });
   if (path === "/api/auth/logout") return reply(null, 204);
-  if (path === "/api/lists" && method === "GET") return reply(getLists());
+  let store: DemoStore;
+  try {
+    store = read();
+  } catch {
+    return error("无法读取本机数据，已停止写入。请检查浏览器存储权限或从备份恢复。", 500);
+  }
+  const response = handleRequest(store, url, method, data);
+  if (response.ok && method !== "GET") {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch {
+      return error("未保存，请检查设备剩余空间和浏览器存储权限后重试。", 507);
+    }
+  }
+  return response;
+};
+
+function handleRequest(store: DemoStore, url: URL, method: string, data: ReturnType<typeof bodyOf>) {
+  const path = url.pathname;
+  if (path === "/api/data/export" && method === "GET") return reply({format:"hermestodo-backup-v2",exportedAt:nowISO(),source:"browser",...store});
+  if (path === "/api/lists" && method === "GET") return reply(getLists(store));
   if (path === "/api/lists" && method === "POST") {
     const name=String(data.name ?? "").trim();
     if(!name) return error("请输入清单名称");
     const item: ListItem = { id:id(), name, icon:String(data.icon||"compass"), color:String(data.color||DEFAULT_SCENE_COLOR),
       sortOrder:store.lists.length, createdAt:nowISO(), updatedAt:nowISO() };
-    store.lists.push(item); persist();
+    store.lists.push(item);
     return reply({ ...item, sceneCount:0, taskCount:0, incompleteCount:0 },201);
   }
   if (path === "/api/lists/reorder" && method === "POST") {
     const ids=Array.isArray(data.orderedIds)?data.orderedIds.map(String):[];
-    if(ids.length!==store.lists.length) return error("清单排序数据无效");
-    ids.forEach((listId:string,index:number)=>{const item=store.lists.find(x=>x.id===listId);if(item)item.sortOrder=index;});
-    persist(); return reply({ok:true});
+    const positions = new Map<string, number>(ids.map((id:string, index:number) => [id, index]));
+    if (ids.length !== store.lists.length || store.lists.some(item => !positions.has(item.id))) {
+      return error("场景已变更，请刷新后重新排序");
+    }
+    for (const item of store.lists) item.sortOrder = positions.get(item.id)!;
+    return reply({ok:true});
   }
   const lcm=/^\/api\/lists\/([^/]+)\/complete$/.exec(path);
   if(lcm && method==="POST"){
@@ -190,7 +201,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
         updatedCount++;
       }
     }
-    persist();return reply({updatedCount,completed});
+    return reply({updatedCount,completed});
   }
   const lm=/^\/api\/lists\/([^/]+)$/.exec(path);
   if(lm){
@@ -200,8 +211,8 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
       if(typeof data.name==="string"&&data.name.trim()) item.name=data.name.trim();
       if(typeof data.icon==="string") item.icon=data.icon;
       if(typeof data.color==="string") item.color=data.color;
-      item.updatedAt=nowISO(); persist();
-      const view=getLists().find(x=>x.id===item.id);
+      item.updatedAt=nowISO();
+      const view=getLists(store).find(x=>x.id===item.id);
       return reply(view);
     }
     if(method==="DELETE"){
@@ -209,37 +220,37 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
       store.lists=store.lists.filter(x=>x.id!==item.id);
       store.contexts=store.contexts.filter(x=>x.listId!==item.id);
       for(const task of store.tasks) if(task.contextId&&sceneIds.has(task.contextId)) task.contextId=null;
-      persist();return reply(null,204);
+      return reply(null,204);
     }
   }
-  if (path === "/api/contexts" && method === "GET") return reply(getContexts(url.searchParams));
+  if (path === "/api/contexts" && method === "GET") return reply(getContexts(store, url.searchParams));
   if (path === "/api/contexts" && method === "POST") {
     if (!String(data.name ?? "").trim()) return error("请输入情境名称");
     const listId=String(data.listId || store.lists[0]?.id || "");
     const item: ContextItem = { id: id(), name: data.name.trim(), icon: data.icon || "folder",
       color: data.color || DEFAULT_SCENE_COLOR, sortOrder: store.contexts.filter(x=>x.listId===listId).length,
       listId: listId || null, createdAt: nowISO(), updatedAt: nowISO() };
-    store.contexts.push(item); persist(); return reply({ ...item, incompleteCount: 0 }, 201);
+    store.contexts.push(item); return reply({ ...item, incompleteCount: 0 }, 201);
   }
   const cm = /^\/api\/contexts\/([^/]+)$/.exec(path);
   if (cm) {
     const c = store.contexts.find(x => x.id === cm[1]);
     if (!c) return error("情境不存在", 404);
     if (method === "PATCH") {
-      Object.assign(c, data, { updatedAt: nowISO() }); persist();
+      Object.assign(c, data, { updatedAt: nowISO() });
       return reply({ ...c, incompleteCount: store.tasks.filter(x => x.contextId === c.id && !x.isCompleted).length });
     }
     if (method === "DELETE") {
       store.contexts = store.contexts.filter(x => x.id !== c.id);
       for (const t of store.tasks) if (t.contextId === c.id) t.contextId = null;
-      persist(); return reply(null, 204);
+      return reply(null, 204);
     }
   }
-  if (path === "/api/tasks" && method === "GET") return reply(getTasks(url.searchParams));
+  if (path === "/api/tasks" && method === "GET") return reply(getTasks(store, url.searchParams));
   if (path === "/api/tasks" && method === "POST") {
     if (!String(data.title ?? "").trim()) return error("请输入任务名称");
     if (data.parentTaskId && !store.tasks.some(x => x.id === data.parentTaskId)) return error("父任务不存在");
-    return reply(createTask(data), 201);
+    return reply(createTask(store, data), 201);
   }
   const tm = /^\/api\/tasks\/([^/]+)(\/toggle)?$/.exec(path);
   if (tm) {
@@ -256,25 +267,21 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
         } else {
           store.checkins.push({taskId:t.id,cycleAt:progress.cycleAt,completedAt:nowISO()});
         }
-        persist();
-        return reply(taskRecord(t));
+        return reply(taskRecord(store, t));
       }
       t.isCompleted = !t.isCompleted;
       t.completedAt = t.isCompleted ? nowISO() : null;
-      t.updatedAt = nowISO(); persist(); return reply(taskRecord(t));
+      t.updatedAt = nowISO(); return reply(taskRecord(store, t));
     }
     if (method === "PATCH") {
       Object.assign(t, data, { updatedAt: nowISO() });
       if(data.repeatInterval&&data.repeatInterval!=="none"){t.isCompleted=false;t.completedAt=null;}
-      persist(); return reply(taskRecord(t));
+      return reply(taskRecord(store, t));
     }
     if (method === "DELETE") {
       store.tasks = store.tasks.filter(x => x.id !== t.id && x.parentTaskId !== t.id);
-      persist(); return reply(null, 204);
+      return reply(null, 204);
     }
   }
   return error(`该功能未包含在演示版：${method} ${path}`, 404);
-};
-
-export {};
-
+}

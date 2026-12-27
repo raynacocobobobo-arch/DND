@@ -1,5 +1,6 @@
+import { CalendarDays, ListChecks, Sunrise } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
 import { isCloudMode } from "../cloud/config";
@@ -7,11 +8,11 @@ import { FleurDeLis, HeraldicDivider } from "./HeraldicArt";
 import { HeraldicIcon } from "./HeraldicIcon";
 
 const links = [
-  { to: "/today", label: "今日", end: true, glyph: "compass" },
-  { to: "/", label: "场景", end: true, glyph: "fleur" },
-  { to: "/inbox", label: "待办清单", end: true, glyph: "inbox" },
-  { to: "/calendar", label: "日历", end: true, glyph: "calendar" }
-] satisfies Array<{ to: string; label: string; end: boolean; glyph: string }>;
+  { to: "/today", label: "今日", Icon: Sunrise },
+  { to: "/", label: "场景", Icon: FleurDeLis },
+  { to: "/inbox", label: "待办清单", Icon: ListChecks },
+  { to: "/calendar", label: "日历", Icon: CalendarDays }
+];
 
 export function AppShell() {
   const { logout } = useAuth();
@@ -19,7 +20,9 @@ export function AppShell() {
   const cloudMode = isCloudMode();
   // Route changes must not inherit a previous screen's scroll offset, which
   // can place the next screen's controls behind fixed iPhone navigation bars.
-  useEffect(() => {
+  const content = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (content.current) content.current.scrollTop = 0;
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [pathname]);
@@ -39,7 +42,7 @@ export function AppShell() {
         <HeraldicDivider className="sidebar-divider"/>
         <span className="sidebar-nav-caption">目录 / INDEX</span>
         <nav className="main-navigation floating-tab-bar" aria-label="主导航">
-          {links.map((link, index) => {
+          {links.map((link) => {
             const active = link.to === "/"
               ? pathname === "/" || pathname === "/contexts" || pathname.startsWith("/contexts/") || pathname.startsWith("/lists/")
               : pathname === link.to || (link.to === "/inbox" && pathname.startsWith("/inbox/"));
@@ -47,7 +50,7 @@ export function AppShell() {
               <Link key={link.to} to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={`nav-link${active ? " nav-link-active" : ""}`}>
-                <span aria-hidden="true" className="chronicle-nav-icon" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}art/chronicle-navigation.png")`, backgroundPosition: `${index * 100 / 3}% center` }}/>
+                <link.Icon size={22} aria-hidden="true"/>
                 <span>{link.label}</span>
               </Link>
             );
@@ -58,7 +61,7 @@ export function AppShell() {
       </aside>
       <div className="hermes-main-frame">
         <div className="mobile-brand"><FleurDeLis size={22}/><span>HermesTodo</span></div>
-        <main className="app-content" id="main-content" tabIndex={-1}>
+        <main ref={content} className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
             <span className="app-edition"><span className="edition-dot"/> MANUSCRIPT EDITION <span className="edition-separator">/</span> 一册属于你的行动手稿</span>
             {!cloudMode && import.meta.env.VITE_STATIC_PREVIEW !== "true" ? (

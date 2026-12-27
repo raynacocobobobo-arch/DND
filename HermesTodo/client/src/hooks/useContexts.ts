@@ -20,7 +20,10 @@ export function useCreateContext() {
   return useMutation({
     mutationFn: (input: { name: string; icon?: string; color?: string; listId?: string | null }) =>
       apiRequest<ContextRecord>("/api/contexts", { method: "POST", body: JSON.stringify(input) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["contexts"] })
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["contexts"] }),
+      queryClient.invalidateQueries({ queryKey: ["lists"] })
+    ])
   });
 }
 
@@ -40,6 +43,7 @@ export function useDeleteContext() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["contexts"] }),
+        queryClient.invalidateQueries({ queryKey: ["lists"] }),
         queryClient.invalidateQueries({ queryKey: ["tasks"] })
       ]);
     }

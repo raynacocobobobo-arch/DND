@@ -11,7 +11,17 @@ async function bootstrap() {
   if (import.meta.env.VITE_STATIC_PREVIEW === "true") {
     // Preserve the current preview API and local migration behavior.
     await import("./preview/mockApi");
-    await prepareLocalMode();
+    try {
+      await prepareLocalMode();
+    } catch {
+      createRoot(document.getElementById("root")!).render(
+        <main className="local-migration">
+          <p role="alert">无法打开本机待办。请检查浏览器存储权限和设备剩余空间。</p>
+          <button onClick={() => window.location.reload()}>重试</button>
+        </main>
+      );
+      return;
+    }
   }
 
   createRoot(document.getElementById("root")!).render(

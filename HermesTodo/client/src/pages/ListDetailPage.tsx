@@ -85,21 +85,21 @@ export function ListDetailPage() {
       :contexts.data?.length?<ul className="context-grid scene-home-grid" aria-label="分类列表">
         {contexts.data.map(context=><ContextCard key={context.id} context={context}
           onEdit={()=>{setEditing(context);setFormOpen(true);}}
-          onCopy={()=>void copyContext(context)}
+          onCopy={()=>void copyContext(context).catch(()=>setError("复制失败，请检查剪贴板权限后重试"))}
           onDelete={()=>setDeleting(context)}/>)}
       </ul>:<p className="empty-state dashboard-empty">这份场景还没有分类。创建第一个分类后，再往里面添加任务。</p>}
     </section>
 
     {deleting?<ConfirmDialog title="删除分类？" message="分类内的任务不会删除，会移入独立的待办清单。"
       pending={remove.isPending} onCancel={()=>setDeleting(undefined)}
-      onConfirm={()=>void remove.mutateAsync(deleting.id).then(()=>setDeleting(undefined))}/>:null}
+      onConfirm={()=>remove.mutateAsync(deleting.id).then(()=>setDeleting(undefined))}/>:null}
     {formOpen?<ContextForm context={editing} entityLabel="分类" pending={create.isPending||update.isPending}
       onCancel={()=>setFormOpen(false)}
       onSubmit={(input)=>{
         const action=editing
           ? update.mutateAsync({id:editing.id,...input})
           : create.mutateAsync({...input,listId:id});
-        void action.then(()=>setFormOpen(false));
+        return action.then(()=>setFormOpen(false));
       }}/>:null}
   </section>;
 }

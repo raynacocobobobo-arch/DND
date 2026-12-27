@@ -5,8 +5,8 @@
 .hermes-sidebar .brand-name{font-family:Georgia,serif;letter-spacing:.16em}
 .hermes-sidebar .brand-subtitle{font-family:Georgia,serif;letter-spacing:.13em;font-size:9px}
 .hermes-sidebar .sidebar-nav-caption{font-family:Georgia,serif;letter-spacing:.16em;color:#bfa77f}
-.hermes-sidebar .nav-link{border-radius:3px!important;margin-block:4px}
-.hermes-sidebar .nav-link-active{background:#8b4239!important;box-shadow:inset 3px 0 #e2c58b}
+.hermes-sidebar .nav-link{border-radius:3px;margin-block:4px}
+.hermes-sidebar .nav-link-active{background:#8b4239;box-shadow:inset 3px 0 #e2c58b}
 .editorial-dashboard .editorial-main.v7-manuscript{position:relative;padding-top:18px;padding-bottom:40px;max-width:1450px}
 .v7-masthead{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:0 4px 13px;border-bottom:1px solid #c7a9777a;color:#e2cc9f;font:11px/1.5 Georgia,serif;letter-spacing:.15em}
 .v7-masthead-label{display:flex;align-items:center;gap:9px}
@@ -45,11 +45,11 @@
 .editorial-dashboard .v7-index{background:#172c38!important;border:1px solid #bda16f!important;border-radius:2px!important;box-shadow:0 10px 22px #06101a44}
 .editorial-dashboard .v7-index .side-card-heading h2{font-family:"Songti SC",serif;letter-spacing:.08em}
 .editorial-dashboard .v7-ai-note{border-radius:2px!important;border:1px solid #c6a676!important}
-.contexts-page>.ios-page-header,.context-detail-page>.ios-page-header,.ai-page>.ios-page-header{min-height:125px!important;border-radius:2px!important;border:1px solid #b9986280!important;padding:25px!important}
-.contexts-page>.ios-page-header h1,.context-detail-page>.ios-page-header h1,.ai-page>.ios-page-header h1{font-family:"Songti SC","Noto Serif CJK SC",serif!important;font-size:32px!important;letter-spacing:.1em}
+.contexts-page>.ios-page-header,.context-detail-page>.ios-page-header,.ai-page>.ios-page-header{min-height:125px;border-radius:2px;border:1px solid #b9986280;padding:25px}
+.contexts-page>.ios-page-header h1,.context-detail-page>.ios-page-header h1,.ai-page>.ios-page-header h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:32px;letter-spacing:.1em}
 .contexts-page .context-card,.context-detail-page .parchment-panel,.ai-page .ai-workspace{border-radius:2px!important;border:1px solid #c9b48e!important;box-shadow:0 8px 24px #0a111e2a}
 .contexts-page .context-grid{gap:14px}
-.form-dialog,.confirm-dialog{border-radius:3px!important;border:1px solid #bca274!important;background:#f7eddb!important}
+.form-dialog,.confirm-dialog{border-radius:3px;border:1px solid #bca274;background:#f7eddb}
 .form-dialog .dialog-heading,.confirm-dialog .dialog-heading{font-family:"Songti SC",serif}
 .form-dialog input,.form-dialog textarea,.form-dialog select{border-radius:3px!important}
 @media(min-width:761px) and (max-width:1280px){.editorial-dashboard .dashboard-layout.v7-desk{grid-template-columns:1fr}.editorial-dashboard .dashboard-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -73,7 +73,7 @@
 .editorial-dashboard .v7-ledger{padding:17px 14px!important}
 .editorial-dashboard .v7-ledger .board-title h2{font-size:23px}
 .editorial-dashboard .v7-ledger .board-heading{gap:12px}
-.contexts-page>.ios-page-header,.context-detail-page>.ios-page-header,.ai-page>.ios-page-header{min-height:92px!important;padding:18px!important}
+.contexts-page>.ios-page-header,.context-detail-page>.ios-page-header,.ai-page>.ios-page-header{min-height:92px;padding:18px}
 }
 @media(max-width:340px){.v7-masthead-date{display:none}.v7-intro-mark{display:none}}
 @media(prefers-reduced-motion:reduce){.v7-capture-row button{transition:none}}

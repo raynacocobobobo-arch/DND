@@ -255,10 +255,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ht-save{border:1px solid #bc9d70;background:#803832;color:#f7e9d0;cursor:pointer;padding:13px;min-height:48px;font-weight:600}
 .ht-modal button:disabled{opacity:.6}
 @media(max-width:760px){
-  .app-shell .main-navigation.floating-tab-bar{position:fixed!important;bottom:env(safe-area-inset-bottom)!important;left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:7px 10px 9px!important;border:0!important;border-top:1px solid #b59560!important;border-radius:0!important;background:#0c1b26!important;box-shadow:0 -8px 24px #040e17a1!important}
-  .app-shell .nav-link{min-height:52px!important}
-  .app-shell .hermes-main-frame{padding-bottom:calc(138px + env(safe-area-inset-bottom))!important}
-  .app-shell .app-content{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
   .ht-timeline{padding:51px 15px 180px;min-height:100dvh}
   .ht-heading h1{font-size:29px;margin-top:10px}
   .ht-heading p{font-size:12px}
@@ -372,46 +368,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tp-child-action{border:0;background:none;color:#c2a781;padding:4px;cursor:pointer;font-size:12px;flex-shrink:0}
 .tp-empty-inline{padding:15px;margin:0;font-size:13px}
 .tp-cycle-hint{margin:20px 0 0;padding:14px 15px;border-left:2px solid #a8bb86;background:#1a3138;color:#c3c9b2;font-size:12px;line-height:1.8}
-.tp-confirm-overlay{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:#000b}
-.tp-confirm-box{width:min(100%,420px);padding:25px;border:1px solid #b29463;background:#172833;box-shadow:0 20px 50px #0008}
-.tp-confirm-box h2{margin:0 0 17px;font:500 22px "Songti SC",serif}
-.tp-confirm-box p{color:#baae9a;font-size:14px;line-height:1.7}
-.tp-confirm-box form{display:grid;gap:20px}
-.tp-confirm-box label{display:grid;gap:10px;font-size:13px}
-.tp-confirm-box input{min-height:44px;padding:10px;color:#f4e3c7;background:#10202a;border:1px solid #a48e6f}
-.tp-confirm-box div:last-child{display:flex;justify-content:flex-end;gap:10px}
-.tp-confirm-box button{border:1px solid #a99772;background:#2a3b42;color:#ead7b5;min-height:42px;padding:8px 16px;cursor:pointer}
-.tp-confirm-box .tp-danger-button{background:#8b3b34;color:#fff1e0}
-@media(max-width:760px){
- .tp-page,.tp-detail{padding:56px 14px calc(185px + env(safe-area-inset-bottom));min-height:100dvh}
- .tp-header h1,.tp-detail h1{font-size:29px}
- .tp-header-actions{gap:11px 17px;margin-top:20px}
- .tp-primary-action{margin-left:0;padding-inline:12px}
- .tp-toolbar{margin:18px auto}
- .tp-switch button{padding:9px 14px;min-height:43px}
- .tp-date-head{margin-left:50px;gap:10px}
- .tp-date-head h2{font-size:14px}
- .tp-date-head>time{font-size:11px}
- .tp-project-list{margin-left:70px}
- .tp-project{padding-left:14px}
- .tp-project-time{left:-70px;width:53px;font-size:11px}
- .tp-project-card{gap:9px;padding:13px 11px}
- .tp-project-link>strong{font-size:15px}
- .tp-project-meta{gap:7px 10px;font-size:11px}
- .tp-project-arrow{font-size:23px}
- .tp-detail-title-row{gap:12px}
- .tp-detail-master-check{margin-top:6px}
- .tp-detail-metadata{gap:8px}
- .tp-workspace{padding:17px 12px;margin-top:19px}
- .tp-workspace-title h2{font-size:24px}
- .tp-add-child input{font-size:13px}
- .tp-add-child button{padding-inline:10px}
- .tp-child{gap:9px}
- .tp-child-content>span{font-size:14px}
- .tp-child-action{font-size:11px;padding-inline:2px}
- .tp-confirm-overlay{align-items:end;padding:0}
- .tp-confirm-box{width:100%;padding:22px 17px calc(32px + env(safe-area-inset-bottom))}
-}
 
 
 /* To-do timeline: in-place collapsible children and direct recurrence controls. */
@@ -462,14 +418,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tp-repeat-save{background:#863b34;color:#f4e7d0;font-weight:600}
 .tp-repeat-dialog-actions button:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:760px){
- .tp-project-card{gap:8px;padding:12px 9px}
- .tp-project-tools{flex-direction:column;gap:4px}
- .tp-project-tools button{min-width:35px;min-height:35px}
- .tp-project-link{gap:8px}
- .tp-inline-children{padding:6px 9px 13px 12px}
- .tp-inline-child{gap:8px}
- .tp-inline-child>span{font-size:13px}
- .tp-inline-child>time{font-size:10px}
  .tp-repeat-overlay{align-items:flex-end;padding:0}
  .tp-repeat-dialog{width:100%;max-height:94dvh;padding:22px 17px calc(28px + env(safe-area-inset-bottom))}
  .tp-repeat-fields{gap:10px}
@@ -575,27 +523,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tp-page .tp-inline-children>p{font-size:11px;color:#999f9a;margin:5px 0 0 29px;background:transparent}
 .tp-page .tp-empty{margin:18px auto;padding:14px;color:#9c9f9d;border:0;background:transparent;font-size:13px}
 .tp-page .tp-error{max-width:760px}
-@media(max-width:760px){
-  .tp-page{--tp-rail:clamp(95px,26vw,117px);padding:25px 14px calc(168px + env(safe-area-inset-bottom))}
-  .tp-page .tp-header h1{font-size:23px}
-  .tp-page .tp-primary-action{padding:8px;font-size:11px}
-  .tp-page .tp-date-head h2{font-size:11px;width:calc(var(--tp-rail) - 21px)}
-  .tp-page .tp-project-list{margin-left:calc(var(--tp-rail) + 17px)}
-  .tp-page .tp-project-dot{left:-21px}
-  .tp-page .tp-project-time{left:calc(-1 * (var(--tp-rail) + 9px));width:calc(var(--tp-rail) - 17px);font-size:11px}
-  .tp-page .tp-project-card{gap:6px}
-  .tp-page .tp-project-link>strong{font-size:15px}
-  .tp-page .tp-project-tools{gap:0}
-  .tp-page .tp-repeat-trigger{min-width:28px;width:28px;font-size:22px}
-  .tp-page .tp-collapse-trigger{min-width:22px;width:22px;font-size:18px}
-  .tp-page .tp-inline-child{gap:6px}
-  .tp-page .tp-inline-child-detail>span{font-size:14px}
-  .tp-page .tp-inline-repeat{flex-basis:27px;width:27px;min-width:27px}
-}
-@media(max-width:350px){
-  .tp-page{--tp-rail:85px;padding-left:10px;padding-right:10px}
-  .tp-page .tp-project-tools{flex-direction:column}
-}
 
 
 /* Clear project/subtask hierarchy without extra captions or badges. */
@@ -642,16 +569,4 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .tp-page .tp-collapse-trigger{
   color:#969f9b;
-}
-@media(max-width:760px){
-  .tp-page .tp-inline-children{padding-left:19px;padding-right:0}
-  .tp-page .tp-project-tools{flex-direction:row;gap:0}
-  .tp-page .tp-repeat-trigger,.tp-page .tp-inline-repeat{
-    width:31px;min-width:31px;height:34px;min-height:34px;
-  }
-  .tp-page .tp-inline-child{gap:7px}
-}
-@media(max-width:350px){
-  .tp-page .tp-inline-children{padding-left:14px}
-  .tp-page .tp-project-tools{flex-direction:row}
 }

@@ -53,10 +53,12 @@ describe("responsive authenticated shell", () => {
     const inbox = await screen.findByRole("link", { name: "待办清单" });
     document.documentElement.scrollTop = 360;
     document.body.scrollTop = 360;
+    screen.getByRole("main").scrollTop = 360;
     await user.click(inbox);
     await waitFor(() => expect(window.location.pathname).toBe("/inbox"));
     expect(document.documentElement.scrollTop).toBe(0);
     expect(document.body.scrollTop).toBe(0);
+    expect(screen.getByRole("main").scrollTop).toBe(0);
   });
 
   test("provides a keyboard skip link and a focusable main target", async () => {

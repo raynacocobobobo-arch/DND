@@ -9,17 +9,22 @@ import { dayKey,dayRows,flattenTasks,minutesForDay } from '../daily/model';
 export function CalendarPage(){
  const tasks=useTasks({sort:'dueDate'}),contexts=useContexts();
  const now=useLiveTaskClock(tasks),today=dayKey(now);
- const [selected,setSelected]=useState(today),[month,setMonth]=useState(today.slice(0,7)),[taskId,setTaskId]=useState<string>();
+ const [selected,setSelected]=useState(today),[taskId,setTaskId]=useState<string>();
  const all=tasks.data??[],entries=flattenTasks(all,contexts.data??[]);
  const task=entries.find(x=>x.task.id===taskId)?.task;
  const rows=dayRows(all,selected,contexts.data??[]);
  const timedEntries=entries.filter(x=>x.task.execution?.workLog.some(log=>log.day===selected));
  const timedOnly=timedEntries.filter(x=>!rows.some(row=>row.task.id===x.task.id));
+ const month=selected.slice(0,7);
  const first=new Date(month+'-01T12:00:00Z'),year=first.getUTCFullYear(),m=first.getUTCMonth();
  const total=new Date(Date.UTC(year,m+1,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7;
- function moveMonth(delta:number){const d=new Date(Date.UTC(year,m+delta,1,12));setMonth(d.toISOString().slice(0,7));}
+ function moveMonth(delta:number){
+   const last=new Date(Date.UTC(year,m+delta+1,0));
+   last.setUTCDate(Math.min(Number(selected.slice(-2)),last.getUTCDate()));
+   setSelected(last.toISOString().slice(0,10));
+ }
  return <section className="daily-page calendar-page">
-  <header className="daily-heading"><div><p className="daily-date">完成记录与时间投入</p><h1>任务日历</h1></div><button onClick={()=>{setMonth(today.slice(0,7));setSelected(today);}}>今天</button></header>
+  <header className="daily-heading"><div><p className="daily-date">完成记录与时间投入</p><h1>任务日历</h1></div><button onClick={()=>setSelected(today)}>今天</button></header>
   <div className="calendar-month"><button aria-label="上个月" onClick={()=>moveMonth(-1)}>‹</button><h2>{year}年{m+1}月</h2><button aria-label="下个月" onClick={()=>moveMonth(1)}>›</button></div>
   {tasks.isError||contexts.isError?<p role="alert">读取记录失败。<button onClick={()=>{void tasks.refetch();void contexts.refetch();}}>重试</button></p>:tasks.isLoading||contexts.isLoading?<p>正在读取记录…</p>:<>
    <div className="calendar-grid" role="group" aria-label="月历">

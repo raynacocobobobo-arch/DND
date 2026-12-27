@@ -355,25 +355,6 @@ button:disabled { opacity: .53; cursor: not-allowed; }
   .hero-content { width:85%; }
 }
 @media (max-width: 760px) {
-  .app-shell { display:block; }
-  .hermes-sidebar { display:contents; }
-  .hermes-brand,.sidebar-divider,.sidebar-nav-caption,.sidebar-art,.sidebar-motto { display:none; }
-  .main-navigation.floating-tab-bar {
-    position:fixed; z-index:30; left:50%; right:auto; bottom:calc(10px + env(safe-area-inset-bottom));
-    display:grid; width:min(calc(100% - 28px),460px); grid-template-columns:repeat(3,1fr);
-    gap:6px; margin:0; padding:7px; border:1px solid #c09c6d;
-    border-radius:10px; background:#142630f5; box-shadow:0 8px 30px #070d15a8;
-    backdrop-filter:blur(17px); transform:translateX(-50%);
-  }
-  .nav-link { flex-direction:column; gap:4px; justify-content:center; min-height:50px; padding:5px 8px; border-radius:6px; color:#d1c4ad; font-size:11px; }
-  .nav-link-active { background:#6f2929c9; color:#fff0d4; }
-  .nav-link-active::before { display:none; }
-  .nav-link svg { width:18px; height:18px; }
-  .hermes-main-frame { width:100%; margin:0; }
-  .app-shell:has(.preview-banner) .hermes-main-frame { padding-top:35px; }
-  .mobile-brand { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; color:#dfbf86; font:22px Georgia,serif; background:#0e1a23; border-bottom:1px solid #a17d4e5e; }
-  .app-content { min-height:calc(100vh - 48px); padding:12px 16px calc(160px + env(safe-area-inset-bottom)); }
-  .app-utility-row { min-height:28px; margin:0 0 9px; }
   .app-edition { font-size:9px; }
   .dashboard-hero { min-height:186px; }
   .hero-content { width:100%; padding:16px 19px; }

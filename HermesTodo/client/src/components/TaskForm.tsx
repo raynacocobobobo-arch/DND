@@ -59,7 +59,7 @@ export function TaskForm({
         <label>截止日期<input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></label>
         <label>截止时间<input type="time" value={dueTime} onChange={(event) => setDueTime(event.target.value)} disabled={!dueDate} /></label>
       </div>
-      <details className="task-more-options" open={Boolean(task)}>
+      <details className="task-more-options" open={Boolean(task?.notes || (task && task.repeatInterval !== "none"))}>
         <summary>更多选项 <span>备注、重复</span></summary>
         <div className="task-extra-fields">
           <label>备注<textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={4000} rows={3} /></label>

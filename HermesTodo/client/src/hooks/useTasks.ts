@@ -39,6 +39,7 @@ function useTaskMutation<TInput>(mutationFn: (input: TInput) => Promise<unknown>
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        queryClient.invalidateQueries({ queryKey: ["lists"] }),
         queryClient.invalidateQueries({ queryKey: ["contexts"] })
       ]);
     }
@@ -196,6 +197,7 @@ export function useToggleTask() {
       // lists stale now; refresh once after rapid check-ins have finished.
       void queryClient.invalidateQueries({queryKey:["tasks"],refetchType:"none"});
       void queryClient.invalidateQueries({queryKey:["contexts"],refetchType:"none"});
+      void queryClient.invalidateQueries({queryKey:["lists"],refetchType:"none"});
       reconcileAfterQuietPeriod(queryClient);
     }
   });

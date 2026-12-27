@@ -15,16 +15,23 @@ export function ListForm({
 }: {
   list?: ListRecord;
   pending?: boolean;
-  onSubmit(input: { name: string; icon: string; color: string }): void;
+  onSubmit(input: { name: string; icon: string; color: string }): void | Promise<void>;
   onCancel(): void;
 }) {
   const [name,setName]=useState(list?.name ?? "");
   const [icon,setIcon]=useState(canonicalCrestName(list?.icon ?? "compass"));
   const color = list?.color ?? DEFAULT_SCENE_COLOR;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [error,setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(name.trim()) onSubmit({name:name.trim(),icon,color});
+    if (!name.trim()) return;
+    setError("");
+    try {
+      await onSubmit({ name: name.trim(), icon, color });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "未保存，请重试");
+    }
   }
 
   return <div className="dialog-backdrop" role="presentation">
@@ -41,7 +48,8 @@ export function ListForm({
             </button>)}
           </div>
         </div>
-        <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>取消</button>
+        {error && <p role="alert" className="form-error">{error}</p>}
+          <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>取消</button>
           <button type="submit" className="primary-button" disabled={pending||!name.trim()}>{list ? "保存" : "创建场景"}</button></div>
       </form>
     </section>

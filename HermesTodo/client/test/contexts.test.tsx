@@ -123,6 +123,29 @@ describe("lists and scenes interface", () => {
     expect(await screen.findByRole("link", { name: /客户项目/ })).toBeInTheDocument();
   });
 
+  test("moves a scene without dragging and rolls back a failed reorder", async () => {
+    window.history.replaceState({}, "", "/");
+    const lists = [travelList, { ...travelList, id: "work", name: "拍摄", sortOrder: 1 }];
+    let order: string[] = [];
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
+      if (input === "/api/session") return jsonResponse({ authenticated: true });
+      if (input === "/api/lists") return jsonResponse(lists);
+      if (input === "/api/lists/reorder") {
+        order = JSON.parse(String(init?.body)).orderedIds;
+        return jsonResponse({ error: { message: "未保存" } }, 507);
+      }
+      throw new Error("Unexpected request " + input);
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "移动 出国旅行" }));
+    expect(screen.getByRole("button", { name: "上移" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "下移" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("未保存");
+    expect(order).toEqual(["work", "travel-list"]);
+    expect(screen.getAllByRole("button", { name: /^移动 / })[0]).toHaveAccessibleName("移动 出国旅行");
+  });
+
   test("confirms bulk completion and toggles the whole list back to incomplete", async () => {
     window.history.replaceState({}, "", "/");
     const state = { ...travelList, taskCount: 2, incompleteCount: 2 };

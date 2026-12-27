@@ -20,7 +20,7 @@ export function ContextForm({
 }: {
   context?: ContextRecord;
   pending?: boolean;
-  onSubmit(input: { name: string; icon: string; color: string }): void;
+  onSubmit(input: { name: string; icon: string; color: string }): void | Promise<void>;
   onCancel(): void;
   entityLabel?: string;
 }) {
@@ -28,9 +28,16 @@ export function ContextForm({
   const [icon, setIcon] = useState(canonicalCrestName(context?.icon ?? "folder"));
   const color = context?.color ?? DEFAULT_SCENE_COLOR;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [error,setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (name.trim()) onSubmit({ name: name.trim(), icon, color });
+    if (!name.trim()) return;
+    setError("");
+    try {
+      await onSubmit({ name: name.trim(), icon, color });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "未保存，请重试");
+    }
   }
 
   return (
@@ -47,6 +54,7 @@ export function ContextForm({
     </button>)}
   </div>
 </div>
+          {error && <p role="alert" className="form-error">{error}</p>}
           <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>取消</button><button type="submit" className="primary-button" disabled={pending || !name.trim()}>{context ? "保存" : `创建${entityLabel}`}</button></div>
         </form>
       </section>

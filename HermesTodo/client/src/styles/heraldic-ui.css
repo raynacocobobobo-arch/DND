@@ -88,8 +88,6 @@
 .form-dialog .primary-button{background:#18303b;color:#f5e4c5;border:1px solid #aa895d}
 .form-dialog .secondary-button{background:#efe2cc;border-color:#c2a77e;color:#594a3a}
 @media(max-width:760px){
-  .context-detail-page .task-section{padding:16px 13px}
-  .context-detail-page>.ios-page-header,
   .ai-page>.ios-page-header{padding:18px 14px!important;min-height:100px!important}
 }
 

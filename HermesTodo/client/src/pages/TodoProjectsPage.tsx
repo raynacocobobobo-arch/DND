@@ -106,7 +106,6 @@ export function TodoProjectsPage() {
                 const repeat = repeatLabel(task);
                 return (
                   <li key={task.id} className={"tp-project" + (task.isCompleted ? " tp-project-done" : "")}>
-                    <time className="tp-project-time" dateTime={eventDate(task)}>{formatInTimeZone(eventDate(task), zone, "HH:mm")}</time>
                     <span className="tp-project-dot" aria-hidden="true"/>
                     <div className="tp-project-shell">
                       <div className="tp-project-card">
@@ -116,6 +115,7 @@ export function TodoProjectsPage() {
                         <Link className="tp-project-link" to={"/inbox/" + encodeURIComponent(task.id)}>
                           <strong>{task.title}</strong>
                           <span className="tp-project-meta">
+                            <time className="tp-project-time" dateTime={eventDate(task)}>{formatInTimeZone(eventDate(task), zone, "HH:mm")}</time>
                             {total === 0 ? <span>点击添加子待办</span> : <span>{task.subtasks.filter(child=>child.isCompleted).length}/{total} 已完成</span>}
                             {repeat ? <span className="tp-repeat">↻ {repeat}</span> : null}
                             {task.isCompleted ? <span>已完成</span> : null}

@@ -5,10 +5,13 @@ import { MedievalCrest } from "./MedievalCrest";
 import type { ListRecord } from "../hooks/useLists";
 
 export function ListCard({
-  list, dragging, onEdit, onDelete, onCopy, onComplete, onDragStart, onDragOver, onDrop, onDragEnd
+  list, dragging, position, count, onMove, onEdit, onDelete, onCopy, onComplete, onDragStart, onDragOver, onDrop, onDragEnd
 }: {
   list: ListRecord;
   dragging?: boolean;
+  position: number;
+  count: number;
+  onMove(to: number): void;
   onEdit(): void;
   onDelete(): void;
   onCopy(): void;
@@ -18,20 +21,22 @@ export function ListCard({
   onDrop(): void;
   onDragEnd(): void;
 }) {
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<"move" | "more" | null>(null);
+  const moveRef = useRef<HTMLButtonElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = `scene-actions-${list.id}`;
 
   useEffect(() => {
-    if (!moreOpen) return;
+    if (!menu) return;
+    document.getElementById(menuId)?.scrollIntoView?.({ block: "nearest" });
     function handlePointerDown(event: PointerEvent) {
-      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
+      if (!actionsRef.current?.contains(event.target as Node)) setMenu(null);
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setMoreOpen(false);
-        triggerRef.current?.focus();
+        setMenu(null);
+        (menu === "move" ? moveRef : triggerRef).current?.focus();
       }
     }
     document.addEventListener("pointerdown", handlePointerDown);
@@ -40,15 +45,15 @@ export function ListCard({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [moreOpen]);
+  }, [menu, menuId]);
 
   function runAction(action: () => void) {
-    setMoreOpen(false);
+    setMenu(null);
     action();
   }
 
   return (
-    <li className={`context-card list-card${dragging ? " list-card-dragging" : ""}${moreOpen ? " list-card-menu-open" : ""}`}
+    <li className={`context-card list-card${dragging ? " list-card-dragging" : ""}${menu ? " list-card-menu-open" : ""}`}
       onDragOver={(event)=>{event.preventDefault(); onDragOver();}}
       onDrop={(event)=>{event.preventDefault(); onDrop();}}>
       <Link className="context-card-link" to={`/lists/${list.id}`}>
@@ -59,26 +64,31 @@ export function ListCard({
         <span className="context-name">{list.name}</span>
         <span className="context-count">{list.sceneCount} 个分类 · {list.incompleteCount} 件待办</span>
       </Link>
-      <div className="context-card-actions list-card-actions" aria-label={`${list.name} 场景操作`}>
+      <div ref={actionsRef} className="context-card-actions list-card-actions" aria-label={`${list.name} 场景操作`}>
         <button type="button" className="list-text-action list-drag-handle" draggable
-          aria-label={`移动 ${list.name}`} title="按住拖动排序"
-          onDragStart={(event)=>{event.stopPropagation(); setMoreOpen(false); onDragStart();}}
+          aria-label={`移动 ${list.name}`} title="点击移动或按住拖动排序" ref={moveRef}
+          aria-expanded={menu === "move"} aria-controls={menuId}
+          onClick={() => setMenu(menu === "move" ? null : "move")}
+          onDragStart={(event)=>{event.stopPropagation(); setMenu(null); onDragStart();}}
           onDragEnd={(event)=>{event.stopPropagation(); onDragEnd();}}>移动</button>
-        <button type="button" className="list-text-action" aria-label={`编辑 ${list.name}`} onClick={onEdit}>编辑</button>
-        <div className="list-card-more" ref={moreRef}>
+        <button type="button" className="list-text-action" aria-label={`编辑 ${list.name}`} onClick={() => runAction(onEdit)}>编辑</button>
+        <div className="list-card-more">
           <button type="button" className="list-text-action list-more-trigger"
-            ref={triggerRef} aria-label={`更多操作 ${list.name}`} aria-expanded={moreOpen}
-            aria-controls={menuId} onClick={() => setMoreOpen(current => !current)}>
+            ref={triggerRef} aria-label={`更多操作 ${list.name}`} aria-expanded={menu === "more"}
+            aria-controls={menuId} onClick={() => setMenu(menu === "more" ? null : "more")}>
             <Ellipsis size={17} strokeWidth={1.8} aria-hidden="true"/>
             <span>更多</span>
           </button>
-          {moreOpen ? <div id={menuId} className="list-card-menu" role="group" aria-label={`${list.name} 更多场景操作`}>
-            <button type="button" onClick={() => runAction(onCopy)}>复制场景内容</button>
-            <button type="button" disabled={list.taskCount === 0}
-              onClick={() => runAction(onComplete)}>一键勾选</button>
-            <button type="button" className="list-menu-danger" onClick={() => runAction(onDelete)}>删除场景</button>
-          </div> : null}
         </div>
+        {menu === "move" ? <div id={menuId} className="list-card-menu" role="group" aria-label={`移动 ${list.name}`}>
+          <button type="button" disabled={position === 0} onClick={() => runAction(() => onMove(position - 1))}>上移</button>
+          <button type="button" disabled={position === count - 1} onClick={() => runAction(() => onMove(position + 1))}>下移</button>
+        </div> : menu === "more" ? <div id={menuId} className="list-card-menu" role="group" aria-label={`${list.name} 更多场景操作`}>
+          <button type="button" onClick={() => runAction(onCopy)}>复制场景内容</button>
+          <button type="button" disabled={list.taskCount === 0}
+            onClick={() => runAction(onComplete)}>一键勾选</button>
+          <button type="button" className="list-menu-danger" onClick={() => runAction(onDelete)}>删除场景</button>
+        </div> : null}
       </div>
     </li>
   );

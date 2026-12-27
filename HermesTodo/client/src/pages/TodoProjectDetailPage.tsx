@@ -3,6 +3,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { RefreshCcw } from "lucide-react";
 
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { TaskDetail } from "../components/TaskDetail";
 import { ProjectRepeatDialog } from "../components/ProjectRepeatDialog";
 import { useCreateTask, useDeleteTask, useTasks, useToggleTask } from "../hooks/useTasks";
@@ -62,19 +63,6 @@ export function TodoProjectDetailPage() {
     try { await toggle.mutateAsync(project.id); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "更新项目失败"); }
   }
-  async function deleteChild() {
-    if (!deletingChild) return;
-    setError("");
-    try { await remove.mutateAsync(deletingChild); setDeletingChild(null); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "删除子待办失败"); }
-  }
-  async function deleteProject() {
-    if (!project) return;
-    setError("");
-    try { await remove.mutateAsync(project.id); navigate("/inbox"); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "删除项目失败"); }
-  }
-
   if (query.isLoading) return <section className="tp-detail"><p className="tp-empty">正在打开项目…</p></section>;
   if (query.isError) return <section className="tp-detail"><p role="alert" className="tp-error">读取项目失败。<button type="button" onClick={() => void query.refetch()}>重试</button></p></section>;
   if (!project) return <section className="tp-detail"><Link to="/inbox" className="tp-back">← 返回待办清单</Link><p className="tp-empty">该项目不存在，或已移动到场景中。</p></section>;
@@ -95,7 +83,7 @@ export function TodoProjectDetailPage() {
             aria-pressed={project.isCompleted} onClick={() => void toggleProject()}>{project.isCompleted ? "✓" : ""}</button>
           <h1>{project.title}</h1>
         </div>
-        <p>{project.notes || "将大项目拆成可以逐项完成的小待办。"}</p>
+        {project.notes && <p>{project.notes}</p>}
         <div className="tp-detail-metadata">
           <span>创建于 {displayTime(project.createdAt)}</span>
           <span>{project.dueAt ? "计划 " + displayTime(project.dueAt) : "未设置执行日期"}</span>
@@ -116,7 +104,7 @@ export function TodoProjectDetailPage() {
         <div className="tp-meter"><div style={{width:(children.length ? Math.round(completeCount / children.length * 100) : 0) + "%"}}/></div>
         <form className="tp-add-child" onSubmit={(event) => void addChild(event)}>
           <label className="sr-only" htmlFor="tp-new-subtask">添加子待办</label>
-          <input id="tp-new-subtask" value={newTitle} placeholder="添加一个小项目，例如：检查公积金5000…"
+          <input id="tp-new-subtask" value={newTitle} placeholder="添加子待办"
             onChange={event => setNewTitle(event.target.value)} maxLength={200}/>
           <button type="submit" disabled={!newTitle.trim() || create.isPending}>＋ 添加</button>
         </form>
@@ -160,21 +148,12 @@ export function TodoProjectDetailPage() {
 
       {editingChild && children.find(x=>x.id===editingChild) ? <TaskDetail task={children.find(x=>x.id===editingChild)!} contexts={[]} onClose={()=>setEditingChild(null)}/> : null}
 
-      {deletingChild ? <div className="tp-confirm-overlay" role="presentation">
-        <section className="tp-confirm-box" role="dialog" aria-modal="true" aria-label="删除子待办">
-          <h2>删除这条子待办？</h2><p>删除后不能恢复。</p>
-          <div><button type="button" onClick={() => setDeletingChild(null)}>取消</button>
-            <button type="button" className="tp-danger-button" disabled={remove.isPending} onClick={() => void deleteChild()}>确认删除</button></div>
-        </section>
-      </div> : null}
-
-      {deletingProject ? <div className="tp-confirm-overlay" role="presentation">
-        <section className="tp-confirm-box" role="dialog" aria-modal="true" aria-label="删除大项目">
-          <h2>删除整个项目？</h2><p>这个项目及其所有子待办都会被删除，操作无法撤销。</p>
-          <div><button type="button" onClick={() => setDeletingProject(false)}>取消</button>
-            <button type="button" className="tp-danger-button" disabled={remove.isPending} onClick={() => void deleteProject()}>确认删除项目</button></div>
-        </section>
-      </div> : null}
+      {deletingChild ? <ConfirmDialog title="删除这条子待办？" message="删除后不能恢复。"
+        pending={remove.isPending} onCancel={() => setDeletingChild(null)}
+        onConfirm={async () => { await remove.mutateAsync(deletingChild); setDeletingChild(null); }}/> : null}
+      {deletingProject ? <ConfirmDialog title="删除整个项目？" message="这个项目及其所有子待办都会被删除，操作无法撤销。"
+        confirmLabel="确认删除项目" pending={remove.isPending} onCancel={() => setDeletingProject(false)}
+        onConfirm={async () => { await remove.mutateAsync(project.id); navigate("/inbox"); }}/> : null}
     </section>
   );
 }

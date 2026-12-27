@@ -42,22 +42,20 @@ export function ListsPage() {
     }catch(e){setError(e instanceof Error?e.message:"场景创建失败，请重试");}
   }
 
-  function moveDragged(targetId:string){
-    if(!draggingId || draggingId===targetId) return;
-    setOrdered(current=>{
-      const from=current.findIndex(x=>x.id===draggingId);
-      const to=current.findIndex(x=>x.id===targetId);
-      if(from<0||to<0) return current;
-      const next=[...current];
-      const [item]=next.splice(from,1);
-      next.splice(to,0,item!);
-      return next;
-    });
+  function move(from:number,to:number){
+    if(from<0||to<0||from===to) return ordered;
+    const next=[...ordered];
+    const [item]=next.splice(from,1);
+    next.splice(to,0,item!);
+    return next;
   }
-  async function finishDrag(){
-    const ids=ordered.map(x=>x.id);
+
+  function saveOrder(next:ListRecord[]){
     setDraggingId(undefined);
-    if(ids.length>1) await reorder.mutateAsync(ids).catch(()=>void lists.refetch());
+    setOrdered(next);
+    reorder.mutate(next.map(x=>x.id),{
+      onError:()=>setOrdered(lists.data??[])
+    });
   }
 
   async function copyList(list: ListRecord) {
@@ -117,20 +115,23 @@ export function ListsPage() {
         <input id="quick-add-list" value={quickName} onChange={(e)=>{setQuickName(e.target.value);setError("");}} placeholder="新建场景，例如：国内旅行、工作项目…"/>
         <button type="submit" aria-label="添加场景" disabled={create.isPending}><HeraldicIcon name="add" size={26}/></button>
       </form>
-      {lists.isError?<p role="alert" className="dashboard-empty">场景读取失败。<button type="button" onClick={()=>void lists.refetch()}>重试</button></p>
+      {lists.isError?<p role="alert" className="dashboard-empty">{lists.error.message}<button type="button" onClick={()=>void lists.refetch()}>重试</button></p>
       :lists.isLoading?<p className="dashboard-empty">正在读取场景…</p>
       :ordered.length?<ul className="context-grid scene-home-grid" aria-label="场景列表">
-        {ordered.map(list=><ListCard key={list.id} list={list} dragging={draggingId===list.id}
+        {ordered.map((list,index)=><ListCard key={list.id} list={list} dragging={draggingId===list.id}
           onEdit={()=>{setEditing(list);setFormOpen(true);}}
           onDelete={()=>setDeleting(list)}
-          onCopy={()=>void copyList(list)}
+          onCopy={()=>void copyList(list).catch(()=>setActionMessage("复制失败，请检查剪贴板权限后重试"))}
           onComplete={()=>setCompletionTarget(list)}
+          position={index} count={ordered.length}
+          onMove={to=>saveOrder(move(index,to))}
           onDragStart={()=>setDraggingId(list.id)}
-          onDragOver={()=>moveDragged(list.id)}
-          onDrop={()=>void finishDrag()}
-          onDragEnd={()=>setDraggingId(undefined)}/>)}
+          onDragOver={()=>{if(draggingId) setOrdered(move(ordered.findIndex(x=>x.id===draggingId),index));}}
+          onDrop={()=>{if(draggingId) saveOrder(ordered);}}
+          onDragEnd={()=>{setDraggingId(undefined);setOrdered(lists.data??[]);}}/>)}
       </ul>:<p className="empty-state dashboard-empty">还没有场景。先创建第一份场景。</p>}
-      <p className="list-order-help">按住“移动”拖动调整场景顺序。</p>
+      <p className="list-order-help">点击“移动”调整顺序，也可以按住拖动。</p>
+      {reorder.isError?<p role="alert" className="copy-toast">{reorder.error.message}</p>:null}
       <ExportData />
       {actionMessage?<p className="copy-toast list-action-toast" role="status">{actionMessage}</p>:null}
     </section>
@@ -143,17 +144,17 @@ export function ListsPage() {
       confirmLabel={completionTarget.incompleteCount > 0 ? "确认全部完成" : "确认恢复未完成"}
       pending={complete.isPending}
       onCancel={()=>setCompletionTarget(undefined)}
-      onConfirm={()=>void toggleListCompletion(completionTarget)}/>:null}
+      onConfirm={()=>toggleListCompletion(completionTarget)}/>:null}
     {deleting?<ConfirmDialog title="删除场景？"
       message={`确定删除“${deleting.name}”吗？场景和场景目录会删除，但其中任务不会删除，会移入待办清单。`}
       pending={remove.isPending}
       onCancel={()=>setDeleting(undefined)}
-      onConfirm={()=>void remove.mutateAsync(deleting.id).then(()=>{setDeleting(undefined);setActionMessage("场景已删除，原任务已转入待办清单");})}/>:null}
+      onConfirm={()=>remove.mutateAsync(deleting.id).then(()=>{setDeleting(undefined);setActionMessage("场景已删除，原任务已转入待办清单");})}/>:null}
     {formOpen?<ListForm list={editing} pending={create.isPending||update.isPending}
       onCancel={()=>setFormOpen(false)}
       onSubmit={(input)=>{
         const action=editing?update.mutateAsync({id:editing.id,...input}):create.mutateAsync(input);
-        void action.then(()=>setFormOpen(false));
+        return action.then(()=>setFormOpen(false));
       }}/>:null}
   </section>;
 }

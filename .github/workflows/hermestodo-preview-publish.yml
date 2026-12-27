@@ -222,7 +222,7 @@ jobs:
               browser.find_element(By.CSS_SELECTOR,'a[href="#/inbox"]').click()
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.tp-page .tp-project-link')))
               # Changing tabs should not carry over the scene page's scroll.
-              wait.until(lambda b: b.execute_script('return Math.abs(document.documentElement.scrollTop) < 5'))
+              wait.until(lambda b: b.execute_script('return Math.abs(document.querySelector(".app-content").scrollTop) < 5'))
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.tp-inline-child')))
               mobile_child_offset=browser.execute_script("""
                 const project=document.querySelector('.tp-project:has(.tp-inline-child)');
@@ -231,13 +231,18 @@ jobs:
                 return child.left-top.left;
               """)
               assert mobile_child_offset>=12, f'Mobile subtask checkbox not indented: {mobile_child_offset}'
+              touch_targets=browser.execute_script("""
+                const targets=document.querySelectorAll('.tp-page .tp-check,.tp-page .tp-repeat-trigger,.tp-page .tp-collapse-trigger');
+                return [...targets].every(el => el.offsetWidth>=44 && el.offsetHeight>=44);
+              """)
+              assert touch_targets, 'Mobile checklist controls need a 44px touch target'
               measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
               assert measure[1]<=measure[0]+2, f'To-do overview horizontal overflow: {measure}'
               project_link=browser.find_element(By.CSS_SELECTOR,'.tp-project-link')
               browser.execute_script('arguments[0].scrollIntoView({block:"center",behavior:"instant"})',project_link)
               project_link.click()
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.tp-detail .tp-workspace')))
-              browser.execute_script('window.scrollTo(0,document.documentElement.scrollHeight)')
+              browser.execute_script('const pane=document.querySelector(".app-content"); pane.scrollTop=pane.scrollHeight')
               measure=browser.execute_script('return [innerWidth,document.documentElement.scrollWidth]')
               assert measure[1]<=measure[0]+2, f'Project detail horizontal overflow: {measure}'
               boundary=browser.execute_script("""
