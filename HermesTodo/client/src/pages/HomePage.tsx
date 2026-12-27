@@ -4,7 +4,6 @@ import { HeraldicIcon } from "../components/HeraldicIcon";
 import { Link } from "react-router-dom";
 
 import { ContextIcon } from "../components/ContextIcon";
-import { AILogo } from "../components/AILogo";
 import { FleurDeLis } from "../components/HeraldicArt";
 import { QuickAdd } from "../components/QuickAdd";
 import { TaskList } from "../components/TaskList";
@@ -116,7 +115,6 @@ export function HomePage() {
                 {!contexts.isLoading && !contexts.data?.length ? <Link className="context-entry context-entry-empty" to="/">创建第一个清单</Link> : null}
               </div>
             </section>
-            <Link className="ai-teaser v7-ai-note" to="/ai"><AILogo size={34}/><div><strong>智识顾问</strong><span>把目标拆解成行动</span></div><HeraldicIcon name="arrow" size={20}/></Link>
           </aside>
         </div>
         <footer className="editorial-footer">FINIS CORONAT OPUS <FleurDeLis size={13}/> HERMES TODO</footer>

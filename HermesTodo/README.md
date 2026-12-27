@@ -38,9 +38,6 @@ npm run build
 
 - `AUTH_PASSWORD_HASH`：上一步生成的 Argon2id 哈希。
 - `SESSION_SECRET`：至少 32 字符，建议运行 `openssl rand -hex 32` 生成。
-- `ARK_API_KEY`：火山 Ark Key，仅保存在服务器 `.env` 中。
-- `ARK_ENDPOINT`：默认 `https://ark.cn-beijing.volces.com/api/coding/v3/chat/completions`。
-- `ARK_MODEL`：默认 `ark-code-latest`。
 - `PUBLIC_ORIGIN`：固定 `https://82.156.85.52:8443`。
 
 不要把 `.env` 提交到 Git、放进镜像或发到浏览器。

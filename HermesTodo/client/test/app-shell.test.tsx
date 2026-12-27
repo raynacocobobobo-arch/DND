@@ -42,7 +42,7 @@ describe("responsive authenticated shell", () => {
     expect(navigation).toHaveClass("floating-tab-bar");
     expect(screen.getByRole("link", { name: "场景" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "待办清单" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "AI" })).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("link", { name: "AI" })).not.toBeInTheDocument();
   });
 
   test("resets the previous page scroll before showing another tab", async () => {

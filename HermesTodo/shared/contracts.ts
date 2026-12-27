@@ -34,22 +34,6 @@ export const taskSchema = z.object({
 });
 export type Task = z.infer<typeof taskSchema>;
 
-export const aiSuggestionSchema = z.object({
-  title: z.string().trim().min(1).max(12),
-  category: z.string().trim().max(18).default("待办清单"),
-  note: z.string().trim().max(100).default(""),
-  context: z.string().trim().min(1).max(40),
-  priority: prioritySchema.default("medium")
-});
-export type AISuggestion = z.infer<typeof aiSuggestionSchema>;
-
-export const aiPlanResultSchema = z.object({
-  reply: z.string().default(""),
-  suggestions: z.array(aiSuggestionSchema).default([]),
-  options: z.array(z.string().trim().min(1).max(40)).default([])
-});
-export type AIPlanResult = z.infer<typeof aiPlanResultSchema>;
-
 export const apiErrorSchema = z.object({
   error: z.object({
     code: z.string(),

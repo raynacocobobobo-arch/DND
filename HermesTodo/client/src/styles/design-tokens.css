@@ -1,0 +1,44 @@
+:root {
+  /* Hermes brand palette */
+  --hm-ink: #1c303a;
+  --hm-ink-soft: #52666a;
+  --hm-navy: #102630;
+  --hm-navy-raised: #183440;
+  --hm-parchment: #f4ead8;
+  --hm-parchment-light: #fbf5e9;
+  --hm-parchment-deep: #e9dcc4;
+  --hm-gold: #bd9a61;
+  --hm-gold-light: #dfc99d;
+  --hm-wine: #843e37;
+  --hm-olive: #70866c;
+  --hm-danger: #9b4b42;
+  --hm-border: #d3c09e;
+
+  /* Typography */
+  --hm-font-display: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  --hm-font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hm-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+
+  /* Spacing scale — 4px base */
+  --hm-space-1: 4px;
+  --hm-space-2: 8px;
+  --hm-space-3: 12px;
+  --hm-space-4: 16px;
+  --hm-space-5: 20px;
+  --hm-space-6: 24px;
+  --hm-space-8: 32px;
+
+  /* Shape and elevation */
+  --hm-radius-sm: 4px;
+  --hm-radius-md: 7px;
+  --hm-radius-lg: 12px;
+  --hm-shadow-card: 0 4px 14px rgb(39 32 23 / 8%);
+  --hm-shadow-floating: 0 8px 24px rgb(8 20 28 / 18%);
+
+  /* Layer contract */
+  --hm-z-content: 1;
+  --hm-z-menu: 40;
+  --hm-z-bottom-nav: 80;
+  --hm-z-dialog: 100;
+  --hm-z-toast: 120;
+}

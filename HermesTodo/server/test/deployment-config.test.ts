@@ -46,8 +46,7 @@ describe("collision-safe deployment package", () => {
     const environment = read(".env.example");
     expect(environment).toMatch(/^AUTH_PASSWORD_HASH=$/mu);
     expect(environment).toMatch(/^SESSION_SECRET=$/mu);
-    expect(environment).toMatch(/^ARK_API_KEY=$/mu);
     expect(environment).not.toMatch(/password\s*=\s*\S+/iu);
-    expect(environment).not.toMatch(/ARK_API_KEY=\S+/u);
+    expect(environment).not.toMatch(/^ARK_/mu);
   });
 });

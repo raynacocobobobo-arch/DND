@@ -3,12 +3,9 @@ import express, { Router, type Express } from "express";
 import { resolve } from "node:path";
 
 import type { AppConfig } from "./config";
-import type { ChatTurn } from "./ai/arkClient";
-import type { AIPlanResult } from "../../shared/contracts";
 import { originGuard } from "./middleware/originGuard";
 import { requireAuth } from "./middleware/requireAuth";
 import { createAuthRouter } from "./routes/auth";
-import { createAIRouter } from "./routes/ai";
 import { createContextsRouter } from "./routes/contexts";
 import { createTasksRouter } from "./routes/tasks";
 
@@ -22,12 +19,6 @@ export interface AppDependencies {
   >;
   now?: () => Date;
   loginRateLimit?: { limit: number; windowMs: number };
-  aiPlanner?: {
-    requestPlan(
-      history: ChatTurn[],
-      fallback?: { raw: string; contextHint?: string }
-    ): Promise<AIPlanResult>;
-  };
   staticDirectory?: string;
 }
 
@@ -45,7 +36,6 @@ export function createApp(dependencies: AppDependencies): Express {
   protectedRoutes.use(originGuard(dependencies.config.publicOrigin));
   protectedRoutes.use("/contexts", createContextsRouter(dependencies));
   protectedRoutes.use("/tasks", createTasksRouter(dependencies));
-  protectedRoutes.use("/ai", createAIRouter(dependencies));
   app.use("/api", protectedRoutes);
 
   const staticDirectory = dependencies.staticDirectory ?? resolve(process.cwd(), "dist/client");

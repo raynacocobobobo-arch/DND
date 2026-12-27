@@ -273,46 +273,6 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
       persist(); return reply(null, 204);
     }
   }
-  if (path === "/api/ai/plan" && method === "POST") {
-    const messages = Array.isArray(data.messages) ? data.messages : [];
-    const goal = String(messages.at(-1)?.content ?? "计划").trim();
-    const label = goal.slice(0, 14) || "新计划";
-    return reply({
-      reply: "这是离线交互预览：AI 区域使用本地示例规则，不调用正式 AI 服务。以下步骤可直接汇总进演示待办。",
-      suggestions: [
-        { title: "明确目标与范围", context: label, category: "规划", note: goal.slice(0, 90), priority: "high" },
-        { title: "拆分关键步骤", context: label, category: "执行", note: "列出依赖、资源和预计完成顺序", priority: "medium" },
-        { title: "检查执行结果", context: label, category: "复盘", note: "核对结果并安排下一步", priority: "low" }
-      ],
-      options: ["补充执行细节", "设定完成标准"]
-    });
-  }
-  if (path === "/api/ai/import-list" && method === "POST") {
-    const lines = String(data.raw ?? "").split(/\r?\n/).map((x: string) => x.replace(/^\s*(?:[-*•]|\d+[.)、])\s*/, "").trim()).filter(Boolean).slice(0, 40);
-    const context = String(data.contextHint || "导入清单").slice(0, 40);
-    return reply({
-      reply: `在演示模式下从文本整理出 ${lines.length} 项。正式版可以进一步调用 AI 分类。`,
-      suggestions: lines.map((title: string) => ({ title: title.slice(0, 12), context, category: "导入任务", note: title.slice(12, 100), priority: "medium" })),
-      options: []
-    });
-  }
-  if (path === "/api/ai/commit-suggestions" && method === "POST") {
-    const list = Array.isArray(data.suggestions) ? data.suggestions : [];
-    const createdTasks: object[] = [];
-    let skippedCount = 0;
-    for (const item of list) {
-      let context = store.contexts.find(x => x.name === item.context);
-      if (!context) {
-        context = { id: id(), name: String(item.context || "AI 任务").slice(0, 40),
-          icon: "folder", color: DEFAULT_SCENE_COLOR, sortOrder: store.contexts.length,
-          listId: store.lists[0]?.id ?? null, createdAt: nowISO(), updatedAt: nowISO() };
-        store.contexts.push(context);
-      }
-      if (store.tasks.some(t => t.contextId === context!.id && t.title === item.title)) { skippedCount++; continue; }
-      createdTasks.push(createTask({ title: item.title, notes: item.note || "", priority: item.priority || "medium", contextId: context.id }));
-    }
-    persist(); return reply({ createdTasks, skippedCount });
-  }
   return error(`该功能未包含在演示版：${method} ${path}`, 404);
 };
 

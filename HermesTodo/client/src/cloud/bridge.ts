@@ -450,36 +450,6 @@ async function createTask(config: CloudConfig, value: JsonObject): Promise<JsonO
   const inserted = await rest<DbTask[]>(config, "hermes_tasks", { method: "POST", body: JSON.stringify(row) });
   return toTask(inserted[0]!, []);
 }
-async function commitAiSuggestions(config: CloudConfig, data: JsonObject): Promise<JsonObject> {
-  const suggestions = Array.isArray(data.suggestions) ? data.suggestions as JsonObject[] : [];
-  const existing = await rest<DbContext[]>(config, "hermes_contexts?select=*&order=sort_order.asc");
-  const all = await allTasks(config);
-  const createdTasks: JsonObject[] = [];
-  let skippedCount = 0;
-  for (const item of suggestions.slice(0, 40)) {
-    const title = String(item.title ?? "").trim().slice(0, 200);
-    const contextName = String(item.context ?? "AI 任务").trim().slice(0, 40);
-    if (!title || !contextName) continue;
-    let context = existing.find(c => c.name === contextName);
-    if (!context) {
-      const added = await createContext(config, { name: contextName, icon: "folder", color: "#8CAABA" });
-      context = {
-        id: String(added.id), name: contextName, icon: "folder", color: "#8CAABA",
-        sort_order: existing.length, list_id: added.listId ? String(added.listId) : null,
-        created_at: String(added.createdAt), updated_at: String(added.updatedAt)
-      };
-      existing.push(context);
-    }
-    if (all.some(t => t.context_id === context.id && t.title === title)) { skippedCount++; continue; }
-    const newTask = await createTask(config, {
-      title, notes: String(item.note ?? "").slice(0, 4000),
-      priority: item.priority ?? "medium", contextId: context.id
-    });
-    createdTasks.push(newTask);
-    all.push({ id: String(newTask.id), title, context_id: context.id } as DbTask);
-  }
-  return { createdTasks, skippedCount };
-}
 async function api(config: CloudConfig, endpoint: string, method: string, data: JsonObject, mockFallback: typeof window.fetch, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (endpoint === "/api/session") {
     const token = await accessToken(config);
@@ -805,14 +775,6 @@ async function api(config: CloudConfig, endpoint: string, method: string, data: 
       return jsonResponse(null, 204);
     }
   }
-  if (endpoint === "/api/ai/plan" && method === "POST") {
-    return jsonResponse(await edgeCall<JsonObject>(config, "hermestodo-ai", { action: "plan", messages: data.messages }));
-  }
-  if (endpoint === "/api/ai/import-list" && method === "POST") {
-    return jsonResponse(await edgeCall<JsonObject>(config, "hermestodo-ai", {
-      action: "import", raw: data.raw, contextHint: data.contextHint, messages: data.messages
-    }));
-  }
   if (endpoint === "/api/data/export" && method === "GET") {
     // Fetch all rows, including completed tasks and recurrence history. A
     // bounded page avoids PostgREST's per-request row limit truncating backups.
@@ -834,9 +796,6 @@ async function api(config: CloudConfig, endpoint: string, method: string, data: 
   }
   if (endpoint === "/api/data/import" && method === "POST") {
     return jsonResponse(await edgeCall<JsonObject>(config, "hermestodo-data", { action: "import", payload: data.payload }));
-  }
-  if (endpoint === "/api/ai/commit-suggestions" && method === "POST") {
-    return jsonResponse(await commitAiSuggestions(config, data));
   }
   return jsonResponse({ error: { code: "NOT_IMPLEMENTED", message: "云端版暂不支持此操作" } }, 404);
 }
