@@ -1,0 +1,88 @@
+name: Verify local migration
+on:
+  pull_request:
+    paths:
+      - "HermesTodo/**"
+      - ".github/workflows/hermestodo-local-check.yml"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: HermesTodo/package-lock.json
+      - run: npm ci
+        working-directory: HermesTodo
+      - run: npx vitest run client/test/local-backup.test.ts
+        working-directory: HermesTodo
+      - run: npm run typecheck
+        working-directory: HermesTodo
+      - run: npx vite build
+        working-directory: HermesTodo
+        env:
+          VITE_STATIC_PREVIEW: "true"
+          HERMESTODO_PREVIEW: "true"
+      - name: Test no-login and migration
+        run: |
+          python3 -m pip install --quiet selenium
+          mkdir -p /tmp/site/DND/hermestodo
+          cp -a HermesTodo/dist/client/. /tmp/site/DND/hermestodo/
+          nohup python3 -m http.server 8090 --bind 127.0.0.1 --directory /tmp/site >/tmp/server.log 2>&1 &
+          cat >/tmp/test-local.py <<'PY'
+          import json
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.chrome.options import Options
+          from selenium.webdriver.support.ui import WebDriverWait
+          opts=Options()
+          for arg in ['--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=390,844']:
+              opts.add_argument(arg)
+          b=webdriver.Chrome(options=opts)
+          try:
+              url='http://127.0.0.1:8090/DND/hermestodo/#/'
+              b.get(url)
+              wait=WebDriverWait(b,30)
+              wait.until(lambda x:x.find_elements(By.CSS_SELECTOR,'.scene-home'))
+              assert not b.find_elements(By.CSS_SELECTOR,'.login-page')
+              assert b.execute_script("return localStorage.getItem('hermestodo-local-mode-v1')")=='1'
+              assert b.execute_script("return JSON.parse(localStorage.getItem('hermestodo-local-data-v1')).tasks.length")==0
+              # Simulate an existing logged-in cloud account on a clean browser.
+              b.execute_script("localStorage.clear()")
+              b.execute_cdp_cmd('Page.addScriptToEvaluateOnNewDocument', {'source':"""
+                const nativeFetch=window.fetch.bind(window);
+                window.fetch=(input,init)=>{
+                  const u=String(input);
+                  if(u.includes('/rest/v1/')){
+                    let rows=[];
+                    if(u.includes('hermes_lists?')) rows=[{id:'list1',name:'旅行',icon:'compass',color:'#8CAABA',sort_order:0,created_at:'2026-01-01',updated_at:'2026-01-01'}];
+                    if(u.includes('hermes_contexts?')) rows=[{id:'context1',name:'证件',list_id:'list1',icon:'compass',color:'#8CAABA',sort_order:0,created_at:'2026-01-01',updated_at:'2026-01-01'}];
+                    if(u.includes('hermes_tasks?')) rows=[{id:'task1',title:'护照',notes:'',priority:'medium',due_at:null,is_completed:false,completed_at:null,context_id:'context1',parent_task_id:null,repeat_interval:'none',repeat_rule:'',created_at:'2026-01-01',updated_at:'2026-01-01'}];
+                    return Promise.resolve(new Response(JSON.stringify(rows),{status:200,headers:{'content-type':'application/json'}}));
+                  }
+                  return nativeFetch(input,init);
+                };
+              """})
+              b.execute_script("""
+                localStorage.setItem('hermestodo-supabase-public-v1',JSON.stringify({url:'https://example.supabase.co',publishableKey:'sb_publishable_test'}));
+                localStorage.setItem('hermestodo-supabase-session-v1',JSON.stringify({project_url:'https://example.supabase.co',access_token:'fake',refresh_token:'fake',user_id:'user1',expires_at:Math.floor(Date.now()/1000)+3600}));
+              """)
+              b.refresh()
+              wait.until(lambda x:x.execute_script("return localStorage.getItem('hermestodo-local-mode-v1')")== '1')
+              wait.until(lambda x:x.find_elements(By.CSS_SELECTOR,'.scene-home'))
+              store=b.execute_script("return JSON.parse(localStorage.getItem('hermestodo-local-data-v1'))")
+              assert store['tasks'][0]['title']=='护照' and store['tasks'][0]['contextId']=='context1',store
+              assert store['contexts'][0]['listId']=='list1',store
+              assert not b.find_elements(By.CSS_SELECTOR,'.login-page')
+              b.refresh()
+              wait.until(lambda x:x.find_elements(By.CSS_SELECTOR,'.scene-home'))
+              assert '旅行' in b.find_element(By.TAG_NAME,'body').text
+              print('Local no-login and cloud migration checks passed')
+          finally:
+              b.quit()
+          PY
+          python3 /tmp/test-local.py
