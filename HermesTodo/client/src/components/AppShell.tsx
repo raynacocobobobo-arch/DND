@@ -27,6 +27,7 @@ export function AppShell() {
   return (
     <div className="app-shell" style={{
       "--art-skyline": `url("${import.meta.env.BASE_URL}art/gothic-architecture.avif")`,
+      "--art-wide": `url("${import.meta.env.BASE_URL}art/hero-desktop.avif")`,
       "--art-figure": `url("${import.meta.env.BASE_URL}art/standard-bearer-foreground.webp")`
     } as React.CSSProperties}>
       <a className="skip-link" href="#main-content">跳到主要内容</a>
