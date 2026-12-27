@@ -59,6 +59,20 @@ jobs:
               browser.get('http://127.0.0.1:8090/DND/hermestodo/#/')
               wait=WebDriverWait(browser,25)
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home')))
+              # Seed isolated test data; real users start empty or migrate their own cloud data.
+              browser.execute_script('''
+                const now=new Date().toISOString();
+                const base={icon:'compass',color:'#8CAABA',sortOrder:0,createdAt:now,updatedAt:now};
+                const task=(id,title,contextId)=>({id,title,contextId,notes:'',priority:'medium',dueAt:null,isCompleted:false,completedAt:null,parentTaskId:null,repeatInterval:'none',repeatRule:'',createdAt:now,updatedAt:now});
+                localStorage.setItem('hermestodo-local-mode-v1','1');
+                localStorage.setItem('hermestodo-local-data-v1',JSON.stringify({
+                  lists:[{...base,id:'travel-list',name:'出国旅行'}],
+                  contexts:[{...base,id:'work',name:'工作项目',listId:'travel-list'}],
+                  tasks:[task('task-scene','检查 HermesTodo 新版交互','work'),task('task-inbox','记下一个临时想法',null)],checkins:[]
+                }));
+              ''')
+              browser.refresh()
+              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home')))
               assert not browser.find_elements(By.CSS_SELECTOR,'.preview-banner')
               assert '我的场景' in browser.find_element(By.TAG_NAME,'body').text
               wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home-grid .context-card')))
@@ -254,26 +268,12 @@ jobs:
               assert measure[1]<=measure[0]+2, f'Calendar page horizontal overflow: {measure}'
               browser.save_screenshot('/tmp/hermestodo-calendar-mobile.png')
 
-              # Cloud mode must stay intentionally simple: fixed username + password only.
-              browser.execute_script('''localStorage.setItem('hermestodo-supabase-public-v1',
-                JSON.stringify({url:'https://arnrlepjuqdmvbipswci.supabase.co',
-                  publishableKey:'sb_publishable_ci_only_test_public_key'}))''')
-              browser.refresh()
-              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.login-page')))
-              username=browser.find_element(By.CSS_SELECTOR,'#username')
-              password=browser.find_element(By.CSS_SELECTOR,'#password')
-              assert username.is_displayed() and username.get_attribute('value') == 'rui'
-              assert username.get_attribute('readonly') is not None
-              assert password.is_displayed()
-              cloud_body=browser.find_element(By.TAG_NAME,'body').text
-              assert '进入 HermesTodo' in cloud_body
-              assert '发送免密码登录邮件' not in cloud_body
-              assert 'localhost' not in cloud_body
-              assert '云端设置' not in cloud_body
-              assert not browser.find_elements(By.CSS_SELECTOR,'#cloud-email')
+              # Local data remains present after reload and no sign-in is requested.
+              browser.get('http://127.0.0.1:8090/DND/hermestodo/#/')
+              wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,'.scene-home')))
+              assert not browser.find_elements(By.CSS_SELECTOR,'.login-page')
+              assert '出国旅行' in browser.find_element(By.TAG_NAME,'body').text
               browser.save_screenshot('/tmp/hermestodo-cloud-login.png')
-              browser.execute_script("localStorage.removeItem('hermestodo-supabase-public-v1')")
-              print('CLOUD LOGIN BOOT PASSED: fixed single-user password screen renders normally',flush=True)
               print('BROWSER SMOKE PASSED: scenes, independent project checklist, compact four-tab mobile UI',flush=True)
           finally:
               try: print('VISIBLE URL',browser.current_url,flush=True)
@@ -322,3 +322,4 @@ jobs:
           for path in 'https://raynacocobobobo-arch.github.io/DND/hermestodo/' 'https://raynacocobobobo-arch.github.io/DND/hermestodo/manifest.webmanifest'; do
             curl -sSL --max-time 15 -o /dev/null -w '%{http_code} %{remote_ip} %{url_effective}\n' "$path" || true
           done
+

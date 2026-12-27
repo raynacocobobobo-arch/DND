@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiRequest } from "../api/client";
+import { parseBackup, saveLocal } from "../local/backup";
 
 type Backup = {format:string; source:string; lists:unknown[]; contexts:unknown[]; tasks:unknown[]; checkins:unknown[]};
 
@@ -20,9 +21,19 @@ export function ExportData() {
     } catch(error) { setMessage(error instanceof Error ? error.message : "导出失败，请重试"); }
     finally { setBusy(false); }
   }
+  async function restore(file:File) {
+    setMessage("");
+    try {
+      const data=parseBackup(JSON.parse(await file.text()));
+      if(!window.confirm(`将恢复 ${data.lists.length} 个场景、${data.contexts.length} 个分类、${data.tasks.length} 条任务。这会替换当前设备的本地数据，请先导出当前备份。确定恢复？`))return;
+      saveLocal(data);
+      window.location.reload();
+    } catch(error) {setMessage(error instanceof Error?error.message:"备份读取失败");}
+  }
   return <div className="backup-section">
     <button type="button" className="secondary-button" disabled={busy} onClick={()=>void download()}>{busy?"正在导出…":"导出全部数据 JSON"}</button>
-    <p>保存场景、分类、任务和循环记录。其他平台可能需要转换格式后导入。</p>
+    <label className="restore-label">从 JSON 备份恢复<input type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)void restore(file);e.currentTarget.value="";}} /></label>
+    <p>数据只保存在此设备的浏览器，换设备或清除浏览器数据前，请先导出备份。其他平台可能需要转换格式后导入。</p>
     {message?<p role="status">{message}</p>:null}
   </div>;
 }

@@ -61,7 +61,7 @@ export function AppShell() {
         <main className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
             <span className="app-edition"><span className="edition-dot"/> MANUSCRIPT EDITION <span className="edition-separator">/</span> 一册属于你的行动手稿</span>
-            {!cloudMode ? (
+            {!cloudMode && import.meta.env.VITE_STATIC_PREVIEW !== "true" ? (
               <button type="button" className="logout-button" aria-label="退出登录" title="退出登录"
                 onClick={() => void logout()}><HeraldicIcon name="logout" size={19}/></button>
             ) : null}
@@ -72,3 +72,4 @@ export function AppShell() {
     </div>
   );
 }
+

@@ -31,6 +31,7 @@ function storedCloudConfig(): CloudConfig | null {
 }
 
 export function readCloudConfig(): CloudConfig | null {
+  if (typeof window !== "undefined" && localStorage.getItem("hermestodo-local-mode-v1") === "1") return null;
   // The public Pages site is a private single-user tool: always bind it to the
   // approved Supabase project so the owner never has to configure "cloud mode".
   if (isHostedHermesTodo()) return HOSTED_CLOUD_CONFIG;
@@ -59,3 +60,4 @@ export function saveCloudConfig(urlValue: string, keyValue: string): void {
 export function clearCloudConfig(): void {
   localStorage.removeItem(CLOUD_CONFIG_KEY);
 }
+

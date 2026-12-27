@@ -1,6 +1,7 @@
 import type { Execution } from "../../../shared/execution";
 import { repeatProgress, type Checkin } from "../cloud/checkins";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
+import { LOCAL_DATA_KEY } from "../local/backup";
 /**
  * Standalone, browser-only API for the public HermesTodo preview.
  * Does not call the production API or handle real credentials.
@@ -24,7 +25,7 @@ type TaskItem = {
   repeatRule: string; createdAt: string; updatedAt: string;
 };
 type DemoStore = { lists: ListItem[]; contexts: ContextItem[]; tasks: TaskItem[]; checkins: Checkin[] };
-const STORAGE_KEY = "hermestodo-public-preview-v1";
+const STORAGE_KEY = LOCAL_DATA_KEY;
 const nowISO = () => new Date().toISOString();
 const id = () => crypto.randomUUID();
 const shanghaiDate = () => new Intl.DateTimeFormat("en-CA", {
@@ -46,28 +47,15 @@ const makeTask = (title: string, contextId: string | null, dueAt: string | null,
   contextId, parentTaskId: null, repeatInterval: "none", repeatRule: "",
   createdAt: nowISO(), updatedAt: nowISO()
 });
-const seed: DemoStore = {
-  lists: demoLists,
-  contexts: demoContexts,
-  checkins: [],
-  tasks: [
-    makeTask("记下一个临时想法", null, null),
-    makeTask("买咖啡豆", null, null),
-    makeTask("检查 HermesTodo 新版交互", "work", isoDue(0), "high"),
-    makeTask("整理下一阶段产品需求", "work", isoDue(0), "medium"),
-    makeTask("记录一个新创作想法", "creative", isoDue(0), "low"),
-    makeTask("处理前几天未完成的任务", "life", isoDue(-2), "high")
-  ]
-};
+const seed: DemoStore = { lists: [], contexts: [], checkins: [], tasks: [] };
 function read(): DemoStore {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<DemoStore>;
       if (Array.isArray(parsed.contexts) && Array.isArray(parsed.tasks)) {
-        const lists = Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : demoLists;
-        const defaultListId = lists[0]?.id ?? "travel-list";
-        const contexts = parsed.contexts.map((item) => ({ ...item, listId: item.listId ?? defaultListId }));
+        const lists = Array.isArray(parsed.lists) ? parsed.lists : [];
+        const contexts = parsed.contexts;
         return { lists, contexts, tasks: parsed.tasks,checkins:Array.isArray(parsed.checkins)?parsed.checkins:[] };
       }
     }
