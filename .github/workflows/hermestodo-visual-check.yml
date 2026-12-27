@@ -50,6 +50,8 @@ jobs:
               localStorage.setItem('hermestodo-local-mode-v1','1');
               localStorage.setItem('hermestodo-local-data-v1',JSON.stringify({lists:[{...base,id:'l1',name:'工作拍摄'},{...base,id:'l2',name:'出国旅行'}],contexts:[{...base,id:'c',name:'随身物品',listId:'l2'}],tasks:[task('t1','眼镜或隐形眼镜用品'),task('t2','充电线'),task('t3','打印机票')],checkins:[]}));
             """)
+            b.refresh()
+            w.until(lambda d:len(d.find_elements(By.CSS_SELECTOR,'.list-card'))==2)
             for width in [320,375,390,430]:
               b.set_window_size(width,844)
               for page in ['#/','#/lists/l2','#/contexts/c','#/today','#/inbox','#/calendar']:
