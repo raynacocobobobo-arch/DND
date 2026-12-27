@@ -518,3 +518,7 @@
 @media (max-width: 355px) {
   .app-shell .app-content { padding-left: 9px !important; padding-right: 9px !important; }
 }
+@media (max-width: 760px) {
+  .lists-page .scene-home-grid .list-card-actions .list-text-action { width: auto; }
+  .lists-page .scene-home-grid .list-card-more { width: auto; }
+}
