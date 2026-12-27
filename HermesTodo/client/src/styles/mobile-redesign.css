@@ -1,0 +1,520 @@
+/*
+ * Hermes To Do · Mobile visual redesign
+ * Base: fix/hermestodo-iphone-safe-area-20261227
+ * Goal: 3:1 Jeanne d'Arc hero, first-screen task visibility, safe-area-aware shell.
+ * This file is intentionally additive: no data, API, routing, or task logic changes.
+ */
+
+/* ---------- App frame / iPhone standalone ---------- */
+@media (max-width: 760px) {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: #10232e;
+    color: #24343a;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app-shell,
+  .hermes-main-frame {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .hermes-sidebar { display: contents; }
+  .hermes-brand,
+  .sidebar-divider,
+  .sidebar-nav-caption,
+  .sidebar-art,
+  .sidebar-motto,
+  .preview-banner,
+  .app-utility-row { display: none !important; }
+
+  /* Keep the iOS status-bar region clear in standalone mode. */
+  .mobile-brand {
+    display: flex !important;
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(42px + env(safe-area-inset-top));
+    min-height: calc(42px + env(safe-area-inset-top));
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: env(safe-area-inset-top) 12px 0;
+    border-bottom: 1px solid #a98a5b66;
+    background: #10232e;
+    color: #ead4ac;
+    font: 600 16px/1 Georgia, "Songti SC", serif;
+    letter-spacing: .045em;
+  }
+  .mobile-brand svg { width: 18px; height: 23px; }
+
+  .hermes-main-frame { display: flex; flex-direction: column; }
+  .app-content {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(100dvh - 42px - env(safe-area-inset-top));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 9px 12px calc(76px + env(safe-area-inset-bottom)) !important;
+    scrollbar-width: none;
+  }
+  .app-content::-webkit-scrollbar { display: none; }
+
+  /* Four real destinations, evenly distributed and always above the home indicator. */
+  .app-shell .main-navigation.floating-tab-bar {
+    position: fixed;
+    z-index: 80;
+    inset: auto 0 0;
+    display: grid;
+    width: 100%;
+    max-width: none;
+    height: calc(64px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    margin: 0;
+    padding: 5px 9px calc(5px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid #a98a5b;
+    border-radius: 0;
+    background: rgb(15 34 45 / 97%);
+    box-shadow: 0 -6px 20px rgb(9 19 25 / 20%);
+    backdrop-filter: blur(18px);
+    transform: none;
+  }
+  .app-shell .main-navigation .nav-link {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px;
+    border-radius: 5px;
+    color: #d9c8a8;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .app-shell .main-navigation .nav-link svg { width: 19px; height: 19px; }
+  .app-shell .main-navigation .nav-link-active {
+    background: #783a34;
+    color: #fff0d4;
+  }
+
+  /* Prevent narrow screens from creating sideways scroll or clipped controls. */
+  .app-content *,
+  .app-content *::before,
+  .app-content *::after { min-width: 0; }
+  .app-content img { max-width: 100%; }
+}
+
+/* ---------- Scene landing: 3:1 illustration first ---------- */
+@media (max-width: 760px) {
+  .lists-page.scene-home {
+    display: grid;
+    gap: 9px;
+    padding: 0 0 8px;
+  }
+  .lists-page .scene-home-hero {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
+    border: 1px solid #b99761;
+    border-radius: 4px;
+    background: #142a36;
+    box-shadow: 0 7px 17px rgb(8 20 28 / 20%);
+  }
+  .lists-page .scene-home-hero::before {
+    inset: 5px;
+    z-index: 4;
+    border-color: rgb(239 210 156 / 45%);
+  }
+  .lists-page .scene-home-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 34% 32%;
+    opacity: 1;
+    filter: saturate(1.02) contrast(1.04);
+  }
+  .lists-page .scene-home-hero::after {
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(10 26 36 / 0%) 0%, rgb(10 26 36 / 10%) 37%, rgb(10 26 36 / 82%) 100%),
+      linear-gradient(0deg, rgb(10 26 36 / 18%), transparent 45%);
+  }
+  .lists-page .scene-home-hero-copy {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    display: flex;
+    width: 59%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    margin: 0;
+    padding: 8px 12px 8px 4px;
+    background: transparent;
+  }
+  .lists-page .scene-home-eyebrow {
+    display: inline-flex;
+    gap: 5px;
+    color: #e9cb95;
+    font-size: 7px;
+    letter-spacing: .08em;
+    line-height: 1.25;
+  }
+  .lists-page .scene-home-eyebrow svg { width: 12px; height: 12px; }
+  .lists-page .scene-home-hero h1 {
+    margin: 4px 0 3px;
+    color: #fff0d3;
+    font-size: clamp(19px, 5.7vw, 25px);
+    line-height: 1.15;
+    letter-spacing: .045em;
+    text-shadow: 0 2px 9px #08131dcc;
+  }
+  .lists-page .scene-home-hero p,
+  .lists-page .scene-home-inbox { display: none !important; }
+  .lists-page .scene-home-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+    margin: 4px 0 0;
+    padding: 5px 0 0;
+    border-top: 1px solid rgb(226 195 148 / 42%);
+    color: #e8d6b7;
+    font-size: 9px;
+    line-height: 1.15;
+  }
+  .lists-page .scene-home-stats strong {
+    margin-right: 2px;
+    color: #fff0d3;
+    font-size: 15px;
+  }
+
+  /* Paper directory is a compact control surface, not a second hero. */
+  .lists-page .scene-home-index {
+    padding: 10px;
+    border: 1px solid #c5aa80;
+    border-radius: 4px;
+    background: linear-gradient(145deg, #faf2e4, #eadcc4);
+    box-shadow: 0 4px 12px rgb(45 35 23 / 8%);
+  }
+  .lists-page .scene-home-index-heading {
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 0 1px 7px;
+    border-bottom: 1px solid #d0b993;
+  }
+  .lists-page .scene-home-index-heading > div > span { display: none; }
+  .lists-page .scene-home-index-heading h2 {
+    margin: 0;
+    color: #30383a;
+    font-size: 18px;
+    line-height: 1.25;
+    letter-spacing: .04em;
+  }
+  .lists-page .scene-home-index-count {
+    display: block;
+    color: #8c6d49;
+    font: 10px Georgia, serif;
+    letter-spacing: .07em;
+  }
+  .lists-page .scene-home-quickadd {
+    min-height: 42px;
+    margin: 0 0 9px;
+    padding: 3px 4px 3px 10px;
+    border: 1px solid #c7ae86;
+    border-radius: 4px;
+    background: #fffaf0;
+  }
+  .lists-page .scene-home-quickadd input {
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .lists-page .scene-home-quickadd button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    border-radius: 3px;
+  }
+  .lists-page .scene-home-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+  .lists-page .scene-home-grid .context-card {
+    min-height: 108px;
+    overflow: visible;
+    border: 1px solid #cfb994;
+    border-radius: 4px;
+    background: #fff8eb;
+    box-shadow: 0 3px 9px rgb(51 39 25 / 7%);
+  }
+  .lists-page .scene-home-grid .context-card-link {
+    min-height: 69px;
+    padding: 10px 9px 7px;
+  }
+  .lists-page .scene-home-grid .context-name {
+    margin-top: 5px;
+    color: #2c373a;
+    font-size: 15px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .lists-page .scene-home-grid .context-count {
+    color: #77664e;
+    font-size: 10px;
+  }
+  .lists-page .scene-home-grid .list-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 7px 7px;
+  }
+  .lists-page .scene-home-grid .list-card-actions .list-text-action {
+    min-height: 29px;
+    height: 29px;
+    padding: 0 7px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .lists-page .scene-home-grid .list-card-more { margin-left: auto; }
+  .lists-page .scene-home-grid .list-card-menu {
+    z-index: 45;
+    max-width: min(220px, 78vw);
+  }
+  .lists-page .list-order-help { display: none; }
+}
+
+/* ---------- Consistent mobile controls / typography ---------- */
+@media (max-width: 760px) {
+  .ios-page-header {
+    min-height: 48px;
+    gap: 7px;
+    padding: 4px 1px;
+  }
+  .ios-page-header h1 { font-size: 19px; line-height: 1.25; }
+  .page-stack { gap: 11px; }
+  .page-stack > h1,
+  .page-stack > header h1 { overflow-wrap: anywhere; }
+
+  .primary-button,
+  .secondary-button,
+  .danger-button,
+  .icon-button,
+  .daily-heading button,
+  .daily-tabs button,
+  .calendar-month button,
+  .execution-tools button {
+    min-height: 42px;
+  }
+  input, select, textarea { font-size: 16px; }
+  .quick-add input,
+  .search-control input { min-height: 42px; }
+
+  .context-detail-page {
+    height: auto;
+    min-height: 0;
+    gap: 9px;
+    padding-bottom: 8px;
+  }
+  .context-detail-page > .context-detail-header {
+    min-height: 58px !important;
+    padding: 8px 10px !important;
+  }
+  .context-detail-page > .context-detail-header h1 {
+    font-size: 19px !important;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .context-detail-page > .search-control input { min-height: 42px; }
+  .context-detail-page > .task-section {
+    min-height: 0;
+    padding: 9px 10px;
+  }
+  .context-detail-page > .task-section .task-row {
+    min-height: 48px;
+    padding: 8px 2px;
+  }
+  .context-detail-page .task-title-button {
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .context-detail-page .task-check { width: 24px; height: 24px; min-width: 24px; }
+
+  .daily-page {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 0 0 10px;
+  }
+  .daily-heading {
+    min-height: 94px;
+    align-items: flex-end;
+    padding: 12px 13px;
+    gap: 8px;
+    border-radius: 4px;
+    background:
+      linear-gradient(90deg, #122936e8 0%, #122936a8 65%, #12293654 100%),
+      var(--art-wide) center 42% / cover no-repeat;
+  }
+  .daily-heading h1 { font-size: 22px; line-height: 1.2; }
+  .daily-date { color: #ead5b0; font-size: 10px; letter-spacing: .04em; }
+  .daily-heading button { min-height: 38px; padding: 6px 9px; font-size: 11px; }
+  .daily-toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+  }
+  .daily-tabs { gap: 2px; padding: 2px; }
+  .daily-tabs button { min-width: 47px; min-height: 36px; padding: 5px 7px; font-size: 11px; }
+  .daily-search input { min-height: 38px; padding: 6px 9px; font-size: 16px; }
+  .daily-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .daily-summary > div { gap: 3px; padding: 9px 8px; }
+  .daily-summary span { font-size: 10px; }
+  .daily-summary strong { font-size: 21px; line-height: 1.15; }
+  .daily-summary small { font-size: 10px; }
+  .daily-progress { gap: 5px; margin: 0 1px 2px; font-size: 11px; }
+  .daily-progress progress { height: 5px; }
+  .daily-task { gap: 9px; padding: 10px 9px; }
+  .daily-task .task-check { flex-basis: 22px; width: 22px; height: 22px; }
+  .daily-task-content { gap: 3px; }
+  .daily-task-title { font-size: 14px; line-height: 1.4; }
+  .daily-task-path,
+  .daily-task-content small { font-size: 10px; }
+
+  .calendar-month { padding: 7px 0; }
+  .calendar-month h2 { font-size: 18px; }
+  .calendar-month button { min-width: 36px; min-height: 36px; font-size: 20px; }
+  .calendar-grid { gap: 3px; }
+  .calendar-weekday { padding: 4px 0; font-size: 10px; }
+  .calendar-day { min-height: 43px; gap: 2px; padding: 3px 0; }
+  .calendar-day strong { font-size: 14px; }
+  .calendar-day small { font-size: 8px; }
+  .calendar-records { margin-top: 9px; }
+  .calendar-records-heading h2 { font-size: 15px; }
+  .calendar-records-heading span,
+  .daily-record-note { font-size: 10px; }
+  .calendar-records h3 { margin: 10px 0 5px; font-size: 13px; }
+  .execution-tools { margin-top: 10px; padding-top: 9px; }
+  .execution-tools h3 { margin: 8px 0; font-size: 14px; }
+  .execution-log-form { grid-template-columns: minmax(0, 1fr) 78px auto; gap: 5px; }
+  .execution-log-form input,
+  .execution-add-dependency select { min-height: 38px; font-size: 16px; }
+  .execution-tools button { min-height: 38px; padding: 7px 9px; font-size: 11px; }
+
+  /* Project timeline: no artificial viewport height; long lists scroll with the page. */
+  .tp-page {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 10px 9px 14px !important;
+    border-radius: 4px;
+  }
+  .tp-page .tp-header { padding: 0 0 10px; }
+  .tp-page .tp-header h1 { font-size: 21px; }
+  .tp-page .tp-toolbar { margin-top: 9px; margin-bottom: 7px; }
+  .tp-page .tp-project-link > strong { font-size: 14px; line-height: 1.4; }
+  .tp-page .tp-inline-child-detail > span { font-size: 13px; line-height: 1.45; }
+
+  /* Dialogs remain usable with the software keyboard and long forms. */
+  .dialog-backdrop {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: max(10px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+  }
+  .form-dialog,
+  .confirm-dialog {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+  }
+  .tp-repeat-overlay { align-items: flex-end; padding: 8px 0 env(safe-area-inset-bottom); }
+  .tp-repeat-compact {
+    max-height: calc(90dvh - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  input, textarea, select, button { scroll-margin-bottom: 120px; }
+}
+
+/* ---------- Smaller phones ---------- */
+@media (max-width: 355px) {
+  .app-content { padding-left: 9px !important; padding-right: 9px !important; }
+  .app-shell .main-navigation .nav-link { font-size: 9px; }
+  .lists-page .scene-home-hero-copy { width: 63%; padding-right: 8px; }
+  .lists-page .scene-home-eyebrow { font-size: 6px; }
+  .lists-page .scene-home-hero h1 { font-size: 18px; }
+  .lists-page .scene-home-stats { gap: 3px 6px; font-size: 8px; }
+  .lists-page .scene-home-grid .context-name { font-size: 14px; }
+  .daily-toolbar { grid-template-columns: 1fr; }
+  .daily-tabs { justify-self: start; }
+  .execution-log-form { grid-template-columns: minmax(0, 1fr) 66px; }
+  .execution-log-form button { grid-column: 1 / -1; }
+}
+
+/* Short devices gain vertical room without shrinking tap targets. */
+@media (max-width: 760px) and (max-height: 740px) {
+  .app-content { padding-top: 6px !important; }
+  .lists-page .scene-home-hero { min-height: 0; }
+  .lists-page .scene-home-index { padding-top: 8px; padding-bottom: 9px; }
+  .lists-page .scene-home-grid .context-card { min-height: 100px; }
+}
+
+/* Compatibility with existing higher-specificity mobile rules. */
+@media (max-width: 760px) {
+  .app-shell .app-content {
+    padding: 9px 12px calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  .context-detail-page,
+  .context-detail-page > .task-section { overflow: visible; }
+}
+@media (max-width: 355px) {
+  .app-shell .app-content { padding-left: 9px !important; padding-right: 9px !important; }
+}

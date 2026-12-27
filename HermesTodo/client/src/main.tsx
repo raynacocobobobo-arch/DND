@@ -17,6 +17,7 @@ import "./styles/heraldic-ui.css";
 import "./styles/cloud-sync.css";
 import "./styles/daily.css";
 import "./styles/mobile-polish.css";
+import "./styles/mobile-redesign.css";
 import { LOCAL_MODE_KEY, parseBackup, saveLocal } from "./local/backup";
 
 async function prepareLocalMode(): Promise<void> {

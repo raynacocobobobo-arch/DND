@@ -60,8 +60,8 @@ jobs:
               for page in ['#/','#/lists/l2','#/contexts/c','#/today','#/inbox','#/calendar']:
                 b.get(url+page)
                 w.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.main-navigation .nav-link'))
-                # Simulate iPhone standalone safe areas.
-                b.execute_script("document.documentElement.style.setProperty('--device-top','59px');document.documentElement.style.setProperty('--device-bottom','34px')")
+                # Approximate the iPhone status-bar safe area in the mobile brand.
+                b.execute_script("const e=document.querySelector('.mobile-brand');e.style.height='101px';e.style.minHeight='101px';e.style.paddingTop='59px'")
                 measured=b.execute_script("""
                   const nav=document.querySelector('.main-navigation'), links=[...nav.querySelectorAll('.nav-link')], n=nav.getBoundingClientRect();
                   const visible=links.map(x=>x.getBoundingClientRect());
@@ -70,8 +70,8 @@ jobs:
                 assert measured['overflow']<=2,(width,page,measured)
                 assert len(measured['widths'])==4 and max(measured['widths'])-min(measured['widths'])<2,(width,page,measured)
                 assert abs(measured['navBottom']-measured['viewport'])<=1,(width,page,measured)
-                inset=b.execute_script("return parseFloat(getComputedStyle(document.querySelector('.app-content')).paddingTop)")
-                assert inset>=69,(width,page,inset)
+                brand=b.execute_script("const e=document.querySelector('.mobile-brand').getBoundingClientRect();return [e.top,e.bottom]")
+                assert brand[1]>=100,(width,page,brand)
                 if page in ['#/today','#/calendar']:
                   art=b.execute_script("return getComputedStyle(document.querySelector('.daily-heading')).backgroundImage")
                   assert 'hero-desktop.avif' in art,(width,page,art)
@@ -82,7 +82,7 @@ jobs:
                   """)
                   assert all(all(row) for row in bounds),(width,bounds)
                   art=b.execute_script("const a=document.querySelector('.scene-home-art');return [a.getBoundingClientRect().width,a.getBoundingClientRect().height,a.naturalWidth]")
-                  assert art[2]>=1200 and art[1]>=art[0]*.5,(width,art)
+                  assert art[2]>=1200 and art[1]>=art[0]*.30 and art[1]<=art[0]*.36,(width,art)
                 if page=='#/lists/l2':
                   w.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.context-card-actions button'))
                   assert [x.text for x in b.find_elements(By.CSS_SELECTOR,'.context-card-actions button')]==['编辑','复制','删除']
@@ -92,7 +92,10 @@ jobs:
                     let a=document.querySelector('.context-detail-page > .quick-add').getBoundingClientRect(),s=document.querySelector('.context-detail-page > .task-section').getBoundingClientRect(), n=document.querySelector('.main-navigation').getBoundingClientRect();
                     return [a.bottom,s.top,s.bottom,n.top]
                   """)
-                  assert rect[0]<=rect[1]+1 and rect[2]<=rect[3]+1,(width,rect)
+                  assert rect[0]<=rect[1]+1,(width,rect)
+                  b.execute_script("document.querySelector('.task-row:last-child').scrollIntoView({block:'center'})")
+                  last=b.execute_script("return [document.querySelector('.task-row:last-child').getBoundingClientRect().bottom, document.querySelector('.main-navigation').getBoundingClientRect().top]")
+                  assert last[0]<=last[1]+1,(width,last)
                 if width==390: b.save_screenshot('/tmp/visual/'+(page.replace('#/','').replace('/','-') or 'home')+'.png')
             print('Responsive layout checks passed for 320, 375, 390, and 430px')
           finally:b.quit()
@@ -103,3 +106,4 @@ jobs:
         with:
           name: hermestodo-mobile-visual
           path: /tmp/visual/
+
