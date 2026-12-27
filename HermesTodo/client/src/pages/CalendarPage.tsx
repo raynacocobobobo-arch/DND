@@ -35,7 +35,7 @@ export function CalendarPage(){
     {Array.from({length:total},(_,i)=>{
       const date=month+'-'+String(i+1).padStart(2,'0'),items=dayRows(all,date),done=items.filter(x=>x.completionOnDay).length;
       return <button key={date} className={'calendar-day'+(done?' calendar-day-completed':'')+(date===today?' calendar-day-today':'')}
-       aria-label={date+'，完成'+done+'项'} aria-pressed={date===selected} onClick={()=>setSelected(date)}><strong>{i+1}</strong><small>{done?'完成 '+done:items.length?'计划 '+items.length:'—'}</small></button>;
+       aria-label={date+'，完成'+done+'项'} aria-pressed={date===selected} onClick={()=>setSelected(date)}><strong>{i+1}</strong><small>{done?'完成 '+done:items.length?'计划 '+items.length:''}</small></button>;
     })}
    </div>
    <section className="calendar-records"><div className="calendar-records-heading"><h2>{selected}</h2><span>实际投入 {minutesForDay(all,selected)} 分钟</span></div>

@@ -105,7 +105,7 @@ describe("lists and scenes interface", () => {
 
     await user.click(screen.getByRole("button", { name: "添加场景" }));
     expect(await screen.findByRole("dialog", { name: "新建场景" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^(金狮|百合花|罗盘|生命树|典籍|双剑|王冠|羽笔卷轴)$/ })).toHaveLength(8);
+    expect(screen.getAllByRole("button", { name: /^(群山|遗迹|罗盘|古树|典籍|双剑|王冠|卷轴)$/ })).toHaveLength(8);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "取消" }));
 
@@ -113,7 +113,7 @@ describe("lists and scenes interface", () => {
     await user.click(screen.getByRole("button", { name: "添加场景" }));
     expect(await screen.findByRole("link", { name: /工作项目/ })).toBeInTheDocument();
     const createCall = fetchMock.mock.calls.find(([request, init]) => request === "/api/lists" && init?.method === "POST");
-    expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({ name: "工作项目", icon: "compass", color: "#B79A68" });
+    expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({ name: "工作项目", icon: "compass", color: "#555555" });
 
     await user.click(screen.getByRole("button", { name: "编辑 工作项目" }));
     const name = screen.getByLabelText("场景名称");
@@ -261,7 +261,7 @@ describe("lists and scenes interface", () => {
     expect(await screen.findByRole("heading", { name: /我的场景/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "场景目录" })).toBeInTheDocument();
     expect(await screen.findByRole("list", { name: "场景列表" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /进入待办清单/ })).toHaveAttribute("href", "/inbox");
+    expect(screen.getByRole("link", { name: "待办清单" })).toHaveAttribute("href", "/inbox");
     expect(screen.getByRole("link", { name: /出国旅行/ })).toHaveAttribute("href", "/lists/travel-list");
   });
 });

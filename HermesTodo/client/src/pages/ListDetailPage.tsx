@@ -6,7 +6,7 @@ import { apiRequest } from "../api/client";
 import { ContextCard } from "../components/ContextCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ContextForm } from "../components/ContextForm";
-import { FleurDeLis } from "../components/HeraldicArt";
+import { MedievalCrest } from "../components/MedievalCrest";
 import { HeraldicIcon } from "../components/HeraldicIcon";
 import { useContexts, useCreateContext, useDeleteContext, useUpdateContext, type ContextRecord } from "../hooks/useContexts";
 import { useLists } from "../hooks/useLists";
@@ -53,24 +53,15 @@ export function ListDetailPage() {
   const pendingCount=contexts.data?.reduce((n,item)=>n+item.incompleteCount,0) ?? 0;
 
   return <section className="page-stack contexts-page scene-home list-detail-page">
-    <header className="scene-home-hero list-detail-hero">
-      <img className="scene-home-art" src={`${import.meta.env.BASE_URL}art/ink-cavern.webp`} alt="" aria-hidden="true" loading="eager" decoding="async"/>
-      <div className="scene-home-hero-copy">
-        <span className="scene-home-eyebrow"><FleurDeLis size={16} aria-hidden="true"/> 分类目录</span>
-        <h1>{list.name}<span aria-hidden="true">。</span></h1>
-        <p>这处场景里的分类与任务独立保存。<br/>新增分类不会影响其它场景。</p>
-        <div className="scene-home-stats">
-          <span><strong>{contexts.isLoading?"—":sceneCount}</strong> 个分类</span>
-          <span><strong>{contexts.isLoading?"—":pendingCount}</strong> 件待办</span>
-        </div>
-      </div>
-      <Link to="/" className="scene-home-inbox"><HeraldicIcon name="scroll" size={23}/><span>返回场景</span><HeraldicIcon name="arrow" size={20}/></Link>
+    <header className="ink-detail-heading">
+      <Link to="/" className="ink-detail-back">‹ 返回场景</Link>
+      <div className="ink-detail-title"><span className="ink-detail-sigil"><MedievalCrest name={list.icon} size={44}/></span><div><h1>{list.name}</h1><p>{contexts.isLoading?"—":sceneCount} 个分类 · {contexts.isLoading?"—":pendingCount} 件待办</p></div></div>
     </header>
 
     <section className="scene-home-index" aria-label="分类目录">
       <div className="scene-home-index-heading">
-        <div><span>CHAPTER II · CATEGORIES</span><h2>分类目录</h2></div>
-        <span className="scene-home-index-count">{sceneCount} CATEGORIES</span>
+        <div><h2>分类目录</h2></div>
+        <span className="scene-home-index-count">{sceneCount} 项</span>
       </div>
       <form className="quick-add scene-home-quickadd" onSubmit={(e)=>void quickCreate(e)}>
         {error?<p className="quick-add-error" role="alert">{error}</p>:null}

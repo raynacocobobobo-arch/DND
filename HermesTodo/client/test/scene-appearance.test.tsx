@@ -24,10 +24,10 @@ describe("scene and category appearance",()=>{
     expect(screen.getByRole("dialog",{name:"编辑场景"})).toBeInTheDocument();
     expect(screen.queryByText("颜色")).not.toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button",{name:/^(金狮|百合花|罗盘|生命树|典籍|双剑|王冠|羽笔卷轴)$/})).toHaveLength(8);
+    expect(screen.getAllByRole("button",{name:/^(群山|遗迹|罗盘|古树|典籍|双剑|王冠|卷轴)$/})).toHaveLength(8);
     await user.clear(screen.getByLabelText("场景名称"));
     await user.type(screen.getByLabelText("场景名称"),"旅行项目");
-    await user.click(screen.getByRole("button",{name:"百合花"}));
+    await user.click(screen.getByRole("button",{name:"遗迹"}));
     await user.click(screen.getByRole("button",{name:"保存"}));
     expect(onSubmit).toHaveBeenCalledWith({
       name:"旅行项目",icon:"fleur",color:"#E09890"

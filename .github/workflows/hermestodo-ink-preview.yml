@@ -30,6 +30,7 @@ jobs:
           VITE_INK_PREVIEW: "true"
         run: |
           npm run typecheck
+          npm test
           npx vite build
       - name: Test four mobile views
         run: |
@@ -62,6 +63,9 @@ jobs:
                   wait.until(lambda d:d.execute_script('const i=document.querySelector(".ink-banner-art"); return i && i.complete && i.naturalWidth>0'))
                   assert ('ink-'+art+'.webp') in b.find_element(By.CSS_SELECTOR,'.ink-banner-art').get_attribute('src')
                   assert len(b.find_elements(By.CSS_SELECTOR,'.main-navigation a'))==4
+                  assert b.execute_script('return [...document.querySelectorAll(".main-navigation .ink-glyph")].map(x=>x.dataset.inkGlyph).join(",")==="camp,gate,stairs,hourglass"')
+                  if route=='':
+                      assert b.execute_script('return document.querySelectorAll(".scene-home-grid .ink-glyph").length>=4')
                   assert b.execute_script('return document.documentElement.scrollWidth<=innerWidth+2')
                   assert b.execute_script('return localStorage.getItem("hermestodo-ink-sample-data-v1")!==null && localStorage.getItem("hermestodo-local-data-v1")===null')
                   assert b.execute_script('return document.querySelector(".main-navigation").getBoundingClientRect().bottom <= innerHeight+2')

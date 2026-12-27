@@ -1,8 +1,4 @@
-import { Compass, Mountain, Trees, BookOpen, Swords, Crown, ScrollText, Landmark, Inbox, Plus, Pencil, Copy, Trash2, Upload, RotateCcw, Send } from "lucide-react";
-/** Approved medieval coats of arms.
- * List crests stay on the original 8-frame AVIF sprite.
- * Functional actions use a versioned 8-frame fantasy-relief WebP sprite rebuilt from the approved source art.
- */
+import { InkGlyph, type InkGlyphName } from "./InkGlyph";
 const crests = ["lion","fleur","compass","tree","book","swords","crown","scroll"] as const;
 type Crest = typeof crests[number];
 
@@ -38,8 +34,8 @@ export function MedievalCrest({ name, size = 44, className = "" }: {
 }) {
   const action = actionAliases[name];
   const canonical = canonicalCrestName(name);
-  const actions = {inbox:Inbox,add:Plus,edit:Pencil,copy:Copy,delete:Trash2,import:Upload,reset:RotateCcw,send:Send};
-  const symbols = {lion:Mountain,fleur:Landmark,compass:Compass,tree:Trees,book:BookOpen,swords:Swords,crown:Crown,scroll:ScrollText};
-  const Icon = action ? actions[action] : symbols[canonical];
-  return <span className={`medieval-crest ${action ? "medieval-action-crest" : ""} ${className}`} data-crest={action??canonical} aria-hidden="true" style={{width:size,height:size,display:"inline-grid",placeItems:"center",flexShrink:0}}><Icon size={Math.round(size*(action ? .78 : .8))} strokeWidth={1.55}/></span>;
+  const actions: Record<ActionCrest,InkGlyphName> = {inbox:"inbox",add:"add",edit:"edit",copy:"copy",delete:"delete",import:"import",reset:"reset",send:"send"};
+  const symbols: Record<Crest,InkGlyphName> = {lion:"mountain",fleur:"gate",compass:"compass",tree:"tree",book:"book",swords:"swords",crown:"crown",scroll:"scroll"};
+  const glyph = action ? actions[action] : symbols[canonical];
+  return <span className={`medieval-crest ${action ? "medieval-action-crest" : ""} ${className}`} data-crest={action??canonical} aria-hidden="true" style={{width:size,height:size,display:"inline-grid",placeItems:"center",flexShrink:0}}><InkGlyph name={glyph} size={Math.round(size*(action ? .82 : .95))}/></span>;
 }

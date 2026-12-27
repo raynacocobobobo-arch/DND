@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Ellipsis } from "lucide-react";
+import { InkGlyph } from "./InkGlyph";
 import { Link } from "react-router-dom";
 import { MedievalCrest } from "./MedievalCrest";
 import type { ListRecord } from "../hooks/useLists";
@@ -58,8 +58,8 @@ export function ListCard({
       onDrop={(event)=>{event.preventDefault(); onDrop();}}>
       <Link className="context-card-link" to={`/lists/${list.id}`}>
         <span className="context-card-top">
-          <span className="context-icon"><MedievalCrest name={list.icon} size={48}/></span>
-          <strong>{list.sceneCount}</strong>
+          <span className="context-icon"><MedievalCrest name={list.icon} size={62}/></span>
+          <span className="ink-card-enter"><InkGlyph name="arrow" size={21}/></span>
         </span>
         <span className="context-name">{list.name}</span>
         <span className="context-count">{list.sceneCount} 个分类 · {list.incompleteCount} 件待办</span>
@@ -76,7 +76,7 @@ export function ListCard({
           <button type="button" className="list-text-action list-more-trigger"
             ref={triggerRef} aria-label={`更多操作 ${list.name}`} aria-expanded={menu === "more"}
             aria-controls={menuId} onClick={() => setMenu(menu === "more" ? null : "more")}>
-            <Ellipsis size={17} strokeWidth={1.8} aria-hidden="true"/>
+            <InkGlyph name="more" size={17}/>
             <span>更多</span>
           </button>
         </div>

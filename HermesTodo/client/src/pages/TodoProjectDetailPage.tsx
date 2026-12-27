@@ -98,7 +98,7 @@ export function TodoProjectDetailPage() {
 
       <section className="tp-workspace" aria-label="项目子待办">
         <div className="tp-workspace-title">
-          <div><span className="tp-kicker">SUBTASKS · CHECKLIST</span><h2>子待办</h2></div>
+          <div><h2>子待办</h2></div>
           <strong>{completeCount}/{children.length} 已完成</strong>
         </div>
         <div className="tp-meter"><div style={{width:(children.length ? Math.round(completeCount / children.length * 100) : 0) + "%"}}/></div>

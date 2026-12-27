@@ -15,8 +15,8 @@ describe("PWA package", () => {
       start_url: "./?app=standalone",
       scope: "./",
       display: "standalone",
-      background_color: "#F7F1E7",
-      theme_color: "#F7F1E7"
+      background_color: "#101010",
+      theme_color: "#101010"
     });
     expect(manifest.icons).toEqual(expect.arrayContaining([
       expect.objectContaining({ src: expect.stringMatching(/^\.\/icons\/icon-192\.png(?:\?.*)?$/), sizes: "192x192", type: "image/png" }),

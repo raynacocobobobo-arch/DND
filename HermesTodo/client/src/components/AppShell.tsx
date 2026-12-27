@@ -1,4 +1,4 @@
-import { MoonStar, ScrollText, Flame, Compass } from "lucide-react";
+import { InkGlyph, type InkGlyphName } from "./InkGlyph";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useLayoutEffect, useRef } from "react";
 
@@ -8,10 +8,10 @@ import { isCloudMode } from "../cloud/config";
 import { HeraldicIcon } from "./HeraldicIcon";
 
 const links = [
-  { to: "/today", label: "今日", Icon: Flame },
-  { to: "/", label: "场景", Icon: Compass },
-  { to: "/inbox", label: "待办清单", Icon: ScrollText },
-  { to: "/calendar", label: "日历", Icon: MoonStar }
+  { to: "/today", label: "今日", glyph: "camp" as InkGlyphName },
+  { to: "/", label: "场景", glyph: "gate" as InkGlyphName },
+  { to: "/inbox", label: "待办清单", glyph: "stairs" as InkGlyphName },
+  { to: "/calendar", label: "日历", glyph: "hourglass" as InkGlyphName }
 ];
 
 export function AppShell() {
@@ -35,7 +35,7 @@ export function AppShell() {
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <aside className="hermes-sidebar">
         <Link to="/" className="hermes-brand" aria-label="HermesTodo · 返回场景首页">
-          <Compass className="brand-fleur" size={32}/>
+          <InkGlyph name="compass" className="brand-fleur" size={35}/>
           <span className="brand-name"><span>HERMES</span><span>TODO</span></span>
           
         </Link>
@@ -50,7 +50,7 @@ export function AppShell() {
               <Link key={link.to} to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={`nav-link${active ? " nav-link-active" : ""}`}>
-                <link.Icon size={22} aria-hidden="true"/>
+                <InkGlyph name={link.glyph} size={30}/>
                 <span>{link.label}</span>
               </Link>
             );
@@ -60,7 +60,7 @@ export function AppShell() {
         
       </aside>
       <div className="hermes-main-frame">
-        <div className="mobile-brand"><Compass size={20}/><span>HermesTodo</span></div>
+        <div className="mobile-brand"><InkGlyph name="compass" size={25}/><span>HermesTodo</span></div>
         <main ref={content} className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
             

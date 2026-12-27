@@ -4,10 +4,10 @@ import type { ListRecord } from "../hooks/useLists";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
 
 const icons = [
-  {value:"lion",label:"金狮"}, {value:"fleur",label:"百合花"},
-  {value:"compass",label:"罗盘"}, {value:"tree",label:"生命树"},
+  {value:"lion",label:"群山"}, {value:"fleur",label:"遗迹"},
+  {value:"compass",label:"罗盘"}, {value:"tree",label:"古树"},
   {value:"book",label:"典籍"}, {value:"swords",label:"双剑"},
-  {value:"crown",label:"王冠"}, {value:"scroll",label:"羽笔卷轴"}
+  {value:"crown",label:"王冠"}, {value:"scroll",label:"卷轴"}
 ];
 
 export function ListForm({
@@ -40,7 +40,7 @@ export function ListForm({
       <form className="stacked-form" onSubmit={submit}>
         <label>场景名称<input value={name} onChange={(e)=>setName(e.target.value)} maxLength={40} autoFocus placeholder="例如：出国旅行"/></label>
         <div className="context-crest-field">
-          <div className="context-crest-label" id="list-crest-picker-label">选择场景纹章</div>
+          <div className="context-crest-label" id="list-crest-picker-label">选择场景图标</div>
           <div className="heraldic-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
             {icons.map(({value,label})=><button type="button" className="heraldic-icon-choice" key={value}
               aria-label={label} aria-pressed={icon===value} onClick={()=>setIcon(canonicalCrestName(value))}>

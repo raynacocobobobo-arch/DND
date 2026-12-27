@@ -5,10 +5,10 @@ import type { ContextRecord } from "../hooks/useContexts";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
 
 const icons = [
-  {value:"lion",label:"金狮"}, {value:"fleur",label:"百合花"},
-  {value:"compass",label:"罗盘"}, {value:"tree",label:"生命树"},
+  {value:"lion",label:"群山"}, {value:"fleur",label:"遗迹"},
+  {value:"compass",label:"罗盘"}, {value:"tree",label:"古树"},
   {value:"book",label:"典籍"}, {value:"swords",label:"双剑"},
-  {value:"crown",label:"王冠"}, {value:"scroll",label:"羽笔卷轴"}
+  {value:"crown",label:"王冠"}, {value:"scroll",label:"卷轴"}
 ];
 
 export function ContextForm({
@@ -46,7 +46,7 @@ export function ContextForm({
         <div className="dialog-heading"><h2 id="context-form-title">{context ? `编辑${entityLabel}` : `新建${entityLabel}`}</h2><button type="button" aria-label="关闭" onClick={onCancel}>×</button></div>
         <form className="stacked-form" onSubmit={submit}>
           <label>{entityLabel}名称<input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} autoFocus /></label>
-          <div className="context-crest-field"><div className="context-crest-label" id="crest-picker-label">选择{entityLabel}纹章</div>
+          <div className="context-crest-field"><div className="context-crest-label" id="crest-picker-label">选择{entityLabel}图标</div>
   <div className="heraldic-icon-picker" role="group" aria-labelledby="crest-picker-label">
     {icons.map(({value,label}) => <button type="button" className="heraldic-icon-choice"
       key={value} aria-label={label} aria-pressed={icon===value} onClick={() => setIcon(canonicalCrestName(value))}>

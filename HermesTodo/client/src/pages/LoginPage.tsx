@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
-import { Compass } from "lucide-react";
+import { InkGlyph } from "../components/InkGlyph";
 import { isCloudMode } from "../cloud/config";
 
 const PRIVATE_ACCOUNT_NAME = "rui";
@@ -73,7 +73,7 @@ export function LoginPage() {
         <img className="login-scene" src={String(import.meta.env.BASE_URL) + "art/ink-stairway.webp"} alt="" decoding="async"/>
       </picture>
       <section className="login-card" aria-labelledby="login-title">
-        <div className="brand-mark" aria-hidden="true"><Compass size={34}/></div>
+        <div className="brand-mark" aria-hidden="true"><InkGlyph name="compass" size={38}/></div>
         <p className="eyebrow">{cloudMode ? "私人账户 · 一次登录，长期保持" : "你的个人任务空间"}</p>
         <h1 id="login-title">HermesTodo</h1>
         
