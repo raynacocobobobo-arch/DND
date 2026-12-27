@@ -1,4 +1,3 @@
-import { HeraldicIcon } from "./HeraldicIcon";
 import { Link } from "react-router-dom";
 
 import type { ContextRecord } from "../hooks/useContexts";
@@ -16,11 +15,11 @@ export function ContextCard({ context, onEdit, onCopy, onDelete }: { context: Co
         <span className="context-count">未完成任务</span>
       </Link>
       <div className="context-card-actions">
-        <button type="button" aria-label={`编辑 ${context.name}`} onClick={onEdit}><HeraldicIcon name="edit" size={23}/></button>
-        <button type="button" aria-label={`复制 ${context.name}`} onClick={onCopy}><HeraldicIcon name="copy" size={23}/></button>
-        <button type="button" aria-label={`删除 ${context.name}`} onClick={onDelete}><HeraldicIcon name="trash" size={23}/></button>
-        <span className="context-chevron" aria-hidden="true"><HeraldicIcon name="arrow" size={19}/></span>
+        <button type="button" aria-label={`编辑 ${context.name}`} onClick={onEdit}>编辑</button>
+        <button type="button" aria-label={`复制 ${context.name}`} onClick={onCopy}>复制</button>
+        <button type="button" aria-label={`删除 ${context.name}`} onClick={onDelete}>删除</button>
       </div>
     </li>
   );
 }
+

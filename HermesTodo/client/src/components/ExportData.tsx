@@ -32,8 +32,10 @@ export function ExportData() {
   }
   return <div className="backup-section">
     <button type="button" className="secondary-button" disabled={busy} onClick={()=>void download()}>{busy?"正在导出…":"导出全部数据 JSON"}</button>
-    <label className="restore-label">从 JSON 备份恢复<input type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)void restore(file);e.currentTarget.value="";}} /></label>
-    <p>数据只保存在此设备的浏览器，换设备或清除浏览器数据前，请先导出备份。其他平台可能需要转换格式后导入。</p>
+    <details className="backup-details"><summary>数据备份与恢复</summary>
+      <p>数据保存在当前设备。换设备或清除浏览器数据前，请先导出备份。</p>
+      <label className="restore-label">从 JSON 备份恢复<input type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)void restore(file);e.currentTarget.value="";}} /></label>
+    </details>
     {message?<p role="status">{message}</p>:null}
   </div>;
 }
