@@ -81,6 +81,8 @@ jobs:
                     return [...document.querySelectorAll('.list-card')].map(card=>{const c=card.getBoundingClientRect();return [...card.querySelectorAll('.list-card-actions > button,.list-more-trigger')].map(btn=>{const r=btn.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1})})
                   """)
                   assert all(all(row) for row in bounds),(width,bounds)
+                  positions=b.execute_script("return [...document.querySelectorAll('.list-card')].map(c=>[...c.querySelectorAll('.list-card-actions > button,.list-more-trigger')].map(e=>e.getBoundingClientRect().top))")
+                  assert all(max(row)-min(row)<2 for row in positions),(width,positions)
                   art=b.execute_script("const a=document.querySelector('.scene-home-art');return [a.getBoundingClientRect().width,a.getBoundingClientRect().height,a.naturalWidth]")
                   assert art[2]>=1200 and art[1]>=art[0]*.30 and art[1]<=art[0]*.36,(width,art)
                 if page=='#/lists/l2':
