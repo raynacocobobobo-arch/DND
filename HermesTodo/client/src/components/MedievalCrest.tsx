@@ -1,3 +1,4 @@
+import { Compass, Mountain, Trees, BookOpen, Swords, Crown, ScrollText, Landmark, Inbox, Plus, Pencil, Copy, Trash2, Upload, RotateCcw, Send } from "lucide-react";
 /** Approved medieval coats of arms.
  * List crests stay on the original 8-frame AVIF sprite.
  * Functional actions use a versioned 8-frame fantasy-relief WebP sprite rebuilt from the approved source art.
@@ -36,43 +37,9 @@ export function MedievalCrest({ name, size = 44, className = "" }: {
   name: string; size?: number; className?: string;
 }) {
   const action = actionAliases[name];
-  if (action) {
-    const index = actionCrests.indexOf(action);
-    return <span
-      className={`medieval-crest medieval-action-crest ${className}`}
-      data-crest={action}
-      aria-hidden="true"
-      style={{
-        display: "inline-block",
-        verticalAlign: "middle",
-        flexShrink: 0,
-        width: size,
-        height: size,
-        opacity: 1,
-        backgroundImage: `url("${import.meta.env.BASE_URL}art/action-crests-v4.webp")`,
-        backgroundRepeat: "no-repeat",
-        backgroundSize: `${size * actionCrests.length}px ${size}px`,
-        backgroundPosition: `-${index * size}px 0`
-      }}
-    />;
-  }
-
   const canonical = canonicalCrestName(name);
-  const index = crests.indexOf(canonical);
-  return <span
-    className={`medieval-crest ${className}`}
-    data-crest={canonical}
-    aria-hidden="true"
-    style={{
-      display: "inline-block",
-      verticalAlign: "middle",
-      flexShrink: 0,
-      width: size,
-      height: size,
-      backgroundImage: `url("${import.meta.env.BASE_URL}art/medieval-crests.avif")`,
-      backgroundRepeat: "no-repeat",
-      backgroundSize: `${size * crests.length}px ${size}px`,
-      backgroundPosition: `-${index * size}px 0`
-    }}
-  />;
+  const actions = {inbox:Inbox,add:Plus,edit:Pencil,copy:Copy,delete:Trash2,import:Upload,reset:RotateCcw,send:Send};
+  const symbols = {lion:Mountain,fleur:Landmark,compass:Compass,tree:Trees,book:BookOpen,swords:Swords,crown:Crown,scroll:ScrollText};
+  const Icon = action ? actions[action] : symbols[canonical];
+  return <span className={`medieval-crest ${action ? "medieval-action-crest" : ""} ${className}`} data-crest={action??canonical} aria-hidden="true" style={{width:size,height:size,display:"inline-grid",placeItems:"center",flexShrink:0}}><Icon size={Math.round(size*(action ? .78 : .8))} strokeWidth={1.55}/></span>;
 }

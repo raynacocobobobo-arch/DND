@@ -1,3 +1,4 @@
+import { IllustrationBanner } from "../components/IllustrationBanner";
 import { useLiveTaskClock } from "../daily/useLiveTaskClock";
 import { useState } from 'react';
 import { fromZonedTime } from 'date-fns-tz';
@@ -19,6 +20,7 @@ export function DailyPage(){
  const visible=search.trim()?searchTasks(entries,search):rows;
  const task=entries.find(x=>x.task.id===selected)?.task;
  return <section className="daily-page">
+  <IllustrationBanner world="camp" />
   <header className="daily-heading"><div><p className="daily-date">{date.replaceAll('-',' / ')}</p><h1>{offset===1?'明日安排':'今日行动'}</h1></div><button className="primary-button" onClick={()=>setCreating(true)}>＋ 新建任务</button></header>
   <div className="daily-toolbar"><div className="daily-tabs" role="group" aria-label="执行日期">
    <button aria-pressed={offset===0} onClick={()=>setOffset(0)}>今日</button><button aria-pressed={offset===1} onClick={()=>setOffset(1)}>明日</button>

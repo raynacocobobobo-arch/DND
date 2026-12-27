@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
-import { FleurDeLis, HeraldicDivider } from "../components/HeraldicArt";
+import { Compass } from "lucide-react";
 import { isCloudMode } from "../cloud/config";
 
 const PRIVATE_ACCOUNT_NAME = "rui";
@@ -69,14 +69,14 @@ export function LoginPage() {
   return (
     <main className="login-page">
       <picture className="login-art-picture">
-        <source media="(max-width: 760px)" srcSet={String(import.meta.env.BASE_URL) + "art/hero-mobile.avif"} type="image/avif"/>
-        <img className="login-scene" src={String(import.meta.env.BASE_URL) + "art/hero-desktop.avif"} alt="" decoding="async"/>
+        <source media="(max-width: 760px)" srcSet={String(import.meta.env.BASE_URL) + "art/ink-stairway.webp"} type="image/webp"/>
+        <img className="login-scene" src={String(import.meta.env.BASE_URL) + "art/ink-stairway.webp"} alt="" decoding="async"/>
       </picture>
       <section className="login-card" aria-labelledby="login-title">
-        <div className="brand-mark" aria-hidden="true"><FleurDeLis size={37}/></div>
+        <div className="brand-mark" aria-hidden="true"><Compass size={34}/></div>
         <p className="eyebrow">{cloudMode ? "私人账户 · 一次登录，长期保持" : "你的个人任务空间"}</p>
         <h1 id="login-title">HermesTodo</h1>
-        <HeraldicDivider className="login-divider"/>
+        
         <p className="login-intro">
           {cloudMode ? "只保留最简单的登录。进入后会在这台设备上自动保持登录。" : "在电脑和手机上，安静地把事情理清楚。"}
         </p>

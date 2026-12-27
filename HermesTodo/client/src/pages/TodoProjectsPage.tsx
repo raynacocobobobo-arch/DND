@@ -1,3 +1,4 @@
+import { IllustrationBanner } from "../components/IllustrationBanner";
 import { useMemo, useState } from "react";
 import { formatInTimeZone } from "date-fns-tz";
 import { zhCN } from "date-fns/locale";
@@ -71,6 +72,7 @@ export function TodoProjectsPage() {
 
   return (
     <section className="tp-page">
+      <IllustrationBanner world="stairway" />
       <header className="tp-header">
         <div className="tp-header-top">
           <h1>待办清单</h1>

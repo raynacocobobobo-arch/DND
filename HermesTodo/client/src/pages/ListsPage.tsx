@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Task } from "../../../shared/contracts";
 import { apiRequest } from "../api/client";
 
-import { FleurDeLis } from "../components/HeraldicArt";
+import { IllustrationBanner } from "../components/IllustrationBanner";
 import { HeraldicIcon } from "../components/HeraldicIcon";
 import { ListCard } from "../components/ListCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -89,25 +89,15 @@ export function ListsPage() {
   const pendingCount=ordered.reduce((n,x)=>n+x.incompleteCount,0);
 
   return <section className="page-stack contexts-page scene-home lists-page">
-    <header className="scene-home-hero">
-      <img className="scene-home-art" src={`${import.meta.env.BASE_URL}art/joan-chronicle-banner.webp`} alt="" aria-hidden="true" loading="eager" decoding="async"/>
-      <div className="scene-home-hero-copy">
-        <span className="scene-home-eyebrow"><FleurDeLis size={16} aria-hidden="true"/> HERMES · THE BOOK OF SCENES</span>
-        <h1>我的场景<span aria-hidden="true">。</span></h1>
-        <p>先建立场景，再把不同分类归进去。<br/>名称、纹章与顺序，都由你自己决定。</p>
-        <div className="scene-home-stats">
-          <span><strong>{lists.isLoading?"—":ordered.length}</strong> 份场景</span>
-          <span><strong>{lists.isLoading?"—":sceneCount}</strong> 个分类</span>
-          <span><strong>{lists.isLoading?"—":pendingCount}</strong> 件待办</span>
-        </div>
-      </div>
-      <Link to="/inbox" className="scene-home-inbox"><HeraldicIcon name="inbox" size={23}/><span>进入待办清单</span><HeraldicIcon name="arrow" size={20}/></Link>
+    <IllustrationBanner world="cavern"/>
+    <header className="ink-scene-heading">
+      <div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
     </header>
 
     <section className="scene-home-index" aria-label="场景目录">
       <div className="scene-home-index-heading">
-        <div><span>CHAPTER I · SCENES</span><h2>场景目录</h2></div>
-        <span className="scene-home-index-count">{ordered.length} SCENES</span>
+        <div><h2>场景目录</h2></div>
+        <span className="scene-home-index-count">{ordered.length} 项</span>
       </div>
       <form className="quick-add scene-home-quickadd" onSubmit={(e)=>void quickCreate(e)}>
         {error?<p className="quick-add-error" role="alert">{error}</p>:null}

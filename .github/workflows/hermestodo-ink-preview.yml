@@ -1,0 +1,97 @@
+name: Build HermesTodo ink preview
+on:
+  push:
+    branches: ["preview/hermestodo-ink-20261228"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hermestodo-ink-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: HermesTodo/package-lock.json
+      - name: Install
+        working-directory: HermesTodo
+        run: npm ci
+      - name: Build isolated visual preview
+        working-directory: HermesTodo
+        env:
+          VITE_STATIC_PREVIEW: "true"
+          VITE_INK_PREVIEW: "true"
+        run: |
+          npm run typecheck
+          npx vite build
+      - name: Test four mobile views
+        run: |
+          python3 -m pip install --quiet selenium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-microhei
+          fc-cache -f
+          mkdir -p /tmp/ink-site/DND/ink-preview /tmp/ink-review
+          cp -a HermesTodo/dist/client/. /tmp/ink-site/DND/ink-preview/
+          nohup python3 -m http.server 8090 --bind 127.0.0.1 --directory /tmp/ink-site >/tmp/ink-http.log 2>&1 &
+          cat > /tmp/ink-smoke.py <<'PY'
+          from selenium import webdriver
+          from selenium.webdriver.chrome.options import Options
+          from selenium.webdriver.support.ui import WebDriverWait
+          from selenium.webdriver.common.by import By
+          import time
+          options=Options()
+          for arg in ['--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=390,844','--force-device-scale-factor=2']: options.add_argument(arg)
+          b=webdriver.Chrome(options=options)
+          try:
+              wait=WebDriverWait(b,25)
+              b.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':2,'mobile':True})
+              for name,route,selector,art in [
+                ('01-today','today','.daily-summary','camp'),
+                ('02-scenes','','.scene-home-grid','cavern'),
+                ('03-todo','inbox','.tp-project-link','stairway'),
+                ('04-calendar','calendar','.calendar-grid','temple')]:
+                  b.get('http://127.0.0.1:8090/DND/ink-preview/#/'+route)
+                  wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,selector))
+                  wait.until(lambda d:d.execute_script('const i=document.querySelector(".ink-banner-art"); return i && i.complete && i.naturalWidth>0'))
+                  assert ('ink-'+art+'.webp') in b.find_element(By.CSS_SELECTOR,'.ink-banner-art').get_attribute('src')
+                  assert len(b.find_elements(By.CSS_SELECTOR,'.main-navigation a'))==4
+                  assert b.execute_script('return document.documentElement.scrollWidth<=innerWidth+2')
+                  assert b.execute_script('return localStorage.getItem("hermestodo-ink-sample-data-v1")!==null && localStorage.getItem("hermestodo-local-data-v1")===null')
+                  assert b.execute_script('return document.querySelector(".main-navigation").getBoundingClientRect().bottom <= innerHeight+2')
+                  time.sleep(.3)
+                  b.save_screenshot('/tmp/ink-review/'+name+'.png')
+              print('INK PREVIEW: four routes, artwork, navigation, isolated sample data, no overflow PASS')
+          finally: b.quit()
+          PY
+          python3 /tmp/ink-smoke.py
+      - name: Save visual captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hermestodo-ink-mobile
+          path: /tmp/ink-review/
+      - name: Publish preview only
+        run: |
+          mkdir -p /tmp/ink-preview
+          cp -a HermesTodo/dist/client/. /tmp/ink-preview/
+          mkdir -p /tmp/ink-preview/review
+          cp /tmp/ink-review/*.png /tmp/ink-preview/review/
+          git fetch origin gh-pages
+          git checkout -B gh-pages origin/gh-pages
+          mkdir -p ink-preview
+          rsync -a --delete /tmp/ink-preview/ ink-preview/
+          touch ink-preview/.nojekyll
+          git add ink-preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --staged --quiet; then
+            git commit -m "build: publish isolated HermesTodo ink visual preview"
+            git push origin HEAD:gh-pages
+          fi

@@ -2,39 +2,39 @@
    The painting is an independent, locally served WebP; controls remain real HTML.
    Subject and ribbon movement establish visual hierarchy.  Graphic ornament is subordinate. */
 :root {
-  --art-ink: #101d25;
-  --art-night: #111c23;
-  --art-parchment: #f2eadd;
-  --art-gold: #c5a36d;
-  --art-red: #8d3431;
+  --art-ink: #1b1b1b;
+  --art-night: #1a1a1a;
+  --art-parchment: #ebebeb;
+  --art-gold: #a6a6a6;
+  --art-red: #474747;
 }
 body {
-  background: #111d25;
+  background: #1b1b1b;
 }
 .hermes-main-frame {
   background:
-    radial-gradient(ellipse at 79% -18%, #33425142 0, transparent 51%),
-    linear-gradient(180deg, #14232c 0, #111e26 60%, #17252e 100%);
+    radial-gradient(ellipse at 79% -18%, #40404042 0, transparent 51%),
+    linear-gradient(180deg, #202020 0, #1c1c1c 60%, #232323 100%);
 }
 .hermes-sidebar {
-  background: linear-gradient(180deg, #0e1b23, #101b24 55%, #181e22);
+  background: linear-gradient(180deg, #191919, #191919 55%, #1d1d1d);
 }
 .hermes-brand { gap:8px; margin-top:33px; }
 .brand-name { font: 25px/1.1 Georgia, "Times New Roman", serif; letter-spacing:.015em; }
-.brand-subtitle { color:#a89a80; }
+.brand-subtitle { color:#9b9b9b; }
 .sidebar-art {
   flex:1; min-height:170px; margin:18px 12px 0;
-  border-top:1px solid #b89c654f;
-  border-bottom:1px solid #b89c6547;
+  border-top:1px solid #9e9e9e4f;
+  border-bottom:1px solid #9e9e9e47;
   mask-image:linear-gradient(180deg, transparent 0%,black 17%,black 85%,transparent);
   background:
-    linear-gradient(0deg,#131c24 2%,transparent 70%),
-    linear-gradient(90deg,#101a238f,#101a2322),
+    linear-gradient(0deg,#1b1b1b 2%,transparent 70%),
+    linear-gradient(90deg,#1919198f,#19191922),
     url('/art/hero-standard-bearer.webp') 92% center / auto 100% no-repeat;
 }
 .sidebar-art-sigil {
   display:block; position:absolute; bottom:21px; left:0; right:0;
-  color:#e6ce9b; opacity:.82; text-align:center;
+  color:#cfcfcf; opacity:.82; text-align:center;
   font:9px Georgia,serif; letter-spacing:.33em;
 }
 .sidebar-motto { padding-top:16px; }
@@ -45,22 +45,22 @@ body {
 
 .dashboard-hero {
   min-height:322px;
-  border:1px solid #c1a37375;
+  border:1px solid #a6a6a675;
   border-radius:6px;
-  background:#162632;
-  box-shadow:0 19px 42px #02091147;
+  background:#232323;
+  box-shadow:0 19px 42px #08080847;
 }
 .dashboard-hero::before {
   inset:13px;
-  border:1px solid #ebc98c6d;
+  border:1px solid #cccccc6d;
   border-radius:2px;
   z-index:3;
 }
 .dashboard-hero::after {
   content:""; position:absolute; z-index:1; inset:0; pointer-events:none;
   background:
-    linear-gradient(90deg, #0c1b2806 0%, #0d1b280d 26%, #0d1a26c9 62%, #0c1a25e8 100%),
-    linear-gradient(0deg,#0b17255b,transparent 30%,transparent 86%,#0b17252b);
+    linear-gradient(90deg, #19191906 0%, #1919190d 26%, #181818c9 62%, #181818e8 100%),
+    linear-gradient(0deg,#1515155b,transparent 30%,transparent 86%,#1515152b);
 }
 .dashboard-hero-art {
   position:absolute; width:100%; height:100%; inset:0;
@@ -75,29 +75,29 @@ body {
 .dashboard-hero .ios-page-header {
   display:flex; flex-wrap:wrap; justify-content:flex-start; gap:13px;
 }
-.hero-overline { color:#f1d69e; letter-spacing:.22em; }
+.hero-overline { color:#d8d8d8; letter-spacing:.22em; }
 .dashboard-hero .ios-page-header h1 {
   font:11px/1.3 "PingFang SC",sans-serif; opacity:.75;
 }
 .dashboard-hero .page-date { display:none; }
 .dashboard-greeting { padding:19px 0 0; }
 .dashboard-greeting h2 {
-  color:#fff4dc; font:500 clamp(40px,4.3vw,61px)/1.13 "Songti SC","Noto Serif CJK SC",serif;
-  text-shadow:0 2px 18px #0c111c;
+  color:#f5f5f5; font:500 clamp(40px,4.3vw,61px)/1.13 "Songti SC","Noto Serif CJK SC",serif;
+  text-shadow:0 2px 18px #111111;
   letter-spacing:.085em;
 }
 .dashboard-greeting p {
-  color:#eadfce; font-size:15px; line-height:1.8; letter-spacing:.09em;
+  color:#e0e0e0; font-size:15px; line-height:1.8; letter-spacing:.09em;
 }
-.hero-divider { margin-top:24px; color:#ddad69; }
+.hero-divider { margin-top:24px; color:#b2b2b2; }
 .hero-divider > span { width:56px; }
 
 /* Editorial content surfaces: move away from ornate faux-game panels */
 .parchment-panel,.summary-card,.progress-card,.context-card {
-  background:#f2e9da;
-  border:1px solid #d0bfa3;
+  background:#eaeaea;
+  border:1px solid #c1c1c1;
   border-radius:6px;
-  box-shadow:0 8px 20px #030b151c;
+  box-shadow:0 8px 20px #0a0a0a1c;
 }
 .parchment-panel::before,
 .summary-card::before,
@@ -106,45 +106,45 @@ body {
 .summary-card { min-height:100px; padding:18px 20px 17px 72px; }
 .summary-card::after {
   content:""; position:absolute; left:18px; right:18px; bottom:0;
-  height:2px; background:linear-gradient(90deg,#ab874ea1,transparent);
+  height:2px; background:linear-gradient(90deg,#8b8b8ba1,transparent);
   opacity:.45;
 }
 .summary-symbol {
-  left:16px; top:24px; background:#e8dbc4;
-  border:1px solid #d3ba90;
+  left:16px; top:24px; background:#dcdcdc;
+  border:1px solid #bcbcbc;
 }
-.summary-card strong { color:#7f3230; }
-.summary-card > span:not(.summary-symbol) { color:#746757; font-size:13px; }
+.summary-card strong { color:#424242; }
+.summary-card > span:not(.summary-symbol) { color:#696969; font-size:13px; }
 .dashboard-layout { gap:17px; }
 .dashboard-task-board { padding:27px 29px 25px; }
-.board-eyebrow svg, .contexts-entry-section h2 svg, .progress-ornament { color:#a68a5c; }
-.board-heading { border-color:#d5c7b2; }
+.board-eyebrow svg, .contexts-entry-section h2 svg, .progress-ornament { color:#8d8d8d; }
+.board-heading { border-color:#c8c8c8; }
 .board-heading h2 { letter-spacing:.035em; }
 .dashboard-quick-add .quick-add {
-  border:1px solid #d1c0a6; background:#fff9ee;
-  box-shadow:0 2px 7px #6651350d;
+  border:1px solid #c2c2c2; background:#f9f9f9;
+  box-shadow:0 2px 7px #5353530d;
 }
 .dashboard-task-board .task-row {
   padding:16px 8px; min-height:67px;
-  border-color:#dbd2c1;
+  border-color:#d3d3d3;
 }
-.dashboard-task-board .task-row:hover { background:#e7dfd082; }
+.dashboard-task-board .task-row:hover { background:#e0e0e082; }
 .dashboard-task-board .task-title-button { font-weight:550; }
 .priority-badge { font-weight:500; }
-.dashboard-overdue .task-row { border-left-color:#a84a42; background:#f0dfd7a1; }
+.dashboard-overdue .task-row { border-left-color:#5d5d5d; background:#e2e2e2a1; }
 .progress-card { min-height:157px; }
-.contexts-entry-section { background:#f2e9da; }
+.contexts-entry-section { background:#eaeaea; }
 .context-entry {
-  border-color:#2f404d;
-  background:#1b303c; box-shadow:none;
+  border-color:#3d3d3d;
+  background:#2c2c2c; box-shadow:none;
 }
-.context-entry:hover { background:#2b414c; }
+.context-entry:hover { background:#3d3d3d; }
 .ai-teaser {
-  box-shadow:none; border-color:#907345;
-  background:linear-gradient(105deg,#192731,#101b25);
+  box-shadow:none; border-color:#767676;
+  background:linear-gradient(105deg,#252525,#191919);
 }
 .ai-teaser::after { opacity:.5; }
-.ai-teaser:hover { background:linear-gradient(105deg,#2a3942,#18242e); }
+.ai-teaser:hover { background:linear-gradient(105deg,#363636,#222222); }
 
 /* Distinct supporting page banners with the flag-and-tower portion of the mural;
    portraits are not stamped repeatedly on task cards. */
@@ -152,29 +152,29 @@ body {
 .context-detail-page > .ios-page-header,
 .ai-page > .ios-page-header {
   background:
-    linear-gradient(90deg,#13232cf4 10%,#152731c9 52%,#15242db5),
+    linear-gradient(90deg,#202020f4 10%,#242424c9 52%,#212121b5),
     url('/art/hero-standard-bearer.webp') 85% 42% / cover no-repeat;
-  border-color:#ae875d87;
-  box-shadow:0 10px 24px #02091225;
+  border-color:#8c8c8c87;
+  box-shadow:0 10px 24px #08080825;
 }
 .context-card::after { display:none; }
-.context-card { background:#f2e9da; }
-.context-icon { background:#e4d6bf; }
+.context-card { background:#eaeaea; }
+.context-icon { background:#d7d7d7; }
 .context-detail-page .task-section,.ai-workspace {
-  background:#f4ebdc; border-color:#c9b79b;
+  background:#ececec; border-color:#b9b9b9;
 }
-.ai-workspace { box-shadow:inset 0 0 0 4px #fdf5e6,0 8px 21px #030b1521; }
+.ai-workspace { box-shadow:inset 0 0 0 4px #f6f6f6,0 8px 21px #0a0a0a21; }
 .form-dialog,.confirm-dialog {
-  background:#f2e9da; border-color:#c2ae8a; box-shadow:0 24px 70px #0006;
+  background:#eaeaea; border-color:#b0b0b0; box-shadow:0 24px 70px #00000066;
 }
 .form-dialog::before,.confirm-dialog::before { display:none; }
 .login-page {
   justify-content:flex-end;
-  background:linear-gradient(115deg,#13222b,#0c1a23);
+  background:linear-gradient(115deg,#1f1f1f,#181818);
 }
 .login-page::after {
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,transparent 0%,#0d1b25ad 54%,#101c26ed 100%);
+  background:linear-gradient(90deg,transparent 0%,#191919ad 54%,#1a1a1aed 100%);
 }
 .login-scene {
   position:absolute; inset:0; width:100%; height:100%;
@@ -191,7 +191,7 @@ body {
 }
 @media (max-width: 980px) and (min-width:761px) {
   .hero-content { width:57%;padding-right:24px; }
-  .dashboard-hero::after { background:linear-gradient(90deg,transparent 2%,#101e2954 32%,#0e1b28d7 59%,#0c1a25ee 100%); }
+  .dashboard-hero::after { background:linear-gradient(90deg,transparent 2%,#1c1c1c54 32%,#191919d7 59%,#181818ee 100%); }
   .hero-overline { font-size:9px; }
   .dashboard-greeting h2 { font-size:38px; }
 }
@@ -201,7 +201,7 @@ body {
   .dashboard-hero { min-height:365px; }
   .dashboard-hero-art { object-fit:cover; object-position:30% 41%; }
   .dashboard-hero::after {
-    background:linear-gradient(180deg,#101b2510 0%,#0d1a252b 35%,#0b1726b5 65%,#07111bf2 100%);
+    background:linear-gradient(180deg,#19191910 0%,#1818182b 35%,#161616b5 65%,#101010f2 100%);
   }
   .dashboard-hero::before { inset:9px; }
   .hero-content {
@@ -220,7 +220,7 @@ body {
   .dashboard-task-board { padding:21px 17px; }
   .login-page { justify-content:center; }
   .login-scene { object-position:39% center; opacity:.66; }
-  .login-page::after { background:#09172382; }
+  .login-page::after { background:#15151582; }
   .login-card { margin-right:0; }
 }
 @media (max-width:390px) {

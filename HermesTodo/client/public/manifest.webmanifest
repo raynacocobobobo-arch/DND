@@ -1,13 +1,13 @@
 {
   "name": "Hermes To Do",
   "short_name": "Hermes To Do",
-  "description": "你的个人情境待办与 AI 任务规划器",
+  "description": "你的个人情境待办与行动记录",
   "lang": "zh-CN",
   "start_url": "./?app=standalone",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F7F1E7",
-  "theme_color": "#F7F1E7",
+  "background_color": "#101010",
+  "theme_color": "#101010",
   "icons": [
     {
       "src": "./icons/icon-192.png?v=20261110",

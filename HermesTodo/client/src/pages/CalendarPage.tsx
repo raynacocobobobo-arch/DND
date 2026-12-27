@@ -1,3 +1,4 @@
+import { IllustrationBanner } from "../components/IllustrationBanner";
 import { useLiveTaskClock } from "../daily/useLiveTaskClock";
 import { useState } from 'react';
 import { useTasks } from '../hooks/useTasks';
@@ -24,6 +25,7 @@ export function CalendarPage(){
    setSelected(last.toISOString().slice(0,10));
  }
  return <section className="daily-page calendar-page">
+  <IllustrationBanner world="temple" />
   <header className="daily-heading"><div><p className="daily-date">完成记录与时间投入</p><h1>任务日历</h1></div><button onClick={()=>setSelected(today)}>今天</button></header>
   <div className="calendar-month"><button aria-label="上个月" onClick={()=>moveMonth(-1)}>‹</button><h2>{year}年{m+1}月</h2><button aria-label="下个月" onClick={()=>moveMonth(1)}>›</button></div>
   {tasks.isError||contexts.isError?<p role="alert">读取记录失败。<button onClick={()=>{void tasks.refetch();void contexts.refetch();}}>重试</button></p>:tasks.isLoading||contexts.isLoading?<p>正在读取记录…</p>:<>

@@ -1,17 +1,17 @@
-import { CalendarDays, ListChecks, Sunrise } from "lucide-react";
+import { MoonStar, ScrollText, Flame, Compass } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useLayoutEffect, useRef } from "react";
 
 import { useAuth } from "../auth/AuthProvider";
 import { isCloudMode } from "../cloud/config";
-import { FleurDeLis, HeraldicDivider } from "./HeraldicArt";
+
 import { HeraldicIcon } from "./HeraldicIcon";
 
 const links = [
-  { to: "/today", label: "今日", Icon: Sunrise },
-  { to: "/", label: "场景", Icon: FleurDeLis },
-  { to: "/inbox", label: "待办清单", Icon: ListChecks },
-  { to: "/calendar", label: "日历", Icon: CalendarDays }
+  { to: "/today", label: "今日", Icon: Flame },
+  { to: "/", label: "场景", Icon: Compass },
+  { to: "/inbox", label: "待办清单", Icon: ScrollText },
+  { to: "/calendar", label: "日历", Icon: MoonStar }
 ];
 
 export function AppShell() {
@@ -28,19 +28,19 @@ export function AppShell() {
   }, [pathname]);
   return (
     <div className="app-shell" style={{
-      "--art-skyline": `url("${import.meta.env.BASE_URL}art/gothic-architecture.avif")`,
-      "--art-wide": `url("${import.meta.env.BASE_URL}art/hero-desktop.avif")`,
-      "--art-figure": `url("${import.meta.env.BASE_URL}art/standard-bearer-foreground.webp")`
+      "--art-skyline": `url("${import.meta.env.BASE_URL}art/ink-stairway.webp")`,
+      "--art-wide": `url("${import.meta.env.BASE_URL}art/ink-camp.webp")`,
+      "--art-figure": `url("${import.meta.env.BASE_URL}art/ink-cavern.webp")`
     } as React.CSSProperties}>
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <aside className="hermes-sidebar">
         <Link to="/" className="hermes-brand" aria-label="HermesTodo · 返回场景首页">
-          <FleurDeLis className="brand-fleur" size={38}/>
+          <Compass className="brand-fleur" size={32}/>
           <span className="brand-name"><span>HERMES</span><span>TODO</span></span>
-          <span className="brand-subtitle">THE DAILY CHRONICLE</span>
+          
         </Link>
-        <HeraldicDivider className="sidebar-divider"/>
-        <span className="sidebar-nav-caption">目录 / INDEX</span>
+        
+        
         <nav className="main-navigation floating-tab-bar" aria-label="主导航">
           {links.map((link) => {
             const active = link.to === "/"
@@ -56,14 +56,14 @@ export function AppShell() {
             );
           })}
         </nav>
-        <div className="sidebar-art" aria-hidden="true"><span className="sidebar-art-sigil">FORTITUDO</span></div>
-        <div className="sidebar-motto"><HeraldicDivider/><p>每一个微小行动，都值得被记下。</p><span>逐项完成 · 清晰前行</span></div>
+        
+        
       </aside>
       <div className="hermes-main-frame">
-        <div className="mobile-brand"><FleurDeLis size={22}/><span>HermesTodo</span></div>
+        <div className="mobile-brand"><Compass size={20}/><span>HermesTodo</span></div>
         <main ref={content} className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
-            <span className="app-edition"><span className="edition-dot"/> MANUSCRIPT EDITION <span className="edition-separator">/</span> 一册属于你的行动手稿</span>
+            
             {!cloudMode && import.meta.env.VITE_STATIC_PREVIEW !== "true" ? (
               <button type="button" className="logout-button" aria-label="退出登录" title="退出登录"
                 onClick={() => void logout()}><HeraldicIcon name="logout" size={19}/></button>

@@ -1,5 +1,5 @@
-export const LOCAL_DATA_KEY = "hermestodo-local-data-v1";
-export const LOCAL_MODE_KEY = "hermestodo-local-mode-v1";
+export const LOCAL_DATA_KEY = import.meta.env.VITE_INK_PREVIEW === "true" ? "hermestodo-ink-sample-data-v1" : "hermestodo-local-data-v1";
+export const LOCAL_MODE_KEY = import.meta.env.VITE_INK_PREVIEW === "true" ? "hermestodo-ink-sample-mode-v1" : "hermestodo-local-mode-v1";
 type Row = Record<string, any>;
 export type LocalData = {lists:Row[];contexts:Row[];tasks:Row[];checkins:Row[]};
 

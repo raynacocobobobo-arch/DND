@@ -42,10 +42,8 @@ export function HeraldicIcon({name,size=24,className=""}:{name:string;size?:numb
  if (paintedActions.has(name)) {
    return <MedievalCrest name={name} size={size} className={`heraldic-sigil action-crest ${className}`} />;
  }
- return <svg className={`heraldic-sigil ${className}`} width={size} height={size} viewBox="0 0 64 70"
+ return <svg className={`heraldic-sigil ${className}`} width={size} height={size} viewBox="10 10 44 46"
    fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-   <path d="M32 3 56 12v24c0 15-13 24-24 31C21 60 8 51 8 36V12L32 3Z" strokeWidth="2.6" fill="currentColor" fillOpacity=".05"/>
-   <path d="M32 8 51 15v21c0 12-9 20-19 26-10-6-19-14-19-26V15L32 8Z" strokeWidth="1" strokeOpacity=".4"/>
    {device(name)}
  </svg>;
 }

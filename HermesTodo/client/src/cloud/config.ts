@@ -31,6 +31,7 @@ function storedCloudConfig(): CloudConfig | null {
 }
 
 export function readCloudConfig(): CloudConfig | null {
+  if (import.meta.env.VITE_INK_PREVIEW === "true") return null;
   if (typeof window !== "undefined" && localStorage.getItem("hermestodo-local-mode-v1") === "1") return null;
   // The public Pages site is a private single-user tool: always bind it to the
   // approved Supabase project so the owner never has to configure "cloud mode".

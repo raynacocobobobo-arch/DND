@@ -54,9 +54,9 @@ export function ListDetailPage() {
 
   return <section className="page-stack contexts-page scene-home list-detail-page">
     <header className="scene-home-hero list-detail-hero">
-      <img className="scene-home-art" src={`${import.meta.env.BASE_URL}art/joan-fleur-hero-hq.avif`} alt="" aria-hidden="true" loading="eager" decoding="async"/>
+      <img className="scene-home-art" src={`${import.meta.env.BASE_URL}art/ink-cavern.webp`} alt="" aria-hidden="true" loading="eager" decoding="async"/>
       <div className="scene-home-hero-copy">
-        <span className="scene-home-eyebrow"><FleurDeLis size={16} aria-hidden="true"/> HERMES · CATEGORIES</span>
+        <span className="scene-home-eyebrow"><FleurDeLis size={16} aria-hidden="true"/> 分类目录</span>
         <h1>{list.name}<span aria-hidden="true">。</span></h1>
         <p>这处场景里的分类与任务独立保存。<br/>新增分类不会影响其它场景。</p>
         <div className="scene-home-stats">
