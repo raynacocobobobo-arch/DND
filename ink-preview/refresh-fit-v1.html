@@ -10,8 +10,9 @@
     <link rel="manifest" href="./manifest-ferry-v1.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/pilgrim-ferry-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/pilgrim-ferry-180.png" />
+    <meta name="pilgrim-build" content="20261228-2001-update1" />
     <title>PILGRIM</title>
-    <script type="module" crossorigin src="/DND/ink-preview/assets/index-detail-v1.js"></script>
+    <script type="module" crossorigin src="/DND/ink-preview/assets/index-update-v1.js"></script>
     <link rel="stylesheet" crossorigin href="/DND/ink-preview/assets/index-CmYZ5zVt.css">
     <style id="pilgrim-ink-navigation-v3">
       /* Opaque white chrome, including the iOS safe-area padding. */
@@ -135,6 +136,13 @@
       #root .list-detail-page .category-create { margin-top: 8px; margin-bottom: 6px; }
       #root .list-detail-page .category-create input { font-size:16px; }
     </style>
+    <style id="pilgrim-update-style">
+      .pilgrim-update-manual { display:block; width:100%; min-height:44px; margin-top:12px; border:1px solid #ddd; background:#fff; color:#222; border-radius:6px; font:inherit; }
+      .pilgrim-update-notice { position:fixed; z-index:30; right:12px; bottom:78px; display:flex; align-items:center; gap:10px; padding:8px 12px; max-width:calc(100% - 24px); border:1px solid #ddd; background:#fff; color:#222; border-radius:8px; box-shadow:0 2px 10px #00000012; font:14px/1.4 system-ui,sans-serif; }
+      .pilgrim-update-notice[hidden], body:has(.dialog-backdrop,.tp-repeat-overlay) .pilgrim-update-notice { display:none; }
+      .pilgrim-update-notice button { border:0; background:none; color:#222; font:inherit; min-height:36px; padding:0 5px; }
+      .pilgrim-update-notice button[data-update-now] { font-weight:600; text-decoration:underline; }
+    </style>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -150,5 +158,6 @@
     </svg>
     <div id="root"></div>
     <script src="./assets/viewport-v3.js"></script>
+    <script src="./assets/update-v1.js" defer></script>
   </body>
 </html>
