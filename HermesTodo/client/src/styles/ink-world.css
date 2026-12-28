@@ -3,13 +3,12 @@
   font-family:"CorpSrcWinSong";
   src:url("/fonts/CorpSrcWinSong-slim.woff2") format("woff2");
   font-display:swap;
-  unicode-range:U+3400-9FFF,U+F900-FAFF;
 }
 :root {
-  --ink-display:"CorpSrcWinSong",var(--ink-font);
   --ink-spacing:.18em;
-  --ink-font:"PingFang SC",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --ink-font:"CorpSrcWinSong","PingFang SC",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
   font-family:var(--ink-font);
+  font-synthesis:none;
   --ink-900:#171717; --ink-700:#414141; --ink-500:#626262;
   --cream-50:#fff;--cream-100:#f5f5f4;--cream-200:#e6e6e6;
   --navy:#101010;--navy-deep:#101010;--gold:#111;--gold-light:#fff;
@@ -17,6 +16,7 @@
   --shadow-soft:none;--hm-shadow-card:none;--hm-shadow-floating:none;
   --radius-large:5px;--radius-medium:3px;
 }
+body,#root,#root * {font-family:var(--ink-font)}
 html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#171717}
 .app-shell .hermes-sidebar,.app-shell .mobile-brand,.app-shell .main-navigation.floating-tab-bar {background:#101010;color:#fff;box-shadow:none;border-color:#252525}
 .hermes-brand,.mobile-brand,.app-shell .main-navigation .nav-link,.main-navigation .nav-link svg {color:#d4d4d4;filter:none}
@@ -116,7 +116,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .scene-home .scene-home-grid .context-card-top .context-icon {width:auto;height:auto;background:none;color:#fff;border:0;box-shadow:none;filter:none;margin:0;padding:0}
 .scene-home .context-card-top .ink-glyph {--glyph-paper:#151515;color:#fff}
 .ink-card-enter {align-self:flex-start;margin-top:7px;color:#dedede}
-.scene-home .scene-home-grid .context-name {font:400 17px/1.32 var(--ink-display);letter-spacing:var(--ink-spacing);color:#111;margin:0;white-space:normal;overflow-wrap:anywhere}
+.scene-home .scene-home-grid .context-name {font:400 17px/1.32 var(--ink-font);letter-spacing:var(--ink-spacing);color:#111;margin:0;white-space:normal;overflow-wrap:anywhere}
 .scene-home .scene-home-grid .context-count {color:#555;font:12px/1.5 system-ui,sans-serif;margin:2px 0 0}
 .scene-home .scene-home-grid .context-card-actions {position:relative;inset:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:0;border-top:1px solid #202020;border-radius:0;padding:0}
 .scene-home .scene-home-grid .context-card-actions > button {min-width:0;min-height:44px;height:44px;width:100%;box-shadow:none;border-radius:0;border:0;background:transparent;color:#474747;font-size:12px;font-weight:500;padding:0}
@@ -217,13 +217,13 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .app-shell .tp-page .tp-project-link>strong,.app-shell .tp-page .tp-inline-child-detail>span {
   display:block;font-weight:300;letter-spacing:.015em;
 }
-.app-shell .main-navigation .nav-link {font-weight:400;letter-spacing:.025em}
+.app-shell .main-navigation .nav-link {font-weight:400;letter-spacing:.08em}
 .app-shell .main-navigation .nav-link-active {font-weight:500}
 .journal.daily-page{display:block;max-width:780px;margin:auto}
 .journal .ink-banner{border-radius:0;mask-image:linear-gradient(black 78%,transparent);margin:0}
 .paper-date,.paper-days,.journal footer{display:flex;align-items:center;gap:10px;padding:0 4%}
 .paper-date>div{margin-right:auto}
-.paper-date time{display:inline-block;font-size:clamp(27px,7.4vw,36px);font-weight:300;letter-spacing:.01em;transform:scaleX(.89);transform-origin:left center}
+.paper-date time{display:inline-block;font-size:clamp(27px,7.4vw,36px);font-weight:400;letter-spacing:.055em}
 .paper-date small{display:block;font-size:14px}
 .journal :is(.paper-date,.paper-days,footer) button,.open-icons{background:none;border:none;color:#191919;box-shadow:none;font:inherit;padding:0;min-width:44px;min-height:44px;display:grid;place-items:center}
 .journal .paper-date button:last-child{background:#141414;color:white;border-radius:51% 48% 52% 46%}
@@ -387,7 +387,7 @@ display:grid;place-items:center;position:relative;isolation:isolate;width:44px;h
   overflow:hidden;
   white-space:nowrap;
   text-align:center;
-  font:400 clamp(16px,4.55cqw,22px)/1.32 var(--ink-display);
+  font:400 clamp(16px,4.55cqw,22px)/1.32 var(--ink-font);
   letter-spacing:var(--ink-spacing);
   color:var(--title-ink,#121212);
 }
@@ -524,7 +524,6 @@ display:grid;place-items:center;position:relative;isolation:isolate;width:44px;h
 .calendar-page .calendar-day-completed:not([aria-pressed=true]) {background:#f8f8f7}
 .app-shell :is(h1,h2,h3,.category-toggle,.task-title-button,.daily-task-title,
   .tp-page .tp-project-link>strong,.tp-page .tp-inline-child-detail>span,.tp-child-content>span,.ht-record-title) {
-  font-family:var(--ink-display);
   font-weight:400;
   letter-spacing:var(--ink-spacing);
 }

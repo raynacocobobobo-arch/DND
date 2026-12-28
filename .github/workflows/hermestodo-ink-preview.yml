@@ -65,6 +65,8 @@ jobs:
                   wait.until(lambda d:d.execute_script('const i=document.querySelector(".ink-banner-art"); return i && i.complete && i.naturalWidth>0'))
                   assert ('ink-'+art+'.webp') in b.find_element(By.CSS_SELECTOR,'.ink-banner-art').get_attribute('src')
                   assert len(b.find_elements(By.CSS_SELECTOR,'.main-navigation a'))==4
+                  wait.until(lambda d:d.execute_script('return [...document.fonts].some(f=>f.family.includes("CorpSrcWinSong") && f.status==="loaded")'))
+                  assert b.execute_script('return [document.body,document.querySelector(".main-navigation a")].every(e=>getComputedStyle(e).fontFamily.includes("CorpSrcWinSong"))')
                   assert b.execute_script('return [...document.querySelectorAll(".main-navigation .ink-glyph")].map(x=>x.dataset.inkGlyph).join(",")==="camp,gate,scroll,hourglass"')
                   if route=='':
                       assert b.execute_script('return document.querySelectorAll(".scene-home-grid .list-card .context-card-link [data-crest]").length>=4')
@@ -94,7 +96,10 @@ jobs:
               wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.journal .task-check'))
               time.sleep(.45)
               b.save_screenshot('/tmp/ink-review/07-today-desktop.png')
-              print('INK PREVIEW: four routes, artwork, navigation, isolated sample data, no overflow PASS')
+              b.get('http://127.0.0.1:8090/DND/ink-preview/password-reset.html')
+              wait.until(lambda d:d.execute_script('return [...document.fonts].some(f=>f.family.includes("CorpSrcWinSong") && f.status==="loaded")'))
+              assert b.execute_script('return getComputedStyle(document.querySelector("h1")).fontFamily.includes("CorpSrcWinSong")')
+              print('INK PREVIEW: four routes, artwork, navigation, isolated sample data, no overflow, sitewide font PASS')
           finally: b.quit()
           PY
           python3 /tmp/ink-smoke.py
