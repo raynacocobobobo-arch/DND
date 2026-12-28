@@ -88,6 +88,10 @@ jobs:
               wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.tp-project-link'))
               time.sleep(.5)
               b.save_screenshot('/tmp/ink-review/06-desktop.png')
+              b.get('http://127.0.0.1:8090/DND/ink-preview/#/today')
+              wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.journal .task-check'))
+              time.sleep(.45)
+              b.save_screenshot('/tmp/ink-review/07-today-desktop.png')
               print('INK PREVIEW: four routes, artwork, navigation, isolated sample data, no overflow PASS')
           finally: b.quit()
           PY

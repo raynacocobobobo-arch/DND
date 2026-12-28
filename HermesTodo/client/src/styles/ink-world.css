@@ -288,3 +288,8 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .app-shell .main-navigation.floating-tab-bar .nav-link-active{color:#111}
 .app-shell .main-navigation.floating-tab-bar .nav-link svg.ink-glyph{--glyph-paper:#faf9f7}
 .app-shell .ink-banner{width:calc(100% + 16px);margin-inline:-8px}}
+.app-shell .daily-task-list .daily-task button.task-check,.app-shell .daily-task-list .daily-task button.task-check[aria-pressed]{
+display:grid;place-items:center;position:relative;isolation:isolate;width:44px;height:44px;flex:0 0 44px;margin:0;padding:0;border:none;background:transparent;color:#fff;font:600 17px/1 system-ui;align-self:center}
+.app-shell .daily-task-list .daily-task button.task-check::before{content:"";position:absolute;inset:10px;box-sizing:border-box;border:1.6px solid #292929;border-radius:50%;background:transparent;z-index:-1}
+.app-shell .daily-task-list .daily-task button.task-check[aria-pressed=true]::before{background:#242424;border-color:#242424}
+@media(min-width:761px){.journal .daily-summary.trail{max-width:620px;margin-inline:auto}}
