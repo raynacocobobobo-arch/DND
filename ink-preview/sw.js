@@ -1,14 +1,14 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v25";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v29";
 // Change this media version only when the artwork or font changes.
 const MEDIA_CACHE_NAME = "pilgrim-ink-preview-media-v1";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
-  new URL("./assets/index-pilgrim-v8.js", SCOPE).href,
+  new URL("./assets/index-pilgrim-v12.js", SCOPE).href,
   new URL("./assets/mockApi-pilgrim-v8.js", SCOPE).href,
   new URL("./assets/index-CmYZ5zVt.css", SCOPE).href,
-  new URL("./assets/pilgrim-v8.css", SCOPE).href,
+  new URL("./assets/pilgrim-v10.css", SCOPE).href,
   new URL("./assets/viewport-v3.js", SCOPE).href,
   new URL("./assets/update-v1.js", SCOPE).href,
   new URL("./manifest.webmanifest", SCOPE).href,
@@ -23,7 +23,7 @@ const MEDIA_WARMUP = [
   "art/ink-camp.webp", "art/ink-cavern-v2.webp", "art/ink-stairway.webp",
   "art/ink-temple.webp", "art/ink-nav-ferry.webp", "art/ink-nav-stairs.webp",
   "art/ink-nav-dove.webp", "art/ink-nav-bell.webp", "art/ink-nav-settings.webp",
-  "art/peak.webp", "art/traveler-ink.webp", "fonts/CorpSrcWinSong-slim.woff2"
+  "art/settings-camp-v3.webp", "art/peak.webp", "art/traveler-ink.webp", "fonts/CorpSrcWinSong-slim.woff2"
 ].map(path => new URL(path, SCOPE).href);
 const FONT_URL = new URL("./fonts/CorpSrcWinSong-slim.woff2", SCOPE);
 const ART_PATH = new URL("./art/", SCOPE).pathname;
