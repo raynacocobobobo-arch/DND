@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -82,14 +82,16 @@ describe("lists and scenes interface", () => {
 
     const list = await screen.findByRole("list", { name: "场景列表" });
     expect(list).toHaveClass("context-grid");
-    expect(screen.getByRole("button", { name: "移动 出国旅行" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "编辑 出国旅行" })).toBeInTheDocument();
+    expect(list).toHaveTextContent(/^出国旅行$/);
+    expect(screen.getByRole("link", { name: "出国旅行" }).querySelector("img")).toHaveAttribute("data-crest", "harbor");
+    expect(screen.queryByRole("button", { name: "编辑场景" })).not.toBeInTheDocument();
     const more = screen.getByRole("button", { name: "更多操作 出国旅行" });
     expect(more).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("button", { name: "删除场景" })).not.toBeInTheDocument();
     await user.click(more);
     expect(more).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("group", { name: "出国旅行 更多场景操作" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "编辑场景" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "复制场景内容" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "一键勾选" })).toBeEnabled();
     await user.keyboard("{Escape}");
@@ -101,11 +103,12 @@ describe("lists and scenes interface", () => {
     await user.click(screen.getByRole("button", { name: "取消" }));
 
     const quickName = screen.getByLabelText("快速新建场景");
-    expect(quickName).toHaveAttribute("placeholder", "新建场景，例如：国内旅行、工作项目…");
+    expect(quickName).toHaveAttribute("placeholder", "新建场景，例如出国旅行");
 
     await user.click(screen.getByRole("button", { name: "添加场景" }));
     expect(await screen.findByRole("dialog", { name: "新建场景" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^(阶梯|酒馆|港湾|营地|巨菇|古树|洞窟|浮岛|巨龙|吊桥|神殿|月门)$/ })).toHaveLength(12);
+    expect(screen.getByRole("group", { name: "场景图标" })).toHaveTextContent(/^$/);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "取消" }));
 
@@ -113,14 +116,49 @@ describe("lists and scenes interface", () => {
     await user.click(screen.getByRole("button", { name: "添加场景" }));
     expect(await screen.findByRole("link", { name: /工作项目/ })).toBeInTheDocument();
     const createCall = fetchMock.mock.calls.find(([request, init]) => request === "/api/lists" && init?.method === "POST");
-    expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({ name: "工作项目", icon: "compass", color: "#555555" });
+    expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({ name: "工作项目", icon: "stairs", color: "#555555" });
 
-    await user.click(screen.getByRole("button", { name: "编辑 工作项目" }));
+    await user.click(screen.getByRole("button", { name: "更多操作 工作项目" }));
+    await user.click(screen.getByRole("button", { name: "编辑场景" }));
+    expect(screen.getByRole("group", { name: "场景图标" })).toHaveTextContent(/^$/);
+    await user.click(screen.getByRole("button", { name: "浮岛" }));
+    expect(screen.getByRole("button", { name: "浮岛" })).toHaveAttribute("aria-pressed", "true");
     const name = screen.getByLabelText("场景名称");
     await user.clear(name);
     await user.type(name, "客户项目");
     await user.click(screen.getByRole("button", { name: "保存" }));
-    expect(await screen.findByRole("link", { name: /客户项目/ })).toBeInTheDocument();
+    expect((await screen.findByRole("link", { name: "客户项目" })).querySelector("img")).toHaveAttribute("data-crest", "island");
+  });
+
+  test("allows scrolling before a long press and commits a dragged scene only on release", async () => {
+    const lists = [travelList, { ...travelList, id: "work", name: "拍摄", sortOrder: 1 }];
+    const orders: string[][] = [];
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
+      if (input === "/api/session") return jsonResponse({ authenticated: true });
+      if (input === "/api/lists") return jsonResponse(lists);
+      if (input === "/api/lists/reorder") {
+        orders.push(JSON.parse(String(init?.body)).orderedIds);
+        lists.reverse();
+        return jsonResponse({ ok: true });
+      }
+      throw new Error("Unexpected request " + input);
+    });
+    render(<App />);
+    const link = await screen.findByRole("link", { name: "出国旅行" });
+    const cards = screen.getAllByRole("listitem");
+    cards.forEach((card, index) => vi.spyOn(card, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(index * 150, 0, 140, 180)));
+    const start = { touches: [{ clientX: 60, clientY: 80 }] };
+    fireEvent.touchStart(link, start);
+    expect(fireEvent.touchMove(link, { touches: [{ clientX: 60, clientY: 40 }] })).toBe(true);
+    fireEvent.touchEnd(link);
+    fireEvent.touchStart(link, start);
+    await waitFor(() => expect(cards[0]).toHaveClass("list-card-dragging"));
+    fireEvent.touchMove(link, { touches: [{ clientX: 210, clientY: 80 }] });
+    expect(orders).toEqual([]);
+    fireEvent.touchEnd(link);
+    await waitFor(() => expect(orders).toEqual([["work", "travel-list"]]));
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("拍摄");
   });
 
   test("moves a scene without dragging and rolls back a failed reorder", async () => {
@@ -138,12 +176,12 @@ describe("lists and scenes interface", () => {
     });
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "移动 出国旅行" }));
+    await user.click(await screen.findByRole("button", { name: "更多操作 出国旅行" }));
     expect(screen.getByRole("button", { name: "上移" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "下移" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("未保存");
     expect(order).toEqual(["work", "travel-list"]);
-    expect(screen.getAllByRole("button", { name: /^移动 / })[0]).toHaveAccessibleName("移动 出国旅行");
+    expect(screen.getAllByRole("button", { name: /^更多操作 / })[0]).toHaveAccessibleName("更多操作 出国旅行");
   });
 
   test("confirms bulk completion and toggles the whole list back to incomplete", async () => {
@@ -172,13 +210,13 @@ describe("lists and scenes interface", () => {
     expect(fetchMock.mock.calls.filter(([path, init]) => path === "/api/lists/travel-list/complete" && init?.method === "POST")).toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "确认全部完成" }));
-    await waitFor(() => expect(screen.getByText("1 个分类 · 0 件待办")).toBeInTheDocument());
+    expect(await screen.findByText("已全部标为完成，共 2 项")).toBeInTheDocument();
 
     await user.click(more);
     await user.click(screen.getByRole("button", { name: "一键勾选" }));
     expect(screen.getByRole("alertdialog", { name: "全部恢复为未完成？" })).toHaveTextContent("恢复为未完成");
     await user.click(screen.getByRole("button", { name: "确认恢复未完成" }));
-    await waitFor(() => expect(screen.getByText("1 个分类 · 2 件待办")).toBeInTheDocument());
+    expect(await screen.findByText("已全部恢复为未完成，共 2 项")).toBeInTheDocument();
 
     expect(fetchMock.mock.calls.filter(([path, init]) => path === "/api/lists/travel-list/complete" && init?.method === "POST")).toHaveLength(2);
   });
@@ -191,6 +229,7 @@ describe("lists and scenes interface", () => {
       if (path === "/api/session") return jsonResponse({ authenticated: true });
       if (path === "/api/lists") return jsonResponse([travelList]);
       if (path === "/api/contexts?listId=travel-list") return jsonResponse(contexts);
+      if (path === "/api/tasks?sort=createdAt") return jsonResponse([{ ...baseTask, id:"flight", title:"确认航班", isCompleted:false }]);
       if (path === "/api/contexts/travel-id" && init?.method === "DELETE") {
         contexts.splice(0);
         return jsonResponse(null, 204);
@@ -201,11 +240,22 @@ describe("lists and scenes interface", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(await screen.findByRole("button", { name: "删除 旅行" }));
+    const group = await screen.findByRole("button", { name: "旅行" });
+    expect(document.querySelector(".scene-banner img")).toHaveAttribute("src",expect.stringContaining("/panoramas/harbor.webp"));
+    expect(group).toHaveAttribute("aria-expanded","true");
+    expect(screen.getByRole("button", {name:"确认航班"})).toBeInTheDocument();
+    await user.click(group);
+    expect(screen.queryByRole("button",{name:"确认航班"})).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "更多操作 旅行" }));
+    await user.click(screen.getByRole("button", { name: "编辑分类" }));
+    expect(screen.queryByText("罗盘")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "取消" }));
+    await user.click(screen.getByRole("button", { name: "更多操作 旅行" }));
+    await user.click(screen.getByRole("button", { name: "删除分类" }));
     const dialog = screen.getByRole("alertdialog", { name: "删除分类？" });
     expect(dialog).toHaveTextContent("分类内的任务不会删除，会移入独立的待办清单");
     await user.click(screen.getByRole("button", { name: "确认删除" }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: /旅行/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "旅行" })).not.toBeInTheDocument());
   });
 
   test("copies the todo format and quick-adds without a due date", async () => {

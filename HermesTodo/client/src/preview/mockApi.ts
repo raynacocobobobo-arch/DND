@@ -35,7 +35,7 @@ const today = shanghaiDate();
 const due = (offset: number) => new Date(`${today}T09:00:00+08:00`).getTime() + offset * 86400000;
 const isoDue = (offset: number) => new Date(due(offset)).toISOString();
 const demoLists: ListItem[] = [
-  { id: "travel-list", name: "出国旅行", icon: "compass", color: DEFAULT_SCENE_COLOR, sortOrder: 0, createdAt: nowISO(), updatedAt: nowISO() }
+  { id: "travel-list", name: "出国旅行", icon: "harbor", color: DEFAULT_SCENE_COLOR, sortOrder: 0, createdAt: nowISO(), updatedAt: nowISO() }
 ];
 const demoContexts: ContextItem[] = [
   { id: "work", name: "工作项目", icon: "briefcase", color: DEFAULT_SCENE_COLOR, sortOrder: 0, listId: "travel-list", createdAt: nowISO(), updatedAt: nowISO() },
@@ -168,18 +168,19 @@ function handleRequest(store: DemoStore, url: URL, method: string, data: ReturnT
   if (path === "/api/lists" && method === "POST") {
     const name=String(data.name ?? "").trim();
     if(!name) return error("请输入清单名称");
-    const item: ListItem = { id:id(), name, icon:String(data.icon||"compass"), color:String(data.color||DEFAULT_SCENE_COLOR),
+    const item: ListItem = { id:id(), name, icon:String(data.icon||"stairs"), color:String(data.color||DEFAULT_SCENE_COLOR),
       sortOrder:store.lists.length, createdAt:nowISO(), updatedAt:nowISO() };
     store.lists.push(item);
     return reply({ ...item, sceneCount:0, taskCount:0, incompleteCount:0 },201);
   }
-  if (path === "/api/lists/reorder" && method === "POST") {
+  if ((path === "/api/lists/reorder" || path === "/api/contexts/reorder") && method === "POST") {
+    const items=path === "/api/lists/reorder" ? store.lists : store.contexts.filter(c=>c.listId===data.listId);
     const ids=Array.isArray(data.orderedIds)?data.orderedIds.map(String):[];
     const positions = new Map<string, number>(ids.map((id:string, index:number) => [id, index]));
-    if (ids.length !== store.lists.length || store.lists.some(item => !positions.has(item.id))) {
+    if (ids.length !== items.length || items.some(item => !positions.has(item.id))) {
       return error("场景已变更，请刷新后重新排序");
     }
-    for (const item of store.lists) item.sortOrder = positions.get(item.id)!;
+    for (const item of items) item.sortOrder = positions.get(item.id)!;
     return reply({ok:true});
   }
   const lcm=/^\/api\/lists\/([^/]+)\/complete$/.exec(path);

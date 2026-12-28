@@ -1,5 +1,15 @@
 /* Ink world — high contrast black/white artwork, quiet paper interface. */
+@font-face {
+  font-family:"CorpSrcWinSong";
+  src:url("/fonts/CorpSrcWinSong-slim.woff2") format("woff2");
+  font-display:swap;
+  unicode-range:U+3400-9FFF,U+F900-FAFF;
+}
 :root {
+  --ink-display:"CorpSrcWinSong",var(--ink-font);
+  --ink-spacing:.18em;
+  --ink-font:"PingFang SC",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font-family:var(--ink-font);
   --ink-900:#171717; --ink-700:#414141; --ink-500:#626262;
   --cream-50:#fff;--cream-100:#f5f5f4;--cream-200:#e6e6e6;
   --navy:#101010;--navy-deep:#101010;--gold:#111;--gold-light:#fff;
@@ -16,7 +26,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .ink-banner {display:block;width:100%;overflow:hidden;aspect-ratio:3/1;border:1px solid #181818;background:#111;margin:0 0 12px;border-radius:0}
 .ink-banner-art {display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:none}
 .ink-scene-heading,.daily-page .daily-heading,.tp-page .tp-header {display:flex;min-height:0;align-items:center;justify-content:space-between;position:static;gap:8px;margin:0 0 12px;padding:0 0 12px;background:none;border:0;border-bottom:1px solid #111;border-radius:0;box-shadow:none;color:#111}
-.ink-scene-heading h1,.daily-page .daily-heading h1,.tp-page .tp-header h1 {font:700 clamp(23px,4.3vw,36px)/1.25 "Songti SC","Noto Serif CJK SC",Georgia,serif;letter-spacing:.045em;margin:0;color:#111;text-shadow:none}
+.ink-scene-heading h1,.daily-page .daily-heading h1,.tp-page .tp-header h1 {font:400 clamp(23px,4.3vw,36px)/1.25 var(--ink-font);letter-spacing:.045em;margin:0;color:#111;text-shadow:none}
 .ink-scene-heading p,.daily-page .daily-date,.tp-page .tp-header-caption {font-size:12px;margin:5px 0;color:#5c5c5c;letter-spacing:0}
 .daily-page .daily-heading>div {margin:0}
 .tp-page .tp-header {display:block}
@@ -35,7 +45,6 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .scene-home .context-icon {background:none;border:0;box-shadow:none}
 .scene-home .context-card-actions {border-top:1px solid #ddd}
 .scene-home .context-card::before,.scene-home .context-card::after {display:none}
-.scene-home .context-card-actions .list-more-trigger {color:#333}
 .scene-home .scene-home-quickadd,.daily-search input,.app-shell input:not([type=checkbox]),.app-shell textarea,.app-shell select {border-color:#b9b9b9;background:#fff;color:#151515;box-shadow:none;border-radius:3px}
 .tp-page,.tp-detail,.tp-workspace,.daily-page,.calendar-page,.calendar-records {background:transparent;color:#171717}
 .tp-page .tp-header-caption,.tp-page .tp-toolbar-count,.tp-page .tp-empty,.tp-page .tp-project-meta,.tp-page .tp-project-time,.tp-page .tp-inline-child-detail>small,.tp-page .tp-inline-children>p,.tp-page .tp-inline-edit {color:#555}
@@ -70,7 +79,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .login-card h1,.login-card .brand-mark,.login-card .eyebrow {color:#111}
 @media(max-width:760px),(max-width:960px) and (max-height:520px) {
  .app-shell {background:#f8f8f7}
- .app-shell .mobile-brand {font:600 16px/1.2 Georgia,serif;letter-spacing:.04em}
+ .app-shell .mobile-brand {font:600 16px/1.2 var(--ink-font);letter-spacing:.04em}
  .app-shell .main-navigation .nav-link {font-size:12px;min-height:54px}
  .app-shell .main-navigation .nav-link-active {background:#252525}
  .ink-banner {margin-bottom:5px}
@@ -99,7 +108,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .ink-banner {border:0;box-shadow:0 1px #121212}
 .ink-banner-art {object-fit:contain}
 .ink-scene-heading,.daily-page .daily-heading,.tp-page .tp-header {border-bottom:1px solid #222}
-.ink-scene-heading h1,.daily-page .daily-heading h1,.tp-page .tp-header h1 {font-family:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;font-weight:700;letter-spacing:.025em}
+.ink-scene-heading h1,.daily-page .daily-heading h1,.tp-page .tp-header h1 {font-family:var(--ink-font);font-weight:400;letter-spacing:.02em}
 .scene-home .scene-home-grid .context-card {border:1px solid #202020;background:#fff;box-shadow:none;border-radius:0;min-height:0;display:flex;flex-direction:column;overflow:visible}
 .scene-home .scene-home-grid .context-card:hover {transform:none;border-color:#111}
 .scene-home .scene-home-grid .context-card-link {background:transparent;display:flex;flex-direction:column;min-height:0;padding:0 10px 10px;flex:1;border-radius:0;gap:1px}
@@ -107,12 +116,11 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .scene-home .scene-home-grid .context-card-top .context-icon {width:auto;height:auto;background:none;color:#fff;border:0;box-shadow:none;filter:none;margin:0;padding:0}
 .scene-home .context-card-top .ink-glyph {--glyph-paper:#151515;color:#fff}
 .ink-card-enter {align-self:flex-start;margin-top:7px;color:#dedede}
-.scene-home .scene-home-grid .context-name {font:700 17px/1.32 "Songti SC","Noto Serif CJK SC","PingFang SC",serif;letter-spacing:.02em;color:#111;margin:0;white-space:normal;overflow-wrap:anywhere}
+.scene-home .scene-home-grid .context-name {font:400 17px/1.32 var(--ink-display);letter-spacing:var(--ink-spacing);color:#111;margin:0;white-space:normal;overflow-wrap:anywhere}
 .scene-home .scene-home-grid .context-count {color:#555;font:12px/1.5 system-ui,sans-serif;margin:2px 0 0}
 .scene-home .scene-home-grid .context-card-actions {position:relative;inset:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:0;border-top:1px solid #202020;border-radius:0;padding:0}
-.scene-home .scene-home-grid .context-card-actions > button,.scene-home .scene-home-grid .context-card-actions .list-more-trigger {min-width:0;min-height:44px;height:44px;width:100%;box-shadow:none;border-radius:0;border:0;background:transparent;color:#474747;font-size:12px;font-weight:500;padding:0}
-.scene-home .scene-home-grid .context-card-actions > button + button,.scene-home .scene-home-grid .list-card-more {box-shadow:inset 1px 0 #ddd}
-.scene-home .scene-home-grid .context-card-actions .list-card-menu {border:1px solid #111;border-radius:0;box-shadow:3px 3px #15151530;background:#fff}
+.scene-home .scene-home-grid .context-card-actions > button {min-width:0;min-height:44px;height:44px;width:100%;box-shadow:none;border-radius:0;border:0;background:transparent;color:#474747;font-size:12px;font-weight:500;padding:0}
+.scene-home .scene-home-grid .context-card-actions > button + button {box-shadow:inset 1px 0 #ddd}
 .scene-home .scene-home-grid .context-card-actions button:hover {color:#111;background:#e8e8e8}
 .scene-home .scene-home-index-heading {border:0;padding:0;margin:0 0 7px}
 .scene-home .scene-home-index-heading h2 {font-size:15px;font-weight:600}
@@ -124,10 +132,10 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .app-shell .heraldic-icon-picker .heraldic-icon-choice[aria-pressed=true] {color:white;background:#111;border-color:#111;--glyph-paper:#111}
 .daily-page .daily-summary {background:transparent;border:0;border-block:1px solid #222;border-radius:0}
 .daily-summary>div+div {border-left:1px solid #b7b7b7}
-.daily-summary strong {font-family:Georgia,"Noto Serif CJK SC",serif;font-weight:700}
+.daily-summary strong {font-family:var(--ink-font);font-weight:700}
 .daily-page .daily-task {background:transparent;border-color:#ccc}
 .daily-page .daily-task:first-child {border-top-color:#222}
-.daily-page .daily-task-title {font-weight:600}
+.daily-page .daily-task-title {font-weight:300;letter-spacing:.01em}
 .daily-page .daily-task-done .daily-task-title {text-decoration:line-through;color:#6d6d6d}
 .daily-page .daily-progress progress {height:4px}
 .daily-page .daily-tabs,.tp-page .tp-switch,.tp-workspace .tp-switch {border:1px solid #222;border-radius:0;background:transparent;padding:2px}
@@ -142,7 +150,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .calendar-grid .calendar-day-completed:not([aria-pressed=true]) {background:#e0e0e0}
 .calendar-grid .calendar-day small:empty {display:none}
 .calendar-month button {border:0;background:transparent;font-size:28px;box-shadow:none}
-.calendar-month h2 {font-family:"Noto Serif CJK SC","Songti SC",Georgia,serif}
+.calendar-month h2 {font-family:var(--ink-font);font-weight:400}
 @media(max-width:760px),(max-width:960px) and (max-height:520px) {
  .app-shell .main-navigation.floating-tab-bar {gap:0;padding-top:3px}
  .app-shell .main-navigation .nav-link {min-height:55px;gap:3px}
@@ -153,7 +161,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
  .scene-home .scene-home-grid .context-card-top .medieval-crest {width:56px!important;height:56px!important}
  .scene-home .scene-home-grid .context-card-top .medieval-crest svg {width:52px;height:52px}
  .scene-home .scene-home-grid .context-card-link { padding-bottom:7px; }
- .scene-home .scene-home-grid .context-card-actions > button,.scene-home .scene-home-grid .context-card-actions .list-more-trigger {height:44px}
+ .scene-home .scene-home-grid .context-card-actions > button {height:44px}
  .daily-page .daily-heading button,.tp-page .tp-primary-action {min-height:44px}
  .calendar-grid .calendar-day {min-height:44px}
 }
@@ -163,10 +171,10 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .ink-detail-title {display:flex;align-items:center;gap:12px}
 .ink-detail-sigil {display:grid;place-items:center;width:56px;height:56px;background:#111;color:#fff;--glyph-paper:#111;flex-shrink:0}
 .ink-detail-sigil .ink-glyph {--glyph-paper:#111}
-.ink-detail-title h1 {font:700 25px/1.25 "Songti SC","Noto Serif CJK SC",serif;color:#111;margin:0;overflow-wrap:anywhere}
+.ink-detail-title h1 {font:700 25px/1.25 var(--ink-font);color:#111;margin:0;overflow-wrap:anywhere}
 .ink-detail-title p {font-size:13px;color:#555;margin:5px 0 0}
 .tp-detail .tp-detail-header,.context-detail-page .context-detail-header,.context-detail-page .task-section {background:transparent;background-image:none;border:0;border-bottom:1px solid #111;border-radius:0;box-shadow:none;color:#171717}
-.tp-detail .tp-detail-header h1,.context-detail-page .context-detail-header h1 {color:#111;font-family:"Songti SC","Noto Serif CJK SC",serif}
+.tp-detail .tp-detail-header h1,.context-detail-page .context-detail-header h1 {color:#111;font-family:var(--ink-font)}
 .tp-detail .tp-back,.tp-detail .tp-detail-header p,.tp-detail .tp-detail-metadata>span,.tp-detail .tp-workspace-controls>span,.tp-detail .tp-child-content>small,.tp-detail .tp-empty,.tp-detail .tp-cycle-hint {color:#555}
 .tp-detail .tp-detail-actions button,.tp-detail .tp-child-action,.tp-detail .tp-inline-repeat,.tp-detail .tp-repeat-trigger {color:#222;background:transparent;border-color:#b6b6b6}
 .tp-detail .tp-child-content>span,.tp-detail .tp-child,.tp-detail .tp-workspace-title strong {color:#171717}
@@ -177,7 +185,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .tp-detail .tp-meter>div {background:#111}
 
 /* Softer daily page: the illustration remains the visual focus. */
-.lists-page .ink-scene-heading p,.lists-page .scene-home-index-heading {display:none}
+.lists-page .scene-home-index-heading {display:none}
 .lists-page .ink-scene-heading {border:0;margin-bottom:6px;padding-bottom:2px}
 .daily-page .ink-banner {border:0;border-radius:12px;overflow:hidden;margin-bottom:12px}
 .daily-page .daily-heading {border:0;padding:0;margin:0 0 12px;min-height:44px}
@@ -196,20 +204,31 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .daily-page .daily-progress progress,.daily-page .daily-progress progress::-webkit-progress-bar {border-radius:5px;background:#dededb}
 .daily-page .daily-progress progress::-webkit-progress-value {border-radius:5px;background:#333}
 .daily-page .daily-task {border:0;border-bottom:1px solid #e7e7e4;background:transparent;padding:9px 4px}
-.daily-page .daily-task-title {font-weight:600}
+.daily-page .daily-task-title {font-weight:300;letter-spacing:.01em}
 .daily-page .task-check {border-radius:50%;border-color:#aaa}
 .app-shell .mobile-brand{display:none}
-.journal,.open-icons,.app-shell .main-navigation .nav-link{font-family:Georgia,"Songti SC",SimSun,"Noto Serif CJK SC",serif}
+.journal,.open-icons,.app-shell .main-navigation .nav-link,
+.app-shell .hermes-sidebar .brand-name,.app-shell :is(h1,h2,h3,.dialog-heading,.tp-project-time,.tp-workspace-title strong) {
+  font-family:var(--ink-font);
+}
+.app-shell .dialog-heading h2,.app-shell .confirm-dialog h2 {font-size:19px;font-weight:400;letter-spacing:.02em}
+.app-shell .form-dialog :is(.stacked-form label,.context-crest-label,.dialog-actions button) {font-weight:400;letter-spacing:.01em}
+.app-shell .form-dialog :is(input,textarea,select),.app-shell .scene-home .quick-add input {font-weight:300;letter-spacing:.01em}
+.app-shell .tp-page .tp-project-link>strong,.app-shell .tp-page .tp-inline-child-detail>span {
+  display:block;font-weight:300;letter-spacing:.015em;
+}
+.app-shell .main-navigation .nav-link {font-weight:400;letter-spacing:.025em}
+.app-shell .main-navigation .nav-link-active {font-weight:500}
 .journal.daily-page{display:block;max-width:780px;margin:auto}
 .journal .ink-banner{border-radius:0;mask-image:linear-gradient(black 78%,transparent);margin:0}
 .paper-date,.paper-days,.journal footer{display:flex;align-items:center;gap:10px;padding:0 4%}
 .paper-date>div{margin-right:auto}
-.paper-date time{font-size:clamp(29px,8vw,40px);letter-spacing:-1px}
+.paper-date time{display:inline-block;font-size:clamp(27px,7.4vw,36px);font-weight:300;letter-spacing:.01em;transform:scaleX(.89);transform-origin:left center}
 .paper-date small{display:block;font-size:14px}
 .journal :is(.paper-date,.paper-days,footer) button,.open-icons{background:none;border:none;color:#191919;box-shadow:none;font:inherit;padding:0;min-width:44px;min-height:44px;display:grid;place-items:center}
 .journal .paper-date button:last-child{background:#141414;color:white;border-radius:51% 48% 52% 46%}
 .paper-days{margin-top:8px;gap:20px;font-size:18px}
-.paper-days button[aria-pressed=true]{font-weight:700;position:relative}
+.paper-days button[aria-pressed=true]{font-weight:400;position:relative}
 .paper-days button[aria-pressed=true]:after{content:'';position:absolute;bottom:4px;width:105%;height:4px;border-top:2px solid;border-radius:50%;transform:rotate(-5deg)}
 .paper-days span,.journal footer small{margin-left:auto;font-size:14px}
 .journal .daily-summary.trail{height:clamp(48px,14vw,74px);display:block;position:relative;background:none;border:0;padding:0;margin:0 2% 6px;overflow:visible;mix-blend-mode:multiply}
@@ -218,7 +237,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .trail i img{position:absolute;width:52px;bottom:-4px;transform:translateX(-50%);transition:left .55s ease}
 .journal .daily-task-list{margin:0 3%;padding:0}
 .journal .daily-task-list .daily-task{border:0;border-bottom:1px solid #19191914;padding:7px 0;min-height:60px;gap:5px}
-.journal .daily-task .daily-task-title{font-family:inherit;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.journal .daily-task .daily-task-title{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
 .journal .daily-task .daily-task-path{font-size:13px;line-height:1.4;color:#666}
 .journal .daily-task button.task-check,.journal .daily-task button.task-check[aria-pressed=true]{background:none;color:#111;border:0;box-shadow:none;font-size:23px}
 .journal .daily-task button.task-check:before{border:1px solid #222;border-radius:50%;background:none}
@@ -230,7 +249,7 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 @media(max-width:760px){
 .app-shell .main-navigation.floating-tab-bar{background:#faf9f7;border-top:1px solid #ccc;box-shadow:none}
 .app-shell .main-navigation.floating-tab-bar .nav-link{background:none;color:#666;box-shadow:none;gap:1px}
-.app-shell .main-navigation.floating-tab-bar .nav-link-active{color:#111;font-weight:bold}
+.app-shell .main-navigation.floating-tab-bar .nav-link-active{color:#111;font-weight:500}
 .app-shell .main-navigation .nav-link-active:after{display:none}
 .app-shell .main-navigation .nav-link svg.ink-glyph{width:48px;height:32px;--glyph-paper:white;color:inherit}
 .main-navigation .nav-link:nth-child(1){--illustration:url('../assets/fire.webp')}
@@ -257,11 +276,8 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .scene-home .scene-home-grid .context-card,.scene-home .scene-home-grid .context-card:hover{border:1px solid #deddd8;background:#fff;border-radius:14px;box-shadow:none}
 .scene-home .scene-home-grid .context-card-top,.ink-detail-sigil{background:white;color:#111}
 .scene-home .scene-home-grid .context-card-top .ink-glyph{color:#333}
-.scene-home .scene-home-grid .change-art{display:flex;align-items:center;justify-content:space-between;background:transparent;color:#555;border:0;padding:3px 12px 0 8px;width:100%;box-shadow:none}
-.change-art small{font-size:11px}
-.scene-home .scene-home-grid .list-card .context-card-link{min-height:0;padding:0 10px 8px}
 .scene-home .scene-home-grid .context-card-actions{background:transparent;border-top:1px solid #eee}
-.scene-home .scene-home-grid .context-card-actions>button+button,.scene-home .scene-home-grid .list-card-more{box-shadow:none}
+.scene-home .scene-home-grid .context-card-actions>button+button{box-shadow:none}
 .scene-home .scene-home-quickadd{border:1px solid #ddd;border-radius:14px}
 .scene-home .scene-home-quickadd button{border-radius:50%}
 .form-dialog .heraldic-icon-picker .heraldic-icon-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;gap:2px;color:#333;background:white;min-width:0;height:auto}
@@ -270,8 +286,6 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .form-dialog:has(#list-form-title){max-height:88dvh;overflow:auto}
 .app-shell .ink-banner{max-width:1024px;aspect-ratio:2048/682;margin-inline:auto;background:none;box-shadow:none}
 .app-shell .ink-banner-art{image-rendering:auto;transform:none;filter:none}
-.scene-home .scene-home-grid .change-art{justify-content:center;padding:9px 0;color:#151515}
-.scene-home .scene-home-grid .list-card .context-card-link{text-align:center;align-items:center}
 .scene-home .scene-home-quickadd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px}
 .scene-home .scene-home-quickadd .choose-new{background:transparent;color:#202020;border:0;display:grid;place-items:center;padding:0;width:44px}
 .scene-home .scene-home-quickadd .quick-add-error{grid-column:1/-1}
@@ -294,6 +308,223 @@ display:grid;place-items:center;position:relative;isolation:isolate;width:44px;h
 .app-shell .daily-task-list .daily-task button.task-check[aria-pressed=true]::before{background:#242424;border-color:#242424}
 @media(min-width:761px){.journal .daily-summary.trail{max-width:620px;margin-inline:auto}}
 .scene-illustration{display:block;object-fit:contain;mix-blend-mode:multiply;max-width:100%;height:auto;aspect-ratio:1}
-.scene-home .scene-home-grid button.change-art{padding:3px 0;height:auto}
-.form-dialog .heraldic-icon-picker .heraldic-icon-choice .scene-illustration{width:min(52px,12vw);height:auto}
-@media(max-height:720px){.scene-home .change-art .scene-illustration{width:64px}}
+@media (min-width:761px) {
+  .lists-page .ink-scene-heading, .lists-page .scene-home-index {
+    width:100%;
+    max-width:1024px;
+    margin-inline:auto;
+  }
+  .lists-page .scene-home-grid {grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+.scene-home .scene-home-grid .list-card .context-card-link {
+  display:grid;
+  grid-template-columns:minmax(10px,1fr) auto minmax(44px,1fr);
+  grid-template-rows:auto minmax(44px,auto);
+  place-items:center;
+  gap:0;
+  padding:4px 0 0;
+}
+.list-card .scene-illustration {grid-column:1/-1;width:min(calc(100% - 8px), 240px)}
+.scene-home .scene-home-grid .list-card .context-name {
+  grid-column:2;
+  min-width:0;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  text-align:center;
+  margin-block:3px;
+  font-size:clamp(17px,4.55vw,19px);
+  line-height:21px;
+}
+.scene-home .scene-home-grid .list-card {transition:none}
+.scene-home .scene-home-grid .list-card.list-card-dragging {
+  z-index:20;
+  outline:2px solid #222;
+  box-shadow:0 6px 18px #1113;
+  cursor:grabbing;
+}
+.form-dialog .scene-icon-picker button.heraldic-icon-choice {
+  width:100%;
+  min-height:0;
+  aspect-ratio:1;
+  padding:0;
+  position:relative;
+}
+.scene-icon-picker .scene-illustration {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+/* Each panorama has its own space for the editable title. */
+.app-shell .list-detail-page {gap:0;width:100%;max-width:1024px;margin-inline:auto}
+.app-shell .list-detail-page .scene-banner {
+  position:relative;
+  container-type:inline-size;
+  aspect-ratio:3/1;
+  margin-bottom:0;
+}
+.scene-banner[data-art=stairs]    {--x:25%;--y:35%;--room:32%}
+.scene-banner[data-art=tavern]    {--x:26%;--y:32%;--room:33%}
+.scene-banner[data-art=harbor]    {--x:66%;--y:32%;--room:30%}
+.scene-banner[data-art=camp]      {--x:72%;--y:29%;--room:34%;--title-ink:#fff}
+.scene-banner[data-art=mushroom]  {--x:29%;--y:37%;--room:32%}
+.scene-banner[data-art=tree]      {--x:28%;--y:32%;--room:34%}
+.scene-banner[data-art=cavern]    {--x:70%;--y:42%;--room:27%}
+.scene-banner[data-art=island]    {--x:68%;--y:37%;--room:34%}
+.scene-banner[data-art=dragon]    {--x:79%;--y:19%;--room:24%}
+.scene-banner[data-art=bridge]    {--x:50%;--y:16%;--room:22%}
+.scene-banner[data-art=sanctuary] {--x:40%;--y:36%;--room:22%}
+.scene-banner[data-art=portal]    {--x:80%;--y:25%;--room:27%}
+.scene-name-slot {
+  position:absolute;
+  top:var(--y);
+  left:var(--x);
+  transform:translate(-50%,-50%);
+  width:max-content;
+  max-width:var(--room);
+  overflow:hidden;
+  white-space:nowrap;
+  text-align:center;
+  font:400 clamp(16px,4.55cqw,22px)/1.32 var(--ink-display);
+  letter-spacing:var(--ink-spacing);
+  color:var(--title-ink,#121212);
+}
+.scene-name-slot h1 {margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+.scene-name-slot span {visibility:hidden}
+.list-detail-page .scene-toolbar {
+  display:grid;
+  grid-template-columns:88px minmax(0,1fr) 44px 44px;
+  align-items:center;
+  border-bottom:1px solid #292929;
+}
+.scene-toolbar .scene-action {grid-column:3}
+.scene-toolbar h1,.app-shell .context-detail-header h1 {
+  font:400 18px/1.35 var(--ink-font);
+  margin:0;
+  color:#151515;
+  overflow-wrap:anywhere;
+  letter-spacing:.02em;
+}
+.scene-toolbar h1 {text-align:center;font-size:16px;text-wrap:balance;margin-block:8px}
+.scene-toolbar .scene-back,.scene-home .scene-action,.list-detail-page .scene-more,
+.category-toggle,.category-add {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  min-height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  text-decoration:none;
+  color:#181818;
+  font:inherit;
+  cursor:pointer;
+}
+.scene-toolbar .scene-back {font-size:14px;justify-self:start;padding-right:8px}
+.scene-home .scene-action,.list-detail-page .scene-more {justify-content:center;width:44px;height:44px}
+.list-detail-page .list-card-actions {position:relative}
+.list-detail-page .list-card-menu {bottom:auto;top:42px;scroll-margin-bottom:100px}
+.list-detail-page .scene-search {width:100%;margin-block:10px}
+.category-groups,.category-body .task-list {list-style:none;padding:0;margin:0;display:block}
+.category-group {position:relative;border-bottom:1px solid #c9c9c9}
+.category-group:has(.list-card-menu) {z-index:10}
+.category-group.is-dragging {background:#fff;box-shadow:0 4px 16px #1112;z-index:20}
+.category-head {display:flex;align-items:center}
+.category-toggle {
+  flex:1;
+  min-height:52px;
+  padding:6px 4px;
+  gap:10px;
+  font-size:17px;
+  font-weight:400;
+  letter-spacing:.015em;
+  text-align:left;
+  overflow-wrap:anywhere;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.category-toggle svg {flex:none}
+.category-body {padding:0 8px 3px 18px}
+.category-body .task-list-groups {display:block}
+.category-body .task-row {
+  display:flex;
+  align-items:center;
+  padding:6px 0;
+  margin:0;
+  gap:3px;
+  border:0;
+  border-bottom:1px solid #dfdfdf;
+  border-radius:0;
+  box-shadow:none;
+  background:none;
+}
+.category-body .task-row-main {display:flex;flex:1;min-width:0;align-items:center;flex-wrap:wrap;gap:4px}
+.category-body .task-title-button {flex:1;min-width:min(100%,110px);padding:0;min-height:44px;text-align:left;font-size:17px;font-weight:400;letter-spacing:.01em;line-height:1.45;overflow-wrap:anywhere}
+.category-body .task-meta {font-size:12px;margin:0;color:#676767}
+.category-body .task-row-completed .task-title-button {color:#797979;text-decoration:line-through}
+.category-add {font-weight:300;gap:14px;min-height:48px;width:100%;padding-left:12px;font-size:15px;color:#575757}
+.scene-home .scene-home-quickadd.category-create {grid-template-columns:minmax(0,1fr) 44px;margin:18px 0 8px;width:100%}
+.scene-home .scene-home-quickadd.category-create input {min-width:0;width:100%}
+.scene-home .category-create button {display:grid;place-items:center;padding:0}
+.app-shell .app-content button:is(.task-check,.tp-check)[aria-pressed] {
+  display:grid;place-items:center;position:relative;isolation:isolate;
+  width:44px;height:44px;min-width:44px;flex:0 0 44px;margin:0;padding:0;
+  border:none;background:transparent;box-shadow:none;color:#fff;font:600 16px/1 system-ui;
+}
+.app-shell .app-content button:is(.task-check,.tp-check)[aria-pressed]::before {
+  content:"";position:absolute;inset:11px;width:auto;height:auto;box-sizing:border-box;
+  border:1.5px solid #303030;border-radius:50%;background:transparent;z-index:-1;transform:none;
+}
+.app-shell .app-content button:is(.task-check,.tp-check)[aria-pressed=true]::before {background:#222}
+@media (max-width:360px) {
+ .list-detail-page .scene-toolbar {grid-template-columns:60px minmax(0,1fr) 44px 44px}
+ .category-body {padding-inline:7px}
+}
+
+.app-shell :is(.category-toggle,.category-add,.category-body .task-title-button,.tp-page .tp-project-link,.tp-project-link>strong,.tp-inline-child-detail,.tp-inline-child-detail>span,.tp-page .tp-switch button) {
+  font-family:var(--ink-font);
+}
+.app-shell :is(.ink-scene-heading,.calendar-page .daily-heading,.tp-page .tp-header) {
+  margin:0;
+  padding:4px 0;
+  border:0;
+}
+.app-shell :is(.ink-scene-heading,.calendar-page .daily-heading,.tp-page .tp-header) h1 {
+  position:static;clip:auto;width:auto;height:auto;margin:0;overflow:visible;
+  font-size:22px;line-height:1.4;letter-spacing:.025em;
+}
+.app-shell .tp-page .tp-header .tp-primary-action {
+  display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;
+}
+.tp-page button.tp-project-link {padding:0;text-align:left;border:0;background:none;min-width:0}
+.tp-page .tp-switch {gap:18px;border:0;padding:0}
+.tp-page .tp-switch button[aria-pressed] {min-width:44px;padding:0;background:none;color:#181818;font-size:16px;position:relative}
+.tp-page .tp-switch button[aria-pressed=true] {font-weight:400}
+.tp-page .tp-switch button[aria-pressed=true]::after {
+  content:"";position:absolute;bottom:2px;left:0;width:100%;height:4px;
+  border-top:2px solid;border-radius:50%;transform:rotate(-2deg);
+}
+.journal .yesterday h2 {font-weight:400;font-size:16px;margin:18px 3% 4px}
+.calendar-page .ink-banner {border-radius:0;margin-bottom:5px}
+.calendar-page .calendar-grid {background:#f1f1ef;border-color:#dededc}
+.calendar-page .calendar-day strong {font-weight:400}
+.calendar-page .calendar-records-heading h2 {font-weight:400}
+.calendar-page .calendar-day {gap:4px;padding:4px 0}
+.calendar-page .calendar-day-today strong {text-underline-offset:2px}
+.calendar-page .calendar-dots {display:flex;justify-content:center;gap:4px;height:6px}
+.calendar-page :is(.calendar-dots,.daily-record-note) i {
+  display:inline-block;width:6px;height:6px;border:1px solid currentColor;border-radius:50%;box-sizing:border-box;
+}
+.calendar-page .daily-record-note i {margin-right:5px;vertical-align:middle}
+.calendar-page :is(.calendar-dots,.daily-record-note) i.filled {background:currentColor}
+.calendar-page .calendar-day-completed:not([aria-pressed=true]) {background:#f8f8f7}
+.app-shell :is(h1,h2,h3,.category-toggle,.task-title-button,.daily-task-title,
+  .tp-page .tp-project-link>strong,.tp-page .tp-inline-child-detail>span,.tp-child-content>span,.ht-record-title) {
+  font-family:var(--ink-display);
+  font-weight:400;
+  letter-spacing:var(--ink-spacing);
+}

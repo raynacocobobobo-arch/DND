@@ -21,7 +21,8 @@ export function ContextDetailPage() {
   const context = contexts.data?.find((item) => item.id === id);
   const selectedTask = tasks.data?.find((task) => task.id === selectedTaskId);
 
-  if (!contexts.isLoading && !context) return <Navigate to="/" replace />;
+  if (contexts.isError && !context) return <p role="alert">分类读取失败。<button onClick={() => void contexts.refetch()}>重试</button></p>;
+  if (!contexts.isFetching && contexts.isSuccess && !context) return <Navigate to="/" replace />;
   if (!context) return <p>正在读取分类…</p>;
 
   async function copyList() {
@@ -36,7 +37,7 @@ export function ContextDetailPage() {
   return (
     <section className="page-stack context-detail-page">
       <header className="ios-page-header context-detail-header">
-        <Link className="back-link" to={context.listId ? `/lists/${context.listId}` : "/"}><HeraldicIcon name="scroll" size={21} />场景</Link>
+        <Link className="back-link" to={context.listId ? `/lists/${context.listId}` : "/"}>‹ 场景</Link>
         <div><h1>{context.name}</h1><p>{context.incompleteCount} 件未完成</p></div>
         <button type="button" className="icon-button" aria-label="复制待办" onClick={() => void copyList()}><HeraldicIcon name="copy" size={22} /></button>
       </header>

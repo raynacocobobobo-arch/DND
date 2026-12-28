@@ -565,12 +565,15 @@ async function api(config: CloudConfig, endpoint: string, method: string, data: 
   if (endpoint === "/api/lists" && method === "POST") {
     return jsonResponse(await createList(config, data), 201);
   }
-  if (endpoint === "/api/lists/reorder" && method === "POST") {
+  if ((endpoint === "/api/lists/reorder" || endpoint === "/api/contexts/reorder") && method === "POST") {
     const ids = Array.isArray(data.orderedIds) ? data.orderedIds.map(String) : [];
-    const known = new Set((await allLists(config)).map(item => item.id));
-    if (ids.length !== known.size || ids.some(id => !known.has(id))) throw new Error("清单排序数据无效");
+    const categories = endpoint === "/api/contexts/reorder";
+    const scope = categories ? "&list_id=eq." + encodeURIComponent(String(data.listId)) : "";
+    const records = categories ? await rest<DbContext[]>(config, "hermes_contexts?select=id" + scope) : await allLists(config);
+    const known = new Set(records.map(item => item.id));
+    if (ids.length !== known.size || new Set(ids).size !== ids.length || ids.some(id => !known.has(id))) throw new Error("清单排序数据无效");
     for (let index = 0; index < ids.length; index += 1) {
-      await rest<DbList[]>(config, "hermes_lists?id=eq." + encodeURIComponent(ids[index]!), {
+      await rest(config, (categories ? "hermes_contexts" : "hermes_lists") + "?id=eq." + encodeURIComponent(ids[index]!) + scope, {
         method: "PATCH", body: JSON.stringify({ sort_order: index, updated_at: new Date().toISOString() })
       });
     }

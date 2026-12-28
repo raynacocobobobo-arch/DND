@@ -35,7 +35,7 @@ export function AppShell() {
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <aside className="hermes-sidebar">
         <Link to="/" className="hermes-brand" aria-label="HermesTodo · 返回场景首页">
-          <InkGlyph name="compass" className="brand-fleur" size={35}/>
+          <InkGlyph name="stairs" className="brand-fleur" size={35}/>
           <span className="brand-name"><span>HERMES</span><span>TODO</span></span>
           
         </Link>
@@ -60,7 +60,7 @@ export function AppShell() {
         
       </aside>
       <div className="hermes-main-frame">
-        <div className="mobile-brand"><InkGlyph name="compass" size={25}/><span>HermesTodo</span></div>
+        <div className="mobile-brand"><InkGlyph name="stairs" size={25}/><span>HermesTodo</span></div>
         <main ref={content} className="app-content" id="main-content" tabIndex={-1}>
           <div className="app-utility-row">
             

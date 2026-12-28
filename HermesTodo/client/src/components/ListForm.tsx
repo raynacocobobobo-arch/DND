@@ -6,15 +6,15 @@ import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
 
 
 export function ListForm({
-  list, choices, choose, initialName="", pending, onSubmit, onCancel
+  list, choices, choose, initialName="", initialIcon="stairs", pending, onSubmit, onCancel
 }: {
-  choices?:ListRecord[]; choose?:(item?:ListRecord)=>void; list?: ListRecord; initialName?:string;
+  choices?:ListRecord[]; choose?:(item?:ListRecord)=>void; list?: ListRecord; initialName?:string; initialIcon?:string;
   pending?: boolean;
   onSubmit(input: { name: string; icon: string; color: string }): void | Promise<void>;
   onCancel(): void;
 }) {
   const [name,setName]=useState(list?.name ?? initialName);
-  const [icon,setIcon]=useState(list?.icon ?? "compass");
+  const [icon,setIcon]=useState(list?.icon ?? initialIcon);
   const color = list?.color ?? DEFAULT_SCENE_COLOR;
 
   const [error,setError] = useState("");
@@ -37,10 +37,10 @@ export function ListForm({
         <label>场景名称<input value={name} onChange={(e)=>setName(e.target.value)} maxLength={40} autoFocus={false} placeholder="例如：出国旅行"/></label>
         <div className="context-crest-field">
           <div className="context-crest-label" id="list-crest-picker-label">场景图标</div>
-          <div className="heraldic-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
+          <div className="heraldic-icon-picker scene-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
             {icons.map(({value,label})=><button type="button" className="heraldic-icon-choice" key={value}
               aria-label={label} aria-pressed={sceneKey(icon)===value} onClick={()=>setIcon(value)}>
-              <SceneMark name={value} size={52}/><span>{label}</span>
+              <SceneMark name={value} size={96}/>
             </button>)}
           </div>
         </div>

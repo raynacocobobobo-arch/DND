@@ -3,8 +3,10 @@ import { useMemo, useState } from "react";
 import { formatInTimeZone } from "date-fns-tz";
 import { zhCN } from "date-fns/locale";
 import { Link } from "react-router-dom";
-import { RefreshCcw } from "lucide-react";
+import { Plus, RefreshCcw } from "lucide-react";
 
+import { TaskDetail } from "../components/TaskDetail";
+import { useContexts } from "../hooks/useContexts";
 import { TaskCreateDialog } from "../components/TaskCreateDialog";
 import { ProjectRepeatDialog } from "../components/ProjectRepeatDialog";
 import { useTasks, useToggleTask, type TaskRecord } from "../hooks/useTasks";
@@ -26,15 +28,17 @@ function repeatLabel(task: TaskRecord) {
 }
 
 export function TodoProjectsPage() {
-  const query = useTasks({ scope: "inbox", sort: "createdAt" });
   const toggle = useToggleTask();
   const [filter,setFilter] = useState<StatusFilter>("active");
+  const query = useTasks({ scope: filter==="all" ? undefined : "inbox", sort: "createdAt" });
+  const contexts = useContexts();
+  const [selected,setSelected] = useState<string>();
   const [creating,setCreating] = useState(false);
   const [repeatTask,setRepeatTask] = useState<TaskRecord | null>(null);
   const [collapsedIds,setCollapsedIds] = useState<Set<string>>(new Set());
   const [error,setError] = useState("");
   const all = query.data ?? [];
-  const pending = all.filter(task => !task.isCompleted);
+  const selectedTask = all.find(task => task.id===selected);
   const grouped = useMemo(() => {
     const days = new Map<string, TaskRecord[]>();
     for (const task of all) {
@@ -76,9 +80,8 @@ export function TodoProjectsPage() {
       <header className="tp-header">
         <div className="tp-header-top">
           <h1>待办清单</h1>
-          <button type="button" className="tp-primary-action" onClick={() => setCreating(true)}>＋ 新建大项目</button>
+          <button type="button" className="tp-primary-action" aria-label="＋ 新建大项目" onClick={() => setCreating(true)}><Plus size={24}/></button>
         </div>
-        <p className="tp-header-caption">{pending.length} 个未完成项目 · 共 {all.length} 个项目</p>
       </header>
       <div className="tp-toolbar">
         <div className="tp-switch" role="group" aria-label="待办显示范围">
@@ -89,7 +92,6 @@ export function TodoProjectsPage() {
             className={filter === "all" ? "tp-switch-active" : ""}
             onClick={() => setFilter("all")}>全部</button>
         </div>
-        <span className="tp-toolbar-count">当前显示 {grouped.reduce((total, group) => total + group.records.length,0)} 项</span>
       </div>
       {error ? <p className="tp-error" role="alert">{error}</p> : null}
       {query.isError ? <p className="tp-error" role="alert">无法读取待办清单。<button type="button" onClick={() => void query.refetch()}>重试</button></p> : null}
@@ -114,7 +116,10 @@ export function TodoProjectsPage() {
                         <button type="button" className="tp-check"
                           aria-pressed={task.isCompleted} aria-label={(task.isCompleted ? "重新打开 " : "完成 ") + task.title}
                           onClick={() => void completeTask(task)}>{task.isCompleted ? "✓" : ""}</button>
-                        <Link className="tp-project-link" to={"/inbox/" + encodeURIComponent(task.id)}>
+                        {task.contextId ? <button type="button" className="tp-project-link" onClick={()=>setSelected(task.id)}>
+                          <strong>{task.title}</strong>
+                          <span className="tp-project-meta">{contexts.data?.find(c=>c.id===task.contextId)?.name??"场景待办"}</span>
+                        </button> : <Link className="tp-project-link" to={"/inbox/" + encodeURIComponent(task.id)}>
                           <strong>{task.title}</strong>
                           <span className="tp-project-meta">
                             <time className="tp-project-time" dateTime={eventDate(task)}>{formatInTimeZone(eventDate(task), zone, "HH:mm")}</time>
@@ -122,7 +127,7 @@ export function TodoProjectsPage() {
                             {repeat ? <span className="tp-repeat">↻ {repeat}</span> : null}
                             {task.isCompleted ? <span>已完成</span> : null}
                           </span>
-                        </Link>
+                        </Link>}
                         <div className="tp-project-tools">
                           <button type="button" className={"tp-repeat-trigger" + (repeat ? " tp-repeat-enabled" : "")}
                             aria-label={"设置循环 " + task.title} title="设置循环周期"
@@ -165,6 +170,7 @@ export function TodoProjectsPage() {
           </section>
         ))}
       </div>
+      {selectedTask && <TaskDetail key={selectedTask.id} task={selectedTask} contexts={contexts.data??[]} onClose={()=>setSelected(undefined)}/>}
       {repeatTask ? <ProjectRepeatDialog task={repeatTask} onClose={() => setRepeatTask(null)} /> : null}
       {creating ? <TaskCreateDialog contexts={[]} allowContextSelection={false} onClose={() => setCreating(false)} /> : null}
     </section>

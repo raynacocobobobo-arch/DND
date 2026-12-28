@@ -1,15 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { MedievalCrest, canonicalCrestName } from "./MedievalCrest";
-
 import type { ContextRecord } from "../hooks/useContexts";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
-
-const icons = [
-  {value:"lion",label:"群山"}, {value:"fleur",label:"遗迹"},
-  {value:"compass",label:"罗盘"}, {value:"tree",label:"古树"},
-  {value:"book",label:"典籍"}, {value:"swords",label:"双剑"},
-  {value:"crown",label:"王冠"}, {value:"scroll",label:"卷轴"}
-];
 
 export function ContextForm({
   context,
@@ -25,7 +16,7 @@ export function ContextForm({
   entityLabel?: string;
 }) {
   const [name, setName] = useState(context?.name ?? "");
-  const [icon, setIcon] = useState(canonicalCrestName(context?.icon ?? "folder"));
+  const icon = context?.icon ?? "fleur";
   const color = context?.color ?? DEFAULT_SCENE_COLOR;
 
   const [error,setError] = useState("");
@@ -46,14 +37,6 @@ export function ContextForm({
         <div className="dialog-heading"><h2 id="context-form-title">{context ? `编辑${entityLabel}` : `新建${entityLabel}`}</h2><button type="button" aria-label="关闭" onClick={onCancel}>×</button></div>
         <form className="stacked-form" onSubmit={submit}>
           <label>{entityLabel}名称<input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} autoFocus /></label>
-          <div className="context-crest-field"><div className="context-crest-label" id="crest-picker-label">选择{entityLabel}图标</div>
-  <div className="heraldic-icon-picker" role="group" aria-labelledby="crest-picker-label">
-    {icons.map(({value,label}) => <button type="button" className="heraldic-icon-choice"
-      key={value} aria-label={label} aria-pressed={icon===value} onClick={() => setIcon(canonicalCrestName(value))}>
-      <MedievalCrest name={value} size={38}/><span>{label}</span>
-    </button>)}
-  </div>
-</div>
           {error && <p role="alert" className="form-error">{error}</p>}
           <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>取消</button><button type="submit" className="primary-button" disabled={pending || !name.trim()}>{context ? "保存" : `创建${entityLabel}`}</button></div>
         </form>

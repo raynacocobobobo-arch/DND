@@ -229,83 +229,51 @@
 }
 
 /* Top-level list hierarchy */
-.list-card{position:relative}
-.list-card-dragging{opacity:.56;transform:scale(.985)!important;border-color:#686868!important}
-.list-card .context-card-link{padding-bottom:14px}
-.scene-home .list-card-actions{
-  position:static;
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:6px;
-  padding:0 18px 16px;
-}
-.scene-home .list-card-actions .list-text-action{
-  width:auto;
-  height:31px;
-  min-width:0;
-  padding:0 10px;
-  border:1px solid #adadad;
-  border-radius:2px;
-  background:#ededed;
-  color:#4f4f4f;
-  font:600 12px/1 "PingFang SC","Noto Sans CJK SC",sans-serif;
-  letter-spacing:.03em;
-  cursor:pointer;
-}
-.scene-home .list-card-actions .list-text-action:hover{background:#dbdbdb;border-color:#7a7a7a;color:#363636}
-.scene-home .list-card-actions .list-text-action:disabled{opacity:.42;cursor:default;background:#e6e6e6}
-.scene-home .list-card-actions .list-delete-action{color:#4d4d4d;border-color:#a7a7a7}
-.scene-home .list-card-actions .list-complete-action{color:#5c5c5c;border-color:#b1b1b1}
-.scene-home .list-card-actions .list-drag-handle{cursor:grab}
-.scene-home .list-card-actions .list-drag-handle:active{cursor:grabbing}
-.list-order-help{margin:13px 2px 0;color:#727272;font-size:11px}
 .list-detail-page .scene-home-hero-copy h1{letter-spacing:.04em}
-
-
-/* Compact scene-card actions: routine edit/reorder stay visible; destructive
-   and infrequent commands live behind one intentionally quiet disclosure. */
-.scene-home .list-card-actions{
-  position:relative;
-  flex-wrap:nowrap;
-  gap:6px;
-  align-items:center;
+.list-card .context-card-link {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.scene-home .list-card-actions .list-text-action{
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  gap:4px;
-  min-height:34px;
-  height:34px;
-  white-space:nowrap;
+.list-card .scene-illustration { pointer-events: none; }
+.list-card .scene-more {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
 }
-.scene-home .list-card-more{
-  position:relative;
-  flex:0 0 auto;
-  margin-left:auto;
+.list-card .scene-more[aria-expanded=true],
+.list-card .scene-more:focus-visible { color: #111; background: #eee; }
+@media (hover: hover) {
+  .list-card .scene-more:hover { color: #111; background: #eee; }
 }
-.scene-home .list-card-actions .list-more-trigger{
-  padding-inline:9px;
-  color:#575757;
-}
-.list-card.list-card-menu-open,
+.scene-move { display: flex; border-top: 1px solid #ddd; }
+.scene-home .list-card-actions .list-card-menu .scene-move button { text-align: center; flex: 1; }
+.list-card:has(.list-card-menu),
 .list-card:focus-within{z-index:15}
 .scene-home .list-card-menu{
   position:absolute;
   z-index:30;
-  right:0;
-  bottom:calc(100% + 7px);
+  right:3px;
+  bottom:44px;
   display:grid;
   width:max-content;
-  min-width:159px;
+  min-width:150px;
   max-width:min(228px,80vw);
   gap:3px;
   padding:5px;
-  border:1px solid #a0a0a0;
-  border-radius:3px;
-  background:#f6f6f6;
-  box-shadow:0 10px 27px #1c1c1c42;
+  border:1px solid #bbb;
+  border-radius:5px;
+  background:#fff;
+  box-shadow:0 5px 18px #1112;
 }
 .scene-home .list-card-actions .list-card-menu button{
   display:block;

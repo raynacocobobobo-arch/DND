@@ -49,3 +49,12 @@ export function useDeleteContext() {
     }
   });
 }
+
+export function useReorderContexts(listId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderedIds: string[]) =>
+      apiRequest<{ ok: true }>("/api/contexts/reorder", { method: "POST", body: JSON.stringify({ listId, orderedIds }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["contexts"] })
+  });
+}

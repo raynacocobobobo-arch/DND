@@ -18,7 +18,9 @@ export function DailyPage(){
  const updateTask=useUpdateTask();
  const date=shiftDay(today,offset),all=tasks.data??[],entries=flattenTasks(all,contexts.data??[]);
  const rows=dayRows(all,date,contexts.data??[]),done=rows.filter(x=>x.completed).length;
- const visible=search.trim()?searchTasks(entries,search):rows;
+ const visible=search.trim()?searchTasks(entries,search):[...rows].sort((a,b)=>Number(a.completed)-Number(b.completed));
+ const carry=offset===0&&!search.trim()?dayRows(all,shiftDay(today,-1),contexts.data??[])
+   .filter(row=>row.scheduled&&!row.task.isCompleted&&row.schedule.repeatInterval==='none') : [];
  const task=entries.find(x=>x.task.id===selected)?.task;
  const [finding,find]=useState(false);
  const d=new Date(date+'T12:00:00');
@@ -45,6 +47,9 @@ export function DailyPage(){
     <g style={{transform:'translate('+(progressX-34/3)+'px,'+(routeY(progressX)-22)+'px)',transition:'transform .45s ease'}}><image href={art+'traveler-ink.webp'} width={68/3} height={68/3} filter="url(#ink-alpha)"/></g>
    </svg></div>}
    <DailyTaskBoard rows={visible} entries={entries} onOpen={setSelected} editable={search.trim()?true:offset===0} now={now}/>
+   {carry.length>0 && <section className="yesterday"><h2>昨日未完成</h2>
+     <DailyTaskBoard rows={carry} entries={entries} onOpen={setSelected} now={now}/>
+   </section>}
    <footer><button type="button" aria-label={'＋ 从已有待办选择到'+(offset?'明日':'今日')} onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从待办中选择</button>{minutesForDay(all,date)>0&&<small>投入 {minutesForDay(all,date)} 分钟</small>}</footer>
   </>}
   {task?<TaskDetail key={task.id} task={task} contexts={contexts.data??[]} onClose={()=>setSelected(undefined)}/>:null}
@@ -62,4 +67,5 @@ export function DailyPage(){
   </section></div>:null}
  </section>;
 }
+
 

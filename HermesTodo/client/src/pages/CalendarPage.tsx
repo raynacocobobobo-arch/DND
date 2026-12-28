@@ -26,7 +26,7 @@ export function CalendarPage(){
  }
  return <section className="daily-page calendar-page">
   <IllustrationBanner world="temple" />
-  <header className="daily-heading"><div><p className="daily-date">完成记录与时间投入</p><h1>任务日历</h1></div><button onClick={()=>setSelected(today)}>今天</button></header>
+  <header className="daily-heading"><h1>任务日历</h1><button onClick={()=>setSelected(today)}>今天</button></header>
   <div className="calendar-month"><button aria-label="上个月" onClick={()=>moveMonth(-1)}>‹</button><h2>{year}年{m+1}月</h2><button aria-label="下个月" onClick={()=>moveMonth(1)}>›</button></div>
   {tasks.isError||contexts.isError?<p role="alert">读取记录失败。<button onClick={()=>{void tasks.refetch();void contexts.refetch();}}>重试</button></p>:tasks.isLoading||contexts.isLoading?<p>正在读取记录…</p>:<>
    <div className="calendar-grid" role="group" aria-label="月历">
@@ -34,12 +34,15 @@ export function CalendarPage(){
     {Array.from({length:offset},(_,i)=><span key={'blank'+i}/>)}
     {Array.from({length:total},(_,i)=>{
       const date=month+'-'+String(i+1).padStart(2,'0'),items=dayRows(all,date),done=items.filter(x=>x.completionOnDay).length;
+      const planned=items.filter(x=>x.scheduled).length;
       return <button key={date} className={'calendar-day'+(done?' calendar-day-completed':'')+(date===today?' calendar-day-today':'')}
-       aria-label={date+'，完成'+done+'项'} aria-pressed={date===selected} onClick={()=>setSelected(date)}><strong>{i+1}</strong><small>{done?'完成 '+done:items.length?'计划 '+items.length:''}</small></button>;
+       aria-label={date+'，计划'+planned+'项，完成'+done+'项'} aria-pressed={date===selected} onClick={()=>setSelected(date)}><strong>{i+1}</strong><span className="calendar-dots" aria-hidden="true">
+         {planned>0&&<i/>}{done>0&&<i className="filled"/>}
+       </span></button>;
     })}
    </div>
    <section className="calendar-records"><div className="calendar-records-heading"><h2>{selected}</h2><span>实际投入 {minutesForDay(all,selected)} 分钟</span></div>
-    <p className="daily-record-note">计划 {rows.filter(x=>x.scheduled).length} 项 · 当日完成 {rows.filter(x=>x.completionOnDay).length} 项</p>
+    <p className="daily-record-note"><i aria-hidden="true"/>计划 {rows.filter(x=>x.scheduled).length} 项　<i className="filled" aria-hidden="true"/>当日完成 {rows.filter(x=>x.completionOnDay).length} 项</p>
     <DailyTaskBoard rows={rows} entries={entries} onOpen={setTaskId} editable={selected===today} now={now}/>
     {timedOnly.length?<><h3>当日投入时间的其他任务</h3><DailyTaskBoard rows={timedOnly} entries={entries} onOpen={setTaskId} editable={false}/></>:null}
    </section>

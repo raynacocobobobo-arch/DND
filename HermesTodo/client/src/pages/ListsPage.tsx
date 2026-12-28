@@ -1,5 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { DndContext } from "@dnd-kit/core";
+import { useSceneSort } from "../hooks/useSceneSort";
+import { InkGlyph } from "../components/InkGlyph";
+import { SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
 import type { Task } from "../../../shared/contracts";
 import { apiRequest } from "../api/client";
 
@@ -7,7 +10,7 @@ import { IllustrationBanner } from "../components/IllustrationBanner";
 import { HeraldicIcon } from "../components/HeraldicIcon";
 import { ListCard } from "../components/ListCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { SceneMark } from "../components/SceneMark";
+import { SceneMark, icons, sceneKey } from "../components/SceneMark";
 import { ListForm } from "../components/ListForm";
 import { ExportData } from "../components/ExportData";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
@@ -20,17 +23,21 @@ export function ListsPage() {
   const reorder=useReorderLists();
   const remove=useDeleteList();
   const complete=useCompleteList();
-  const [ordered,setOrdered]=useState<ListRecord[]>([]);
+  const {ordered,drag,move}=useSceneSort(lists.data,reorder);
+  const [backup,setBackup]=useState(false);
+  const usage=new Map<string,number>();
+  for(const item of ordered) {
+    const key=sceneKey(item.icon);
+    usage.set(key,(usage.get(key)??0)+1);
+  }
+  const nextIcon=icons.reduce((a,b)=>(usage.get(b.value)??0)<(usage.get(a.value)??0)?b:a).value;
   const [formOpen,setFormOpen]=useState(false);
   const [editing,setEditing]=useState<ListRecord>();
   const [quickName,setQuickName]=useState("");
   const [error,setError]=useState("");
-  const [draggingId,setDraggingId]=useState<string>();
   const [deleting,setDeleting]=useState<ListRecord>();
   const [completionTarget,setCompletionTarget]=useState<ListRecord>();
   const [actionMessage,setActionMessage]=useState("");
-
-  useEffect(()=>{ if(lists.data) setOrdered(lists.data); },[lists.data]);
 
   async function quickCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,25 +45,9 @@ export function ListsPage() {
     if(!name){setEditing(undefined);setFormOpen(true);return;}
     setError("");
     try{
-      await create.mutateAsync({name,icon:"compass",color:DEFAULT_SCENE_COLOR});
+      await create.mutateAsync({name,icon:nextIcon,color:DEFAULT_SCENE_COLOR});
       setQuickName("");
     }catch(e){setError(e instanceof Error?e.message:"场景创建失败，请重试");}
-  }
-
-  function move(from:number,to:number){
-    if(from<0||to<0||from===to) return ordered;
-    const next=[...ordered];
-    const [item]=next.splice(from,1);
-    next.splice(to,0,item!);
-    return next;
-  }
-
-  function saveOrder(next:ListRecord[]){
-    setDraggingId(undefined);
-    setOrdered(next);
-    reorder.mutate(next.map(x=>x.id),{
-      onError:()=>setOrdered(lists.data??[])
-    });
   }
 
   async function copyList(list: ListRecord) {
@@ -86,13 +77,11 @@ export function ListsPage() {
     }
   }
 
-  const sceneCount=ordered.reduce((n,x)=>n+x.sceneCount,0);
-  const pendingCount=ordered.reduce((n,x)=>n+x.incompleteCount,0);
-
   return <section className="page-stack contexts-page scene-home lists-page">
     <IllustrationBanner world="cavern"/>
     <header className="ink-scene-heading">
-      <div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
+      <h1>我的场景</h1>
+      <button className="scene-action" type="button" aria-label="数据备份与恢复" onClick={()=>setBackup(true)}><InkGlyph name="more" size={25}/></button>
     </header>
 
     <section className="scene-home-index" aria-label="场景目录">
@@ -103,30 +92,36 @@ export function ListsPage() {
       <form className="quick-add scene-home-quickadd" onSubmit={(e)=>void quickCreate(e)}>
         {error?<p className="quick-add-error" role="alert">{error}</p>:null}
         <label className="sr-only" htmlFor="quick-add-list">快速新建场景</label>
-        <button className="choose-new" type="button" aria-label="选择新场景图标" onClick={()=>{setEditing(undefined);setFormOpen(true)}}><SceneMark name="compass" size={23}/></button><input id="quick-add-list" value={quickName} onChange={(e)=>{setQuickName(e.target.value);setError("");}} placeholder="新建场景，例如：国内旅行、工作项目…"/>
+        <button className="choose-new" type="button" aria-label="选择新场景图标" onClick={()=>{setEditing(undefined);setFormOpen(true)}}><SceneMark name={nextIcon} size={36}/></button>
+        <input id="quick-add-list" value={quickName} onChange={(e)=>{setQuickName(e.target.value);setError("");}} placeholder="新建场景，例如出国旅行"/>
         <button type="submit" aria-label="添加场景" disabled={create.isPending}><HeraldicIcon name="add" size={26}/></button>
       </form>
       {lists.isError?<p role="alert" className="dashboard-empty">{lists.error.message}<button type="button" onClick={()=>void lists.refetch()}>重试</button></p>
       :lists.isLoading?<p className="dashboard-empty">正在读取场景…</p>
-      :ordered.length?<ul className="context-grid scene-home-grid" aria-label="场景列表">
-        {ordered.map((list,index)=><ListCard key={list.id} list={list} dragging={draggingId===list.id}
-          onEdit={()=>{setEditing(list);setFormOpen(true);}}
-          onDelete={()=>setDeleting(list)}
-          onCopy={()=>void copyList(list).catch(()=>setActionMessage("复制失败，请检查剪贴板权限后重试"))}
-          onComplete={()=>setCompletionTarget(list)}
-          position={index} count={ordered.length}
-          onMove={to=>saveOrder(move(index,to))}
-          onDragStart={()=>setDraggingId(list.id)}
-          onDragOver={()=>{if(draggingId) setOrdered(move(ordered.findIndex(x=>x.id===draggingId),index));}}
-          onDrop={()=>{if(draggingId) saveOrder(ordered);}}
-          onDragEnd={()=>{setDraggingId(undefined);setOrdered(lists.data??[]);}}/>)}
-      </ul>:<p className="empty-state dashboard-empty">还没有场景。先创建第一份场景。</p>}
-      <p className="list-order-help">点击“移动”调整顺序，也可以按住拖动。</p>
+      :ordered.length?<DndContext {...drag}>
+        <SortableContext items={ordered} strategy={rectSortingStrategy} disabled={ordered.length<2||reorder.isPending}>
+          <ul className="context-grid scene-home-grid" aria-label="场景列表">
+            {ordered.map((list,index)=><ListCard key={list.id} list={list}
+              onEdit={()=>{setEditing(list);setFormOpen(true);}}
+              onDelete={()=>setDeleting(list)}
+              onCopy={()=>void copyList(list).catch(()=>setActionMessage("复制失败，请检查剪贴板权限后重试"))}
+              onComplete={()=>setCompletionTarget(list)}
+              position={index} count={ordered.length}
+              onMove={to=>move(index,to)}/>)}
+          </ul>
+        </SortableContext>
+      </DndContext>:<p className="empty-state dashboard-empty">还没有场景。先创建第一份场景。</p>}
       {reorder.isError?<p role="alert" className="copy-toast">{reorder.error.message}</p>:null}
-      <ExportData />
+
       {actionMessage?<p className="copy-toast list-action-toast" role="status">{actionMessage}</p>:null}
     </section>
 
+    {backup && <div className="dialog-backdrop" role="presentation" onKeyDown={e=>{if(e.key==="Escape")setBackup(false)}}>
+      <section className="form-dialog" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+        <div className="dialog-heading"><h2 id="backup-title">数据管理</h2><button type="button" aria-label="关闭" autoFocus onClick={()=>setBackup(false)}>×</button></div>
+        <ExportData />
+      </section>
+    </div>}
     {completionTarget?<ConfirmDialog
       title={completionTarget.incompleteCount > 0 ? "一键勾选全部待办？" : "全部恢复为未完成？"}
       message={completionTarget.incompleteCount > 0
@@ -141,7 +136,7 @@ export function ListsPage() {
       pending={remove.isPending}
       onCancel={()=>setDeleting(undefined)}
       onConfirm={()=>remove.mutateAsync(deleting.id).then(()=>{setDeleting(undefined);setActionMessage("场景已删除，原任务已转入待办清单");})}/>:null}
-    {formOpen?<ListForm key={editing?.id??"new"}  initialName={quickName} list={editing} pending={create.isPending||update.isPending}
+    {formOpen?<ListForm key={editing?.id??"new"}  initialName={quickName} initialIcon={nextIcon} list={editing} pending={create.isPending||update.isPending}
       onCancel={()=>setFormOpen(false)}
       onSubmit={(input)=>{
         const action=editing?update.mutateAsync({id:editing.id,...input}):create.mutateAsync(input);

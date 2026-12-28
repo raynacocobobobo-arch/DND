@@ -67,7 +67,7 @@ jobs:
                   assert len(b.find_elements(By.CSS_SELECTOR,'.main-navigation a'))==4
                   assert b.execute_script('return [...document.querySelectorAll(".main-navigation .ink-glyph")].map(x=>x.dataset.inkGlyph).join(",")==="camp,gate,scroll,hourglass"')
                   if route=='':
-                      assert b.execute_script('return document.querySelectorAll(".scene-home-grid .change-art [data-crest]").length>=4')
+                      assert b.execute_script('return document.querySelectorAll(".scene-home-grid .list-card .context-card-link [data-crest]").length>=4')
                   assert b.execute_script('return document.documentElement.scrollWidth<=innerWidth+2')
                   assert b.execute_script('return localStorage.getItem("hermestodo-ink-sample-data-v1")!==null && localStorage.getItem("hermestodo-local-data-v1")===null')
                   assert b.execute_script('return document.querySelector(".main-navigation").getBoundingClientRect().bottom <= innerHeight+2')
@@ -75,15 +75,16 @@ jobs:
                   b.save_screenshot('/tmp/ink-review/'+name+'.png')
               b.get('http://127.0.0.1:8090/DND/ink-preview/#/')
               click=lambda sel: wait.until(lambda d:d.find_element(By.CSS_SELECTOR,sel)).click()
-              click('.change-art')
-              wait.until(lambda d:d.execute_script('const a=[...document.querySelectorAll(".heraldic-icon-choice img")];return a.length===12 && a.every(x=>x.naturalWidth===320)'))
+              click('.list-card .scene-more')
+              click('.list-card-menu button:first-child')
+              wait.until(lambda d:d.execute_script('const a=[...document.querySelectorAll(".heraldic-icon-choice img")];return a.length===12 && a.every(x=>x.naturalWidth===320 && !x.parentElement.textContent.trim())'))
               click('.heraldic-icon-choice[aria-label="巨龙"]')
               time.sleep(.4)
               b.save_screenshot('/tmp/ink-review/05-icons.png')
               click('.form-dialog button[type=submit]')
-              wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.change-art [data-crest=dragon]'))
+              wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.list-card .context-card-link [data-crest=dragon]'))
               b.refresh()
-              wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.change-art [data-crest=dragon]'))
+              wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.list-card .context-card-link [data-crest=dragon]'))
               b.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':1366,'height':900,'deviceScaleFactor':1,'mobile':False})
               b.get('http://127.0.0.1:8090/DND/ink-preview/#/inbox')
               wait.until(lambda d:d.find_elements(By.CSS_SELECTOR,'.tp-project-link'))
@@ -121,3 +122,4 @@ jobs:
             git commit -m "build: publish isolated HermesTodo ink visual preview"
             git push origin HEAD:gh-pages
           fi
+

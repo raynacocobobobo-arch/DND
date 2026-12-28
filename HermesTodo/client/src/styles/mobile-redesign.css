@@ -170,7 +170,7 @@
     letter-spacing: .045em;
     text-shadow: 0 2px 9px #111111cc;
   }
-  .scene-home .scene-home-eyebrow, .scene-home .scene-home-hero p, .list-order-help,
+  .scene-home .scene-home-eyebrow, .scene-home .scene-home-hero p,
   .lists-page .scene-home-inbox { display: none; }
   .lists-page .scene-home-stats {
     display: flex;
@@ -294,8 +294,7 @@
     gap: 0;
     border-top: 1px solid #c5c5c5;
   }
-  .scene-home .scene-home-grid .context-card-actions > button,
-  .scene-home .scene-home-grid .context-card-actions .list-more-trigger {
+  .scene-home .scene-home-grid .context-card-actions > button {
     width: 100%;
     height: 44px;
     min-width: 0;
@@ -305,9 +304,7 @@
     padding: 0;
     font-size: 13px;
   }
-  .scene-home .list-card-more { width: 100%; }
-  .scene-home .context-card-actions > button + button, .scene-home .list-card-more { box-shadow: -1px 0 #cdcdcd; }
-  .scene-home .list-more-trigger svg { display: none; }
+  .scene-home .context-card-actions > button + button { box-shadow: -1px 0 #cdcdcd; }
   .scene-home .scene-home-grid .list-card:nth-child(odd) .list-card-menu { left: 0; right: auto; }
   .scene-home .list-card-actions .list-card-menu button { min-height: 44px; font-size: 14px; }
   .backup-details summary, .backup-details .restore-label { min-height: 44px; }

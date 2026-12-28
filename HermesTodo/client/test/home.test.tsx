@@ -27,6 +27,7 @@ function apiMock(initial: Array<Record<string,any>>) {
     const path = String(input);
     const method = init?.method ?? "GET";
     if (path === "/api/session") return reply({authenticated:true});
+    if (path === "/api/contexts") return reply([{id:"scene-id",name:"旅行准备"}]);
     if (path.startsWith("/api/tasks?") && method === "GET") {
       const url = new URL(path,"http://localhost");
       return reply(roots.filter(task =>
@@ -73,7 +74,7 @@ afterEach(() => {
 });
 
 describe("independent project-based to-do list", () => {
-  test("shows only standalone projects, not tasks inside Scenes", async () => {
+  test("defaults to standalone projects and includes scene tasks in All", async () => {
     const child = project("child","检查公积金", {parentTaskId:"monthly"});
     vi.stubGlobal("fetch", apiMock([
       project("monthly","每月账务核对", {repeatInterval:"custom",repeatRule:"每月22日",subtasks:[child]}),
@@ -86,6 +87,9 @@ describe("independent project-based to-do list", () => {
     expect(screen.getByRole("button",{name:"未完成的"})).toHaveAttribute("aria-pressed","true");
     expect(screen.queryByText(/\d+\/\d+ 项子待办/)).not.toBeInTheDocument();
     expect(screen.queryByText("进入项目详情")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button",{name:"全部"}));
+    await userEvent.click(await screen.findByRole("button",{name:/场景内部任务.*旅行准备/}));
+    expect(await screen.findByRole("dialog",{name:"任务详情"})).toBeInTheDocument();
   });
 
   test("opens a project page with its own subtask checklist and two-state filter", async () => {
