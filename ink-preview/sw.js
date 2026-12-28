@@ -1,14 +1,14 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v24";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v25";
 // Change this media version only when the artwork or font changes.
 const MEDIA_CACHE_NAME = "pilgrim-ink-preview-media-v1";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
-  new URL("./assets/index-scene-swipe-v2.js", SCOPE).href,
-  new URL("./assets/mockApi-scene-swipe-v2.js", SCOPE).href,
-  new URL("./assets/inkSample-scene-swipe-v2.js", SCOPE).href,
+  new URL("./assets/index-pilgrim-v8.js", SCOPE).href,
+  new URL("./assets/mockApi-pilgrim-v8.js", SCOPE).href,
   new URL("./assets/index-CmYZ5zVt.css", SCOPE).href,
+  new URL("./assets/pilgrim-v8.css", SCOPE).href,
   new URL("./assets/viewport-v3.js", SCOPE).href,
   new URL("./assets/update-v1.js", SCOPE).href,
   new URL("./manifest.webmanifest", SCOPE).href,
