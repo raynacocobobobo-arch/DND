@@ -293,3 +293,7 @@ display:grid;place-items:center;position:relative;isolation:isolate;width:44px;h
 .app-shell .daily-task-list .daily-task button.task-check::before{content:"";position:absolute;inset:10px;box-sizing:border-box;border:1.6px solid #292929;border-radius:50%;background:transparent;z-index:-1}
 .app-shell .daily-task-list .daily-task button.task-check[aria-pressed=true]::before{background:#242424;border-color:#242424}
 @media(min-width:761px){.journal .daily-summary.trail{max-width:620px;margin-inline:auto}}
+.scene-illustration{display:block;object-fit:contain;mix-blend-mode:multiply;max-width:100%;height:auto;aspect-ratio:1}
+.scene-home .scene-home-grid button.change-art{padding:3px 0;height:auto}
+.form-dialog .heraldic-icon-picker .heraldic-icon-choice .scene-illustration{width:min(52px,12vw);height:auto}
+@media(max-height:720px){.scene-home .change-art .scene-illustration{width:64px}}

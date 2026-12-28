@@ -105,7 +105,7 @@ describe("lists and scenes interface", () => {
 
     await user.click(screen.getByRole("button", { name: "添加场景" }));
     expect(await screen.findByRole("dialog", { name: "新建场景" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^(宝藏箱|金币袋|魔法书|藏宝图|治疗药水|骑士头盔|龙蛋|剑与盾|二十面骰|背包|水晶簇|酒馆木杯)$/ })).toHaveLength(12);
+    expect(screen.getAllByRole("button", { name: /^(阶梯|酒馆|港湾|营地|巨菇|古树|洞窟|浮岛|巨龙|吊桥|神殿|月门)$/ })).toHaveLength(12);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "取消" }));
 

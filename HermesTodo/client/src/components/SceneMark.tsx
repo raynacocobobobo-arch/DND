@@ -1,15 +1,11 @@
-import {Vault,Coins,BookMarked,Map,FlaskRound,Castle,Egg,Shield, Dices,Backpack,Gem,Beer} from 'lucide-react';
 export const icons=[
- {value:'treasure',label:'宝藏箱',Icon:Vault},{value:'purse',label:'金币袋',Icon:Coins},
- {value:'book',label:'魔法书',Icon:BookMarked},{value:'compass',label:'藏宝图',Icon:Map},
- {value:'potion',label:'治疗药水',Icon:FlaskRound},{value:'helm',label:'骑士头盔',Icon:Castle},
- {value:'egg',label:'龙蛋',Icon:Egg},{value:'swords',label:'剑与盾',Icon:Shield},
- {value:'d20',label:'二十面骰',Icon:Dices},{value:'pack',label:'背包',Icon:Backpack},
- {value:'crystals',label:'水晶簇',Icon:Gem},{value:'tankard',label:'酒馆木杯',Icon:Beer}
+ {value:'stairs',label:'阶梯'}, {value:'tavern',label:'酒馆'}, {value:'harbor',label:'港湾'}, {value:'camp',label:'营地'},
+ {value:'mushroom',label:'巨菇'}, {value:'tree',label:'古树'}, {value:'cavern',label:'洞窟'}, {value:'island',label:'浮岛'},
+ {value:'dragon',label:'巨龙'}, {value:'bridge',label:'吊桥'}, {value:'sanctuary',label:'神殿'}, {value:'portal',label:'月门'}
 ];
-const legacy:Record<string,string>={tree:'pack',lion:'helm',fleur:'treasure',crown:'purse',scroll:'book',briefcase:'helm',house:'pack'};
-export const sceneKey=(key:string)=>icons.find(i=>i.value===key)?.value??legacy[key]??'compass';
+const legacy:Record<string,string>={treasure:'cavern',purse:'tavern',book:'sanctuary',compass:'harbor',potion:'mushroom',helm:'stairs',egg:'dragon',swords:'bridge',d20:'portal',pack:'camp',crystals:'island',tankard:'tavern',lion:'stairs',fleur:'portal',crown:'sanctuary',scroll:'sanctuary',briefcase:'bridge',house:'tavern'};
+export const sceneKey=(key:string)=>icons.find(i=>i.value===key)?.value??(Object.hasOwn(legacy,key)?legacy[key]:'stairs');
 export function SceneMark({name,size}:{name:string;size:number}){
- const {Icon,value}=icons.find(i=>i.value===sceneKey(name))!;
- return <Icon data-crest={value} size={size} strokeWidth={1.35} aria-hidden="true"/>;
+ const value=sceneKey(name);
+ return <img data-crest={value} className="scene-illustration" alt="" width={size} height={size} src={import.meta.env.BASE_URL+'art/scenes/'+value+'.webp'}/>;
 }

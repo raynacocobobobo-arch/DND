@@ -40,7 +40,7 @@ export function ListForm({
           <div className="heraldic-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
             {icons.map(({value,label})=><button type="button" className="heraldic-icon-choice" key={value}
               aria-label={label} aria-pressed={sceneKey(icon)===value} onClick={()=>setIcon(value)}>
-              <SceneMark name={value} size={30}/><span>{label}</span>
+              <SceneMark name={value} size={52}/><span>{label}</span>
             </button>)}
           </div>
         </div>

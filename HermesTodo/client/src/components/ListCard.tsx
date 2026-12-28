@@ -56,7 +56,7 @@ export function ListCard({
     <li className={`context-card list-card${dragging ? " list-card-dragging" : ""}${menu ? " list-card-menu-open" : ""}`}
       onDragOver={(event)=>{event.preventDefault(); onDragOver();}}
       onDrop={(event)=>{event.preventDefault(); onDrop();}}>
-      <button type="button" className="change-art" aria-label={`更换图标 ${list.name}`} onClick={onEdit}><SceneMark name={list.icon} size={41}/></button>
+      <button type="button" className="change-art" aria-label={`更换图标 ${list.name}`} onClick={onEdit}><SceneMark name={list.icon} size={84}/></button>
       <Link className="context-card-link" to={`/lists/${list.id}`}>
         <span className="context-name">{list.name}</span>
         <span className="context-count">{list.sceneCount} 个分类 · {list.incompleteCount} 件待办</span>

@@ -24,13 +24,13 @@ describe("scene and category appearance",()=>{
     expect(screen.getByRole("dialog",{name:"编辑场景"})).toBeInTheDocument();
     expect(screen.queryByText("颜色")).not.toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button",{name:/^(宝藏箱|金币袋|魔法书|藏宝图|治疗药水|骑士头盔|龙蛋|剑与盾|二十面骰|背包|水晶簇|酒馆木杯)$/})).toHaveLength(12);
+    expect(screen.getAllByRole("button",{name:/^(阶梯|酒馆|港湾|营地|巨菇|古树|洞窟|浮岛|巨龙|吊桥|神殿|月门)$/})).toHaveLength(12);
     await user.clear(screen.getByLabelText("场景名称"));
     await user.type(screen.getByLabelText("场景名称"),"旅行项目");
-    await user.click(screen.getByRole("button",{name:"宝藏箱"}));
+    await user.click(screen.getByRole("button",{name:"巨龙"}));
     await user.click(screen.getByRole("button",{name:"保存"}));
     expect(onSubmit).toHaveBeenCalledWith({
-      name:"旅行项目",icon:"treasure",color:"#E09890"
+      name:"旅行项目",icon:"dragon",color:"#E09890"
     });
   });
 
