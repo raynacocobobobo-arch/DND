@@ -1,5 +1,5 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v20";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v21";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
@@ -32,6 +32,14 @@ self.addEventListener("fetch", (event) => {
   if (url.searchParams.has("pilgrim-check")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    // The same chosen font is shared across these releases; avoid re-downloading it
+    // on every PWA launch. Future font changes should use a new file name.
+    if (request.destination === "font" &&
+        url.pathname === new URL("./fonts/CorpSrcWinSong-slim.woff2", SCOPE).pathname &&
+        !url.search) {
+      const saved = await cache.match(request) || await caches.match(request);
+      if (saved) return saved;
+    }
     try {
       const response = await fetch(request, { cache: "no-cache" });
       if (response.ok) await cache.put(request, response.clone()).catch(() => {});
