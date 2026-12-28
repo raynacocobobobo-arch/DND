@@ -10,9 +10,9 @@
     <link rel="manifest" href="./manifest-ferry-v1.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/pilgrim-ferry-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/pilgrim-ferry-180.png" />
-    <meta name="pilgrim-build" content="2026.12.28.2" />
+    <meta name="pilgrim-build" content="2026.12.28.3" />
     <title>PILGRIM</title>
-    <script type="module" crossorigin src="/DND/ink-preview/assets/index-settings-v1.js"></script>
+    <script type="module" crossorigin src="/DND/ink-preview/assets/index-taskfit-v1.js"></script>
     <link rel="stylesheet" crossorigin href="/DND/ink-preview/assets/index-CmYZ5zVt.css">
     <style id="pilgrim-ink-navigation-v3">
       /* Opaque white chrome, including the iOS safe-area padding. */
@@ -134,7 +134,34 @@
       }
       #root .list-detail-page .scene-toolbar .scene-back { min-width:44px; justify-content:flex-start; }
       #root .list-detail-page .category-create { margin-top: 8px; margin-bottom: 6px; }
-      #root .list-detail-page .category-create input { font-size:16px; }
+      #root .list-detail-page .category-create {
+        grid-template-columns: minmax(0,1fr) 44px;
+        gap: 8px;
+        padding: 4px 5px 4px 10px;
+        box-sizing: border-box;
+      }
+      #root .list-detail-page .category-create input {
+        font-size: 16px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0;
+        outline: none;
+      }
+      #root .list-detail-page .category-create input:is(:focus,:focus-visible) {
+        outline: none;
+        box-shadow: none;
+      }
+      #root .list-detail-page .category-create:focus-within {
+        border-color: #777;
+        box-shadow: inset 0 0 0 1px #777;
+      }
+      #root .list-detail-page .category-create button {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        justify-self: center;
+      }
     </style>
     <style id="pilgrim-update-style">
       .pilgrim-update-manual { display:block; width:100%; min-height:44px; margin-top:12px; border:1px solid #ddd; background:#fff; color:#222; border-radius:6px; font:inherit; }
