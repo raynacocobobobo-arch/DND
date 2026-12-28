@@ -1,0 +1,7 @@
+司源赢宋 / CorpSrcWinSong slim, Ver.3
+(c) 2025 github.com/MY1L
+Author: MY1L (https://github.com/MY1L)
+https://www.maoken.com/freefonts/25387.html
+Unmodified WOFF2 from @fontpkg/corp-src-win-song 3.0.1.
+MY1L Serif; Instrument Serif; Source Han Serif; Corporate Mincho ver2; NotoUni.; Nishiki-teki
+Licensed under the SIL Open Font License 1.1, reproduced in OFL.txt.
