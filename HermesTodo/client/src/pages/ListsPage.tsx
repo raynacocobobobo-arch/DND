@@ -91,7 +91,7 @@ export function ListsPage() {
   return <section className="page-stack contexts-page scene-home lists-page">
     <IllustrationBanner world="cavern"/>
     <header className="ink-scene-heading">
-      <div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
+      <button className="open-icons" onClick={()=>{setEditing(undefined);setFormOpen(true)}}>图标库</button><div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
     </header>
 
     <section className="scene-home-index" aria-label="场景目录">
@@ -140,11 +140,11 @@ export function ListsPage() {
       pending={remove.isPending}
       onCancel={()=>setDeleting(undefined)}
       onConfirm={()=>remove.mutateAsync(deleting.id).then(()=>{setDeleting(undefined);setActionMessage("场景已删除，原任务已转入待办清单");})}/>:null}
-    {formOpen?<ListForm list={editing} pending={create.isPending||update.isPending}
+    {formOpen?<ListForm initialName={quickName} list={editing} pending={create.isPending||update.isPending}
       onCancel={()=>setFormOpen(false)}
       onSubmit={(input)=>{
         const action=editing?update.mutateAsync({id:editing.id,...input}):create.mutateAsync(input);
-        return action.then(()=>setFormOpen(false));
+        return action.then(()=>{if(!editing)setQuickName("");setFormOpen(false)});
       }}/>:null}
   </section>;
 }

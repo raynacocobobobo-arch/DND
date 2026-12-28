@@ -10,7 +10,7 @@ import { HeraldicIcon } from "./HeraldicIcon";
 const links = [
   { to: "/today", label: "今日", glyph: "camp" as InkGlyphName },
   { to: "/", label: "场景", glyph: "gate" as InkGlyphName },
-  { to: "/inbox", label: "待办清单", glyph: "stairs" as InkGlyphName },
+  { to: "/inbox", label: "待办", glyph: "scroll" as InkGlyphName },
   { to: "/calendar", label: "日历", glyph: "hourglass" as InkGlyphName }
 ];
 
@@ -47,7 +47,7 @@ export function AppShell() {
               ? pathname === "/" || pathname === "/contexts" || pathname.startsWith("/contexts/") || pathname.startsWith("/lists/")
               : pathname === link.to || (link.to === "/inbox" && pathname.startsWith("/inbox/"));
             return (
-              <Link key={link.to} to={link.to}
+              <Link aria-label={link.to==="/inbox"?"待办清单":link.label} key={link.to} to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={`nav-link${active ? " nav-link-active" : ""}`}>
                 <InkGlyph name={link.glyph} size={30}/>

@@ -11,14 +11,14 @@ const icons = [
 ];
 
 export function ListForm({
-  list, pending, onSubmit, onCancel
+  list, initialName="", pending, onSubmit, onCancel
 }: {
-  list?: ListRecord;
+  list?: ListRecord; initialName?:string;
   pending?: boolean;
   onSubmit(input: { name: string; icon: string; color: string }): void | Promise<void>;
   onCancel(): void;
 }) {
-  const [name,setName]=useState(list?.name ?? "");
+  const [name,setName]=useState(list?.name ?? initialName);
   const [icon,setIcon]=useState(canonicalCrestName(list?.icon ?? "compass"));
   const color = list?.color ?? DEFAULT_SCENE_COLOR;
 
@@ -40,7 +40,7 @@ export function ListForm({
       <form className="stacked-form" onSubmit={submit}>
         <label>场景名称<input value={name} onChange={(e)=>setName(e.target.value)} maxLength={40} autoFocus placeholder="例如：出国旅行"/></label>
         <div className="context-crest-field">
-          <div className="context-crest-label" id="list-crest-picker-label">选择场景图标</div>
+          <div className="context-crest-label" id="list-crest-picker-label">场景图标库</div>
           <div className="heraldic-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
             {icons.map(({value,label})=><button type="button" className="heraldic-icon-choice" key={value}
               aria-label={label} aria-pressed={icon===value} onClick={()=>setIcon(canonicalCrestName(value))}>
