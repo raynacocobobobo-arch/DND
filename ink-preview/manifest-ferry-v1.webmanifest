@@ -1,0 +1,31 @@
+{
+  "name": "PILGRIM",
+  "short_name": "PILGRIM",
+  "description": "你的个人情境待办与行动记录",
+  "lang": "zh-CN",
+  "start_url": "./?app=standalone",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icons/pilgrim-ferry-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pilgrim-ferry-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pilgrim-ferry-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
