@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest-ferry-v1.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/pilgrim-ferry-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/pilgrim-ferry-180.png" />
-    <meta name="pilgrim-build" content="2026.12.28.1" />
+    <meta name="pilgrim-build" content="2026.12.28.2" />
     <title>PILGRIM</title>
     <script type="module" crossorigin src="/DND/ink-preview/assets/index-settings-v1.js"></script>
     <link rel="stylesheet" crossorigin href="/DND/ink-preview/assets/index-CmYZ5zVt.css">
@@ -160,9 +160,23 @@
       #root .settings-file-action:focus-within { outline:1px solid #777; outline-offset:2px; }
       #root .settings-note { font-size:13px; line-height:1.6; color:#777; margin:8px 0 3px; }
       @media (max-width:760px), (max-width:960px) and (max-height:520px) {
-        #root .app-shell .main-navigation.floating-tab-bar { grid-template-columns:repeat(5,minmax(0,1fr)); --nav-art-size:clamp(34px,calc(20vw - 25px),55px); gap:0; padding-inline:3px; }
-        #root .app-shell .main-navigation.floating-tab-bar .nav-link { gap:2px; padding-inline:2px 0; min-width:0; }
-        #root .app-shell .main-navigation .nav-art + span { font-size:clamp(12px,3.4vw,15px); }
+        #root .app-shell .main-navigation.floating-tab-bar {
+          grid-template-columns: repeat(5,minmax(0,1fr));
+          --nav-art-size: clamp(30px,calc(20vw - 34px),46px);
+          gap: 0;
+          padding-inline: clamp(12px,4vw,18px);
+          padding-top: 2px;
+          padding-bottom: 12px;
+          min-height: 70px;
+        }
+        #root .app-shell .main-navigation.floating-tab-bar .nav-link {
+          gap: 2px;
+          padding-inline: 0;
+          min-width: 0;
+          min-height: 54px;
+          justify-content: center;
+        }
+        #root .app-shell .main-navigation .nav-art + span { font-size:clamp(12px,3.4vw,14px); }
         #root .app-shell .app-content:has(>.pilgrim-settings) { padding-top:0; }
       }
     </style>
