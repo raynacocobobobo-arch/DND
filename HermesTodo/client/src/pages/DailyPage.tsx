@@ -38,11 +38,11 @@ export function DailyPage(){
    {!search.trim()&&<div className="daily-summary trail" role="progressbar" aria-label="每日进度" aria-valuenow={done} aria-valuemax={rows.length||1}>
    <svg className="landscape" viewBox="0 0 360 65" aria-hidden="true">
     <defs><filter id="ink-alpha" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 1 0"/></filter>
-    <clipPath id="traveler-cut"><path d="M0 0H62V33H42V40H31V35H16V32H0Z"/></clipPath><clipPath id="summit"><path d="M267 2H316V11.7H329V2H359V58H267Z"/></clipPath></defs>
+    <filter id="walker-ink" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.48 0 0 1.34 0"/></filter><clipPath id="traveler-cut"><path d="M7 0H42V32H33V37H30V34H25V37H18V34H7Z"/></clipPath><clipPath id="summit"><path d="M267 2H316V11.7H329V2H359V58H267Z"/></clipPath></defs>
     <path d={route} fill="none" stroke="#666" strokeWidth=".85" strokeDasharray="2 3" strokeLinecap="round"/>
     <image clipPath="url(#summit)" href={art+'peak.webp'} x="267" y="2" width="92" height="56" filter="url(#ink-alpha)"/>
     {Array.from({length:Math.min(rows.length,12)},(_,i)=>{const x=23+255*(i+1)/Math.min(rows.length,12);return <circle key={i} cx={x} cy={routeY(x)} r="2" stroke="#555" strokeWidth=".75" fill={i<done/rows.length*Math.min(rows.length,12)?'#222':'#fafafa'}/>})}
-    <g style={{transform:'translate('+(progressX-35)+'px,'+(routeY(progressX)-37)+'px)',transition:'transform .45s ease'}}><image href={art+'walker.webp'} width="62" height="41" filter="url(#ink-alpha)" clipPath="url(#traveler-cut)"/></g>
+    <g style={{transform:'translate('+(progressX-31)+'px,'+(routeY(progressX)-44)+'px)',transition:'transform .45s ease'}}><image href={art+'walker-source.png'} width="62" height="41" transform="scale(1.2)" filter="url(#walker-ink)" clipPath="url(#traveler-cut)"/></g>
    </svg></div>}
    <DailyTaskBoard rows={visible} entries={entries} onOpen={setSelected} editable={search.trim()?true:offset===0} now={now}/>
    <footer><button type="button" aria-label={'＋ 从已有待办选择到'+(offset?'明日':'今日')} onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从待办中选择</button>{minutesForDay(all,date)>0&&<small>投入 {minutesForDay(all,date)} 分钟</small>}</footer>
