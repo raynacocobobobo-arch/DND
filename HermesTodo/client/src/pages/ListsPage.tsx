@@ -7,6 +7,7 @@ import { IllustrationBanner } from "../components/IllustrationBanner";
 import { HeraldicIcon } from "../components/HeraldicIcon";
 import { ListCard } from "../components/ListCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { SceneMark } from "../components/SceneMark";
 import { ListForm } from "../components/ListForm";
 import { ExportData } from "../components/ExportData";
 import { DEFAULT_SCENE_COLOR } from "../sceneAppearance";
@@ -91,7 +92,7 @@ export function ListsPage() {
   return <section className="page-stack contexts-page scene-home lists-page">
     <IllustrationBanner world="cavern"/>
     <header className="ink-scene-heading">
-      <button className="open-icons" onClick={()=>{setEditing(quickName.trim()?undefined:ordered[0]);setFormOpen(true)}}>图标库</button><div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
+      <div><h1>我的场景</h1><p>{lists.isLoading?"—":ordered.length} 份场景 · {lists.isLoading?"—":sceneCount} 个分类 · {lists.isLoading?"—":pendingCount} 件待办</p></div>
     </header>
 
     <section className="scene-home-index" aria-label="场景目录">
@@ -102,7 +103,7 @@ export function ListsPage() {
       <form className="quick-add scene-home-quickadd" onSubmit={(e)=>void quickCreate(e)}>
         {error?<p className="quick-add-error" role="alert">{error}</p>:null}
         <label className="sr-only" htmlFor="quick-add-list">快速新建场景</label>
-        <input id="quick-add-list" value={quickName} onChange={(e)=>{setQuickName(e.target.value);setError("");}} placeholder="新建场景，例如：国内旅行、工作项目…"/>
+        <button className="choose-new" type="button" aria-label="选择新场景图标" onClick={()=>{setEditing(undefined);setFormOpen(true)}}><SceneMark name="compass" size={23}/></button><input id="quick-add-list" value={quickName} onChange={(e)=>{setQuickName(e.target.value);setError("");}} placeholder="新建场景，例如：国内旅行、工作项目…"/>
         <button type="submit" aria-label="添加场景" disabled={create.isPending}><HeraldicIcon name="add" size={26}/></button>
       </form>
       {lists.isError?<p role="alert" className="dashboard-empty">{lists.error.message}<button type="button" onClick={()=>void lists.refetch()}>重试</button></p>
@@ -140,7 +141,7 @@ export function ListsPage() {
       pending={remove.isPending}
       onCancel={()=>setDeleting(undefined)}
       onConfirm={()=>remove.mutateAsync(deleting.id).then(()=>{setDeleting(undefined);setActionMessage("场景已删除，原任务已转入待办清单");})}/>:null}
-    {formOpen?<ListForm key={editing?.id??"new"} choices={ordered} choose={setEditing} initialName={quickName} list={editing} pending={create.isPending||update.isPending}
+    {formOpen?<ListForm key={editing?.id??"new"}  initialName={quickName} list={editing} pending={create.isPending||update.isPending}
       onCancel={()=>setFormOpen(false)}
       onSubmit={(input)=>{
         const action=editing?update.mutateAsync({id:editing.id,...input}):create.mutateAsync(input);

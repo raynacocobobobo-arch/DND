@@ -268,3 +268,23 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .form-dialog .heraldic-icon-picker .heraldic-icon-choice[aria-pressed=true]{outline:2px solid #111;outline-offset:-2px;background:#eee;color:#111}
 .form-dialog .heraldic-icon-choice .medieval-crest{background:none;filter:none}
 .form-dialog:has(#list-form-title){max-height:88dvh;overflow:auto}
+.app-shell .ink-banner{max-width:1024px;aspect-ratio:2048/682;margin-inline:auto;background:none;box-shadow:none}
+.app-shell .ink-banner-art{image-rendering:auto;transform:none;filter:none}
+.scene-home .scene-home-grid .change-art{justify-content:center;padding:9px 0;color:#151515}
+.scene-home .scene-home-grid .list-card .context-card-link{text-align:center;align-items:center}
+.scene-home .scene-home-quickadd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px}
+.scene-home .scene-home-quickadd .choose-new{background:transparent;color:#202020;border:0;display:grid;place-items:center;padding:0;width:44px}
+.scene-home .scene-home-quickadd .quick-add-error{grid-column:1/-1}
+.form-dialog .heraldic-icon-picker{grid-template-columns:repeat(4,minmax(0,1fr))}
+.form-dialog .heraldic-icon-choice svg[data-crest],.ink-detail-sigil svg[data-crest]{color:#161616}
+.form-dialog .heraldic-icon-choice span{font-size:12px}
+.app-shell .main-navigation.floating-tab-bar .nav-link svg.ink-glyph{background:none;filter:none;mix-blend-mode:normal;width:32px;height:32px;color:inherit;opacity:1}
+.app-shell .main-navigation .nav-link svg.ink-glyph>*{display:initial!important}
+@media(min-width:761px){.app-shell .main-navigation.floating-tab-bar .nav-link{color:#ddd}
+.app-shell .main-navigation.floating-tab-bar .nav-link-active{color:#fff}}
+@media(max-width:760px),(max-width:960px) and (max-height:520px){
+.app-shell .main-navigation.floating-tab-bar{background:#faf9f7}
+.app-shell .main-navigation.floating-tab-bar .nav-link{color:#606060}
+.app-shell .main-navigation.floating-tab-bar .nav-link-active{color:#111}
+.app-shell .main-navigation.floating-tab-bar .nav-link svg.ink-glyph{--glyph-paper:#faf9f7}
+.app-shell .ink-banner{width:calc(100% + 16px);margin-inline:-8px}}

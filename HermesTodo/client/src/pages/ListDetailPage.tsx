@@ -6,7 +6,7 @@ import { apiRequest } from "../api/client";
 import { ContextCard } from "../components/ContextCard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ContextForm } from "../components/ContextForm";
-import { MedievalCrest } from "../components/MedievalCrest";
+import { SceneMark } from "../components/SceneMark";
 import { HeraldicIcon } from "../components/HeraldicIcon";
 import { useContexts, useCreateContext, useDeleteContext, useUpdateContext, type ContextRecord } from "../hooks/useContexts";
 import { useLists } from "../hooks/useLists";
@@ -55,7 +55,7 @@ export function ListDetailPage() {
   return <section className="page-stack contexts-page scene-home list-detail-page">
     <header className="ink-detail-heading">
       <Link to="/" className="ink-detail-back">‹ 返回场景</Link>
-      <div className="ink-detail-title"><span className="ink-detail-sigil"><MedievalCrest name={list.icon} size={44}/></span><div><h1>{list.name}</h1><p>{contexts.isLoading?"—":sceneCount} 个分类 · {contexts.isLoading?"—":pendingCount} 件待办</p></div></div>
+      <div className="ink-detail-title"><span className="ink-detail-sigil"><SceneMark name={list.icon} size={44}/></span><div><h1>{list.name}</h1><p>{contexts.isLoading?"—":sceneCount} 个分类 · {contexts.isLoading?"—":pendingCount} 件待办</p></div></div>
     </header>
 
     <section className="scene-home-index" aria-label="分类目录">

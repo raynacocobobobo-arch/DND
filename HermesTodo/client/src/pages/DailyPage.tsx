@@ -22,6 +22,9 @@ export function DailyPage(){
  const task=entries.find(x=>x.task.id===selected)?.task;
  const [finding,find]=useState(false);
  const d=new Date(date+'T12:00:00');
+ const routeY=(x:number)=>51-3.6*Math.sin((x-5)*Math.PI/65);
+ const route=Array.from({length:144},(_,i)=>{const x=5+2*i;return (i?'L':'M')+x+' '+routeY(x)}).join(' ');
+ const progressX=23+255*done/(rows.length||1);
  const art=import.meta.env.BASE_URL+'art/';
  return <section className="daily-page journal">
   <IllustrationBanner world="camp" />
@@ -36,10 +39,10 @@ export function DailyPage(){
    <svg className="landscape" viewBox="0 0 360 65" aria-hidden="true">
     <defs><filter id="ink-alpha" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 1 0"/></filter>
     <clipPath id="traveler-cut"><path d="M0 0H62V33H42V40H31V35H16V32H0Z"/></clipPath></defs>
-    <path d="M5 52 Q40 44 70 51 T135 51 T200 51 T265 51 L292 48" fill="none" stroke="#666" strokeWidth=".85" strokeDasharray="2 3" strokeLinecap="round"/>
+    <path d={route} fill="none" stroke="#666" strokeWidth=".85" strokeDasharray="2 3" strokeLinecap="round"/>
     <image href={art+'peak.webp'} x="267" y="2" width="92" height="56" filter="url(#ink-alpha)"/>
-    {Array.from({length:Math.min(rows.length,12)},(_,i)=>{const x=23+255*(i+1)/Math.min(rows.length,12);return <circle key={i} cx={x} cy={51-3.6*Math.sin((x-5)*Math.PI/65)} r="2" stroke="#555" strokeWidth=".75" fill={i<done/rows.length*Math.min(rows.length,12)?'#222':'#fafafa'}/>})}
-    <g style={{transform:'translate('+(23+255*done/(rows.length||1)-35)+'px,'+(14-3.6*Math.sin((18+255*done/(rows.length||1))*Math.PI/65))+'px)',transition:'transform .45s ease'}}><image href={art+'walker.webp'} width="62" height="41" filter="url(#ink-alpha)" clipPath="url(#traveler-cut)"/></g>
+    {Array.from({length:Math.min(rows.length,12)},(_,i)=>{const x=23+255*(i+1)/Math.min(rows.length,12);return <circle key={i} cx={x} cy={routeY(x)} r="2" stroke="#555" strokeWidth=".75" fill={i<done/rows.length*Math.min(rows.length,12)?'#222':'#fafafa'}/>})}
+    <g style={{transform:'translate('+(progressX-35)+'px,'+(routeY(progressX)-37)+'px)',transition:'transform .45s ease'}}><image href={art+'walker.webp'} width="62" height="41" filter="url(#ink-alpha)" clipPath="url(#traveler-cut)"/></g>
    </svg></div>}
    <DailyTaskBoard rows={visible} entries={entries} onOpen={setSelected} editable={search.trim()?true:offset===0} now={now}/>
    <footer><button type="button" aria-label={'＋ 从已有待办选择到'+(offset?'明日':'今日')} onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从待办中选择</button>{minutesForDay(all,date)>0&&<small>投入 {minutesForDay(all,date)} 分钟</small>}</footer>
