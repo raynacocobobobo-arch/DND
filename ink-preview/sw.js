@@ -1,5 +1,7 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v22";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v23";
+// Change this media version only when the artwork or font changes.
+const MEDIA_CACHE_NAME = "pilgrim-ink-preview-media-v1";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
@@ -13,12 +15,33 @@ const APP_SHELL = [
   new URL("./icons/pilgrim-ferry-512.png", SCOPE).href,
   new URL("./icons/pilgrim-ferry-maskable-512.png", SCOPE).href
 ];
+const MEDIA_WARMUP = [
+  "art/ink-camp.webp", "art/ink-cavern-v2.webp", "art/ink-stairway.webp",
+  "art/ink-temple.webp", "art/ink-nav-ferry.webp", "art/ink-nav-stairs.webp",
+  "art/ink-nav-dove.webp", "art/ink-nav-bell.webp", "art/ink-nav-settings.webp",
+  "art/peak.webp", "art/traveler-ink.webp", "fonts/CorpSrcWinSong-slim.woff2"
+].map(path => new URL(path, SCOPE).href);
+const FONT_URL = new URL("./fonts/CorpSrcWinSong-slim.woff2", SCOPE);
+const ART_PATH = new URL("./art/", SCOPE).pathname;
+const ICON_PATH = new URL("./icons/", SCOPE).pathname;
 const STATIC_DESTINATIONS = new Set(["document", "script", "style", "image", "font", "manifest"]);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-    cache.addAll(APP_SHELL.map(url => new Request(url, { cache: "reload" })))
-  ).then(() => self.skipWaiting()));
+  event.waitUntil(Promise.all([
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(APP_SHELL.map(url => new Request(url, { cache: "reload" })))
+    ),
+    // Preload the main illustrations once. A missing optional image must not
+    // block installation, and later code-only releases reuse this media cache.
+    caches.open(MEDIA_CACHE_NAME).then(cache =>
+      Promise.allSettled(MEDIA_WARMUP.map(async url => {
+        const request = new Request(url);
+        if (await cache.match(request)) return;
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response);
+      }))
+    ).catch(() => {})
+  ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
@@ -32,13 +55,24 @@ self.addEventListener("fetch", (event) => {
   if (url.searchParams.has("pilgrim-check")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // The same chosen font is shared across these releases; avoid re-downloading it
-    // on every PWA launch. Future font changes should use a new file name.
-    if (request.destination === "font" &&
-        url.pathname === new URL("./fonts/CorpSrcWinSong-slim.woff2", SCOPE).pathname &&
-        !url.search) {
-      const saved = await cache.match(request) || await caches.match(request);
-      if (saved) return saved;
+    const isFont = request.destination === "font" && url.pathname === FONT_URL.pathname;
+    const isImage = request.destination === "image" &&
+      (url.pathname.startsWith(ART_PATH) || url.pathname.startsWith(ICON_PATH));
+    if ((isFont || isImage) && !url.search) {
+      try {
+        const media = await caches.open(MEDIA_CACHE_NAME);
+        const saved = await media.match(request);
+        if (saved) return saved;
+        // No server request on cache hits. Only the first access downloads it.
+        const response = await fetch(request);
+        if (response.ok) await media.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch (error) {
+        // If local storage is unavailable, preserve the ordinary network path.
+        const saved = await cache.match(request).catch(() => undefined);
+        if (saved) return saved;
+        return fetch(request);
+      }
     }
     try {
       const response = await fetch(request, { cache: "no-cache" });
