@@ -240,3 +240,31 @@ html,body,.app-shell,.hermes-main-frame,.app-content {background:#f8f8f7;color:#
 .main-navigation .nav-link:not(:nth-child(3)) svg>*{display:none}
 .main-navigation .nav-link:not(.nav-link-active) svg{opacity:.65}
 }
+.journal .daily-summary.trail{mix-blend-mode:normal;height:auto;aspect-ratio:360/65;border:none;max-height:none}
+.trail .landscape{display:block;width:100%;height:auto;overflow:visible}
+.pen-art,.app-shell .main-navigation .nav-link:nth-child(3) svg.ink-glyph{background:url('../assets/pen.webp') 100% 100% / 300% 300% no-repeat;mix-blend-mode:multiply}
+.pen-art{display:block;width:100%;height:100%;grid-area:1/1;min-width:0;min-height:0}
+.pen-art+svg,.main-navigation .nav-link:nth-child(3) svg>*{display:none!important}
+[data-crest=lion] .pen-art{background-position:0 0}
+[data-crest=fleur] .pen-art{background-position:50% 0}
+[data-crest=compass] .pen-art{background-position:100% 0}
+[data-crest=tree] .pen-art{background-position:0 50%}
+[data-crest=book] .pen-art{background-position:50% 50%}
+[data-crest=swords] .pen-art{background-position:100% 50%}
+[data-crest=crown] .pen-art{background-position:0 100%}
+[data-crest=scroll] .pen-art{background-position:50% 100%}
+.app-shell .main-navigation .nav-link:nth-child(3) svg.ink-glyph{width:33px;height:33px}
+.scene-home .scene-home-grid .context-card,.scene-home .scene-home-grid .context-card:hover{border:1px solid #deddd8;background:#fff;border-radius:14px;box-shadow:none}
+.scene-home .scene-home-grid .context-card-top,.ink-detail-sigil{background:white;color:#111}
+.scene-home .scene-home-grid .context-card-top .ink-glyph{color:#333}
+.scene-home .scene-home-grid .change-art{display:flex;align-items:center;justify-content:space-between;background:transparent;color:#555;border:0;padding:3px 12px 0 8px;width:100%;box-shadow:none}
+.change-art small{font-size:11px}
+.scene-home .scene-home-grid .list-card .context-card-link{min-height:0;padding:0 10px 8px}
+.scene-home .scene-home-grid .context-card-actions{background:transparent;border-top:1px solid #eee}
+.scene-home .scene-home-grid .context-card-actions>button+button,.scene-home .scene-home-grid .list-card-more{box-shadow:none}
+.scene-home .scene-home-quickadd{border:1px solid #ddd;border-radius:14px}
+.scene-home .scene-home-quickadd button{border-radius:50%}
+.form-dialog .heraldic-icon-picker .heraldic-icon-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;gap:2px;color:#333;background:white;min-width:0;height:auto}
+.form-dialog .heraldic-icon-picker .heraldic-icon-choice[aria-pressed=true]{outline:2px solid #111;outline-offset:-2px;background:#eee;color:#111}
+.form-dialog .heraldic-icon-choice .medieval-crest{background:none;filter:none}
+.form-dialog:has(#list-form-title){max-height:88dvh;overflow:auto}

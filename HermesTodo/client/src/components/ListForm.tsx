@@ -11,9 +11,9 @@ const icons = [
 ];
 
 export function ListForm({
-  list, initialName="", pending, onSubmit, onCancel
+  list, choices, choose, initialName="", pending, onSubmit, onCancel
 }: {
-  list?: ListRecord; initialName?:string;
+  choices?:ListRecord[]; choose?:(item?:ListRecord)=>void; list?: ListRecord; initialName?:string;
   pending?: boolean;
   onSubmit(input: { name: string; icon: string; color: string }): void | Promise<void>;
   onCancel(): void;
@@ -38,9 +38,10 @@ export function ListForm({
     <section className="form-dialog" role="dialog" aria-modal="true" aria-labelledby="list-form-title">
       <div className="dialog-heading"><h2 id="list-form-title">{list ? "编辑场景" : "新建场景"}</h2><button type="button" aria-label="关闭" onClick={onCancel}>×</button></div>
       <form className="stacked-form" onSubmit={submit}>
-        <label>场景名称<input value={name} onChange={(e)=>setName(e.target.value)} maxLength={40} autoFocus placeholder="例如：出国旅行"/></label>
+        {choices?.length&&choose?<label>应用到<select value={list?.id??""} onChange={e=>choose(choices.find(x=>x.id===e.target.value))}><option value="">新建场景</option>{choices.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>:null}
+        <label>场景名称<input value={name} onChange={(e)=>setName(e.target.value)} maxLength={40} autoFocus={!list} placeholder="例如：出国旅行"/></label>
         <div className="context-crest-field">
-          <div className="context-crest-label" id="list-crest-picker-label">场景图标库</div>
+          <div className="context-crest-label" id="list-crest-picker-label">场景图标库 · 选好后点{list?"保存":"创建场景"}</div>
           <div className="heraldic-icon-picker" role="group" aria-labelledby="list-crest-picker-label">
             {icons.map(({value,label})=><button type="button" className="heraldic-icon-choice" key={value}
               aria-label={label} aria-pressed={icon===value} onClick={()=>setIcon(canonicalCrestName(value))}>

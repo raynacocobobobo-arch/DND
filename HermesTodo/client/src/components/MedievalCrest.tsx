@@ -37,5 +37,5 @@ export function MedievalCrest({ name, size = 44, className = "" }: {
   const actions: Record<ActionCrest,InkGlyphName> = {inbox:"inbox",add:"add",edit:"edit",copy:"copy",delete:"delete",import:"import",reset:"reset",send:"send"};
   const symbols: Record<Crest,InkGlyphName> = {lion:"mountain",fleur:"gate",compass:"compass",tree:"tree",book:"book",swords:"swords",crown:"crown",scroll:"scroll"};
   const glyph = action ? actions[action] : symbols[canonical];
-  return <span className={`medieval-crest ${action ? "medieval-action-crest" : ""} ${className}`} data-crest={action??canonical} aria-hidden="true" style={{width:size,height:size,display:"inline-grid",placeItems:"center",flexShrink:0}}><InkGlyph name={glyph} size={Math.round(size*(action ? .82 : .95))}/></span>;
+  return <span className={`medieval-crest ${action ? "medieval-action-crest" : ""} ${className}`} data-crest={action??canonical} aria-hidden="true" style={{width:size,height:size,display:"inline-grid",placeItems:"center",flexShrink:0}}>{!action&&<span className="pen-art" aria-hidden="true"/>}<InkGlyph name={glyph} size={Math.round(size*(action ? .82 : .95))}/></span>;
 }

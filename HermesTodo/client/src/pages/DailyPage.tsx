@@ -33,7 +33,14 @@ export function DailyPage(){
   <span>{search.trim()?'搜索结果 '+visible.length:'已完成 '+done+'/'+rows.length}</span></div>
   {tasks.isError||contexts.isError?<p role="alert">读取失败，请检查网络。<button onClick={()=>{void tasks.refetch();void contexts.refetch();}}>重试</button></p>:tasks.isLoading||contexts.isLoading?<p>正在读取任务…</p>:<>
    {!search.trim()&&<div className="daily-summary trail" role="progressbar" aria-label="每日进度" aria-valuenow={done} aria-valuemax={rows.length||1}>
-   <img src={art+'peak.webp'} alt=""/><i><img src={art+'walker.webp'} alt="" style={{left:(rows.length?done/rows.length*100:0)+'%'}}/></i></div>}
+   <svg className="landscape" viewBox="0 0 360 65" aria-hidden="true">
+    <defs><filter id="ink-alpha" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1"/></filter>
+    <clipPath id="traveler-cut"><path d="M0 0H62V33H42V40H31V35H16V32H0Z"/></clipPath></defs>
+    <path d="M5 52 Q40 44 70 51 T135 51 T200 51 T265 51 L292 48" fill="none" stroke="#666" strokeWidth=".85" strokeDasharray="2 3" strokeLinecap="round"/>
+    <image href={art+'peak.webp'} x="267" y="2" width="92" height="56" filter="url(#ink-alpha)"/>
+    {Array.from({length:Math.min(rows.length,12)},(_,i)=>{const x=23+255*(i+1)/Math.min(rows.length,12);return <circle key={i} cx={x} cy={51-3.6*Math.sin((x-5)*Math.PI/65)} r="2" stroke="#555" strokeWidth=".75" fill={i<done/rows.length*Math.min(rows.length,12)?'#222':'#fafafa'}/>})}
+    <g style={{transform:'translate('+(23+255*done/(rows.length||1)-35)+'px,'+(14-3.6*Math.sin((18+255*done/(rows.length||1))*Math.PI/65))+'px)',transition:'transform .45s ease'}}><image href={art+'walker.webp'} width="62" height="41" filter="url(#ink-alpha)" clipPath="url(#traveler-cut)"/></g>
+   </svg></div>}
    <DailyTaskBoard rows={visible} entries={entries} onOpen={setSelected} editable={search.trim()?true:offset===0} now={now}/>
    <footer><button type="button" aria-label={'＋ 从已有待办选择到'+(offset?'明日':'今日')} onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从待办中选择</button>{minutesForDay(all,date)>0&&<small>投入 {minutesForDay(all,date)} 分钟</small>}</footer>
   </>}

@@ -56,11 +56,8 @@ export function ListCard({
     <li className={`context-card list-card${dragging ? " list-card-dragging" : ""}${menu ? " list-card-menu-open" : ""}`}
       onDragOver={(event)=>{event.preventDefault(); onDragOver();}}
       onDrop={(event)=>{event.preventDefault(); onDrop();}}>
+      <button type="button" className="change-art" aria-label={`更换图标 ${list.name}`} onClick={onEdit}><MedievalCrest name={list.icon} size={64}/><small>换图标</small></button>
       <Link className="context-card-link" to={`/lists/${list.id}`}>
-        <span className="context-card-top">
-          <span className="context-icon"><MedievalCrest name={list.icon} size={62}/></span>
-          <span className="ink-card-enter"><InkGlyph name="arrow" size={21}/></span>
-        </span>
         <span className="context-name">{list.name}</span>
         <span className="context-count">{list.sceneCount} 个分类 · {list.incompleteCount} 件待办</span>
       </Link>
