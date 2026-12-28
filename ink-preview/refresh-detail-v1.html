@@ -10,10 +10,10 @@
     <link rel="manifest" href="./manifest-ferry-v1.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/pilgrim-ferry-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/pilgrim-ferry-180.png" />
-    <meta name="pilgrim-build" content="2026.12.28.4" />
+    <meta name="pilgrim-build" content="2026.12.28.5" />
     <title>PILGRIM</title>
     <link rel="preload" href="/DND/ink-preview/fonts/CorpSrcWinSong-slim.woff2" as="font" type="font/woff2" crossorigin>
-    <script type="module" crossorigin src="/DND/ink-preview/assets/index-taskfit-v1.js"></script>
+    <script type="module" crossorigin src="/DND/ink-preview/assets/index-scene-swipe-v1.js"></script>
     <link rel="stylesheet" crossorigin href="/DND/ink-preview/assets/index-CmYZ5zVt.css">
     <style id="pilgrim-font-first-paint">
       html.pilgrim-font-pending #root,
@@ -238,6 +238,31 @@
         }
         #root .app-shell .main-navigation .nav-art + span { font-size:clamp(12px,3.4vw,14px); }
         #root .app-shell .app-content:has(>.pilgrim-settings) { padding-top:0; }
+      }
+    </style>
+    <style id="pilgrim-scene-swipe">
+      #root .scene-swipe-task {
+        position: relative; overflow: hidden; min-width: 0;
+        list-style: none; touch-action: pan-y pinch-zoom;
+        -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+      }
+      #root .scene-swipe-task > .task-row {
+        position: relative; min-width: 0; width: 100%; box-sizing: border-box;
+        transform: translateX(var(--scene-swipe, 0px)); background: #fff;
+      }
+      #root .scene-swipe-task[data-dragging="false"] > .task-row {
+        transition: transform .16s ease-out;
+      }
+      #root .scene-swipe-task > .scene-swipe-delete {
+        position: absolute; inset: 0 auto 0 0; width: 76px; border: 0;
+        border-radius: 0; padding: 0; background: #c72732; color: #fff;
+        font-size: 16px; letter-spacing: .08em; opacity: 1;
+      }
+      #root .context-detail-page .scene-swipe-task:not(:last-child) > .task-row {
+        border-bottom: 1px solid #c6c6c6;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #root .scene-swipe-task > .task-row { transition: none !important; }
       }
     </style>
   </head>
