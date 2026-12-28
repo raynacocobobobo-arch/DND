@@ -1,11 +1,11 @@
 // Bump this whenever a release changes the application shell so previously
 // installed clients cannot fall back to an older cached interface.
-const CACHE_NAME = "hermestodo-shell-v8";
+const CACHE_NAME = "hermestodo-shell-v9";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.webp"
+  "/icons/icon-192.png?v=pilgrim-1",
+  "/icons/icon-512.webp?v=pilgrim-1"
 ];
 const STATIC_DESTINATIONS = new Set(["document", "script", "style", "image", "font", "manifest"]);
 
