@@ -42,7 +42,7 @@ export function DailyPage(){
     <path d={route} fill="none" stroke="#666" strokeWidth=".85" strokeDasharray="2 3" strokeLinecap="round"/>
     <image clipPath="url(#summit)" href={art+'peak.webp'} x="267" y="2" width="92" height="56" filter="url(#ink-alpha)"/>
     {Array.from({length:Math.min(rows.length,12)},(_,i)=>{const x=23+255*(i+1)/Math.min(rows.length,12);return <circle key={i} cx={x} cy={routeY(x)} r="2" stroke="#555" strokeWidth=".75" fill={i<done/rows.length*Math.min(rows.length,12)?'#222':'#fafafa'}/>})}
-    <g style={{transform:'translate('+(progressX-17)+'px,'+(routeY(progressX)-33)+'px)',transition:'transform .45s ease'}}><image href={art+'traveler-ink.webp'} width="34" height="34" filter="url(#ink-alpha)"/></g>
+    <g style={{transform:'translate('+(progressX-34/3)+'px,'+(routeY(progressX)-22)+'px)',transition:'transform .45s ease'}}><image href={art+'traveler-ink.webp'} width={68/3} height={68/3} filter="url(#ink-alpha)"/></g>
    </svg></div>}
    <DailyTaskBoard rows={visible} entries={entries} onOpen={setSelected} editable={search.trim()?true:offset===0} now={now}/>
    <footer><button type="button" aria-label={'＋ 从已有待办选择到'+(offset?'明日':'今日')} onClick={()=>{setChooseError('');setChoosing(true)}}>＋ 从待办中选择</button>{minutesForDay(all,date)>0&&<small>投入 {minutesForDay(all,date)} 分钟</small>}</footer>
