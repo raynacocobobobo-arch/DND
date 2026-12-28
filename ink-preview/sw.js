@@ -1,9 +1,9 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v15";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v16";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
-  new URL("./assets/viewport-v2.js", SCOPE).href,
+  new URL("./assets/viewport-v3.js", SCOPE).href,
   new URL("./manifest.webmanifest", SCOPE).href,
   new URL("./manifest-ferry-v1.webmanifest", SCOPE).href,
   new URL("./icons/pilgrim-ferry-180.png", SCOPE).href,
