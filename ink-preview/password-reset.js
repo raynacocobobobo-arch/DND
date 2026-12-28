@@ -57,7 +57,7 @@
 
   async function currentSession() {
     let session = getSession();
-    if (!session) throw new Error('请先返回 Hermes To Do，通过邮件链接登录原账户。');
+    if (!session) throw new Error('请先返回 TO DO LIST，通过邮件链接登录原账户。');
     if (Number(session.expires_at) > Date.now() / 1000 + 75) return session;
     try {
       const data = await authRequest('token?grant_type=refresh_token', 'POST', '', {
@@ -75,7 +75,7 @@
       return session;
     } catch {
       localStorage.removeItem(SESSION_KEY);
-      throw new Error('登录已经过期。请返回 Hermes To Do，再通过邮件链接登录一次。');
+      throw new Error('登录已经过期。请返回 TO DO LIST，再通过邮件链接登录一次。');
     }
   }
 
@@ -84,7 +84,7 @@
     const user = await authRequest('user', 'GET', session.access_token);
     if (!user.id || user.id !== session.user_id ||
         String(user.email || '').toLowerCase() !== EXPECTED_EMAIL) {
-      throw new Error('当前登录身份与 Hermes To Do 账户不符，已停止修改。');
+      throw new Error('当前登录身份与 TO DO LIST 账户不符，已停止修改。');
     }
     return { session, user };
   }
@@ -138,7 +138,7 @@
       await authRequest('user', 'PUT', session.access_token, payload);
       form.reset();
       form.hidden = true;
-      message('新密码已设置成功。现在可以返回 Hermes To Do，今后使用新密码登录。');
+      message('新密码已设置成功。现在可以返回 TO DO LIST，今后使用新密码登录。');
       account.textContent = EXPECTED_EMAIL + ' · 已完成修改';
     } catch (error) {
       const explanation = error.message || '未知错误';
