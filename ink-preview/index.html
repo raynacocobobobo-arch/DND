@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest-ferry-v1.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/pilgrim-ferry-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/pilgrim-ferry-180.png" />
-    <meta name="pilgrim-build" content="2026.12.29.1" />
+    <meta name="pilgrim-build" content="2026.12.29.2" />
     <title>PILGRIM</title>
     <link rel="preload" href="/DND/ink-preview/fonts/CorpSrcWinSong-slim.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/DND/ink-preview/art/scene-grid-v1.webp" as="image" fetchpriority="low">
@@ -22,7 +22,7 @@
         }).catch(() => {});
       }
     </script>
-    <script type="module" crossorigin src="/DND/ink-preview/assets/index-pilgrim-v13.js"></script>
+    <script type="module" crossorigin src="/DND/ink-preview/assets/index-pilgrim-v14.js"></script>
     <link rel="stylesheet" crossorigin href="/DND/ink-preview/assets/index-CmYZ5zVt.css">
     <style id="pilgrim-font-first-paint">
       html.pilgrim-font-pending #root,
@@ -274,6 +274,21 @@
       }
     </style>
     <link rel="stylesheet" href="./assets/pilgrim-v10.css">
+  <style id="pilgrim-reminders">
+#root .pil-apple summary { cursor:pointer; list-style:none; }
+#root .pil-apple summary::-webkit-details-marker { display:none; }
+#root .pil-apple[open]>summary .settings-chevron { transform:rotate(90deg); }
+#root .pil-apple-body { padding:4px 8px 10px; border-bottom:1px solid #e5e5e5; }
+#root .pil-apple .settings-note { color:#505050; font-size:14px; }
+#root .pil-apple .settings-note:empty { display:none; }
+#root .pil-apple-body .settings-action { min-height:46px; }
+#root .pil-apple-help summary, #root .pil-apple-tools :is(a,button) {
+  display:flex; align-items:center; min-height:44px; background:none; padding:0; border:0;
+  color:#353535; font:inherit; font-size:15px; text-decoration:underline; text-underline-offset:4px;
+}
+#root .pil-apple-tools { display:flex; flex-wrap:wrap; gap:0 26px; }
+#root .pil-apple textarea { width:100%; padding:10px; font-size:16px; border:1px solid #999; }
+    </style>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
