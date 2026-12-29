@@ -1,11 +1,11 @@
 // Cache the PILGRIM installation independently of other GitHub Pages apps.
-const CACHE_NAME = "pilgrim-ink-preview-shell-v29";
+const CACHE_NAME = "pilgrim-ink-preview-shell-v30";
 // Change this media version only when the artwork or font changes.
 const MEDIA_CACHE_NAME = "pilgrim-ink-preview-media-v1";
 const SCOPE = new URL(self.registration.scope);
 const APP_SHELL = [
   new URL("./", SCOPE).href,
-  new URL("./assets/index-pilgrim-v12.js", SCOPE).href,
+  new URL("./assets/index-pilgrim-v13.js", SCOPE).href,
   new URL("./assets/mockApi-pilgrim-v8.js", SCOPE).href,
   new URL("./assets/index-CmYZ5zVt.css", SCOPE).href,
   new URL("./assets/pilgrim-v10.css", SCOPE).href,
@@ -20,6 +20,7 @@ const APP_SHELL = [
   new URL("./icons/pilgrim-ferry-maskable-512.png", SCOPE).href
 ];
 const MEDIA_WARMUP = [
+  "art/scene-grid-v1.webp",
   "art/ink-camp.webp", "art/ink-cavern-v2.webp", "art/ink-stairway.webp",
   "art/ink-temple.webp", "art/ink-nav-ferry.webp", "art/ink-nav-stairs.webp",
   "art/ink-nav-dove.webp", "art/ink-nav-bell.webp", "art/ink-nav-settings.webp",
